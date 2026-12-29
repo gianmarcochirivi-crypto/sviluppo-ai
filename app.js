@@ -849,7 +849,7 @@ print(eta)</pre>
       const check = () => {
         if (stepDone) return;
         const raw = input.value.trim();
-        const compact = raw.replace(/\s+/g, "").replace(/;$/, "");
+        const compact = raw.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, "").replace(/;$/, "");
         if (compact === "eta=30") {
           recordAnswer("scrivi-codice", "Scrivere il codice: eta = 30", true);
           stepDone = true;
@@ -988,7 +988,7 @@ print(eta)</pre>
       const check = () => {
         if (stepDone) return;
         const raw = input.value.trim();
-        const compact = raw.replace(/\s+/g, "").replace(/;$/, "");
+        const compact = raw.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, "").replace(/;$/, "");
         if (compact === "print(eta)") {
           recordAnswer("scrivi-print", "Scrivere il codice: print(eta)", true);
           stepDone = true;
@@ -1300,7 +1300,7 @@ function mountSymbolKeys() {
   const bar = document.createElement("div");
   bar.className = "symbol-keys";
   bar.innerHTML = ["=", "(", ")", '"'].map(sym =>
-    '<button type="button" class="symbol-key" data-sym="' + sym + '">' + sym + "</button>").join("");
+    '<button type="button" class="symbol-key" data-sym="' + (sym === '"' ? "&quot;" : sym) + '">' + sym + "</button>").join("");
   input.insertAdjacentElement("afterend", bar);
   bar.querySelectorAll("[data-sym]").forEach(btn =>
     btn.addEventListener("click", () => {
@@ -1319,7 +1319,7 @@ function mountSymbolKeys() {
 function runMiniPython(source) {
   const env = {};
   const output = [];
-  const lines = String(source).split("\n");
+  const lines = String(source).replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").split("\n");
   const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
   const NUM = /^-?\d+(\.\d+)?$/;
   function fmt(v) { return typeof v === "number" ? String(Math.round(v * 1e10) / 1e10) : String(v); }
@@ -1435,7 +1435,7 @@ function mountPlayground(cfg) {
     '<textarea class="playground-code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
       (en ? "Write your code here" : "Scrivi qui il tuo codice") + '"></textarea>' +
     '<div class="symbol-keys">' + ["=", "(", ")", '"'].map(sym =>
-      '<button type="button" class="symbol-key" data-sym="' + sym + '">' + sym + "</button>").join("") + "</div>" +
+      '<button type="button" class="symbol-key" data-sym="' + (sym === '"' ? "&quot;" : sym) + '">' + sym + "</button>").join("") + "</div>" +
     '<p><button type="button" class="btn primary playground-run">▶ ' + (en ? "Run" : "Esegui") + "</button></p>" +
     '<div class="output playground-out" aria-live="polite"><small>' +
       (en ? "THE COMPUTER SHOWS:" : "IL COMPUTER MOSTRA:") + '</small><span class="playground-result">' +
@@ -1504,7 +1504,7 @@ function mountWriteCode(id, label, expectedCompact, okHtml, whyFn) {
   const check = () => {
     if (stepDone) return;
     const raw = input.value.trim();
-    const compact = raw.replace(/\s+/g, "").replace(/;$/, "");
+    const compact = raw.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, "").replace(/;$/, "");
     if (compact === expectedCompact) {
       recordAnswer(id, label, true);
       stepDone = true;
