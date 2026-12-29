@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni di 5 minuti, esercizi interattivi, correzione immediata.">
 <title>Sviluppo AI — Impara facendo</title>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <header class="topbar">
@@ -20,6 +20,12 @@
     <h1>Impara a sviluppare AI, <em>facendo</em>.</h1>
     <p class="lead">Lezioni di 5 minuti, un concetto alla volta. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.</p>
 
+    <div class="stats-row">
+      <span class="stat-chip" title="Punti esperienza">⭐ <b id="xpCount">0</b> XP</span>
+      <span class="stat-chip" title="Giorni di studio di fila">🔥 <b id="streakCount">0</b> giorni</span>
+      <span class="stat-chip" title="Obiettivo di oggi">🎯 <b id="dailyCount">0/50</b> XP oggi</span>
+    </div>
+    <div class="mascot-row"><span class="mascot" aria-hidden="true">🤖</span><p class="mascot-bubble" id="mascotBubble">Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.</p></div>
     <div class="progress-card">
       <div class="progress-head"><span>Il tuo progresso</span><b id="progressPercent">Inizio</b></div>
       <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
@@ -50,7 +56,8 @@
   <section id="screen-lesson" class="screen" hidden>
     <div class="lesson-top">
       <button id="exitLesson" class="text-btn" type="button">← Esci</button>
-      <span id="stepLabel" class="muted">Passo 1 di 6</span>
+      <span id="stepLabel" class="muted">Passo 1</span>
+      <span id="hearts" class="hearts" hidden aria-label="Cuori del test"></span>
     </div>
     <div class="progress-track"><div id="stepBar" class="progress-fill"></div></div>
     <div id="stepContent"></div>
@@ -64,6 +71,7 @@
 
   <!-- Fine lezione -->
   <section id="screen-done" class="screen" hidden>
+    <div id="confetti" aria-hidden="true"></div>
     <p class="eyebrow">LEZIONE 1 COMPLETATA</p>
     <h1>Hai usato la tua prima variabile. 🎉</h1>
     <div class="recap">
@@ -92,6 +100,6 @@
 </div>
 
 <footer>Progressi salvati su questo telefono · Nessun costo</footer>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

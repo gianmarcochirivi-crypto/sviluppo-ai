@@ -12,7 +12,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 >
 > COME SI IMPARA (facendo, non solo leggendo): lezioni di 5 minuti, un concetto alla volta, con schemi o animazioni da toccare; esercizi interattivi (completare codice, riordinare passaggi, trovare errori, provare prompt); correzione immediata che spiega il perché, con un aiuto prima della soluzione; tutor AI sempre disponibile; ripasso automatico degli errori; un mini progetto vero alla fine di ogni livello; progressi salvati.
 >
-> DESIGN: semplice, chiaro, adatto al telefono.
+> DESIGN: semplice, chiaro, adatto al telefono. Ispirazione Duolingo (richiesta di Gianmarco del 29 dicembre 2026): punti XP, serie di giorni (streak), obiettivo giornaliero, mascotte che incoraggia, cuori nel test finale, correzione a fascia colorata ben visibile, suoni brevi di conferma, coriandoli a fine lezione, percorso a nodi. Ispirarsi al metodo, senza copiare marchio, nome o grafiche di Duolingo.
 >
 > METODO: costruisci prima solo una lezione funzionante del livello 1. Falla provare a me e aspetta il mio ok prima di continuare.
 

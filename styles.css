@@ -106,3 +106,25 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 
 .practice{background:var(--soft);border:1px dashed #b9cba8;border-radius:16px;padding:18px;margin-top:24px}
 .practice h3{font-size:16px}
+
+/* Ispirazione Duolingo: XP, serie, mascotte, cuori, coriandoli, feedback a fascia */
+.stats-row{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 14px}
+.stat-chip{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:14px}
+.mascot-row{display:flex;gap:13px;align-items:center;margin:6px 0 4px}
+.mascot{font-size:52px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mascot-bubble{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px 15px;margin:0;position:relative;font-size:15px}
+.mascot-bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:var(--paper);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.path-item:nth-child(even){margin-left:34px}
+.path-item:nth-child(odd){margin-right:34px}
+.path-item.current .path-dot{box-shadow:0 4px 0 #8fce4e}
+.btn.primary{box-shadow:0 4px 0 #000}
+.btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.option{box-shadow:0 3px 0 var(--line)}
+.option:active{transform:translateY(2px);box-shadow:none}
+.feedback.ok{background:#d7ffb8;border-color:#58cc02}
+.feedback.ko{background:#ffdfe0;border-color:#ff4b4b}
+.hearts{font-size:17px;letter-spacing:2px}
+#confetti{position:relative;height:0;overflow:visible;pointer-events:none}
+#confetti span{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;opacity:0;animation:fall 2.4s ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(560deg)}}

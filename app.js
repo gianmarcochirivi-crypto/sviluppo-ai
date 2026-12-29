@@ -36,10 +36,39 @@ const ORDER_LINES = ["punti = 0", "punti = punti + 10", "print(punti)"];
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
-    return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0 };
-  } catch (e) { return { completed: false, errors: {}, best: 0 }; }
+    return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0,
+             xp: raw.xp || 0, streak: raw.streak || 0, lastDay: raw.lastDay || null,
+             dailyXp: raw.dailyXp || 0, dailyDay: raw.dailyDay || null };
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
+function todayKey(offsetDays) {
+  const d = new Date(); d.setDate(d.getDate() + (offsetDays || 0));
+  return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+}
+function addXp(points) {
+  state.xp += points;
+  if (state.dailyDay !== todayKey()) { state.dailyDay = todayKey(); state.dailyXp = 0; }
+  state.dailyXp += points;
+  if (state.lastDay !== todayKey()) {
+    state.streak = state.lastDay === todayKey(-1) ? state.streak + 1 : 1;
+    state.lastDay = todayKey();
+  }
+  saveState();
+}
+let audioCtx = null;
+function playTone(freq, ms) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = freq; o.type = "sine";
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms / 1000);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+  } catch (e) { /* audio non disponibile: pazienza */ }
+}
+const PRAISE = ["Ottimo lavoro! 💪", "Esatto, continua così!", "Bravissimo, un passo alla volta!", "Perfetto! Il robot è fiero di te 🤖"];
 const $ = id => document.getElementById(id);
 
 function show(screen) {
@@ -48,6 +77,12 @@ function show(screen) {
 }
 
 function renderHome() {
+  $("xpCount").textContent = state.xp;
+  $("streakCount").textContent = state.streak;
+  $("dailyCount").textContent = (state.dailyDay === todayKey() ? state.dailyXp : 0) + "/50";
+  $("mascotBubble").textContent = state.completed
+    ? "Lezione 1 fatta! Torna domani per tenere viva la serie 🔥"
+    : "Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.";
   $("progressPercent").textContent = state.completed ? "Lezione 1 ✓" : "Inizio";
   $("progressBar").style.width = state.completed ? "12%" : "0%";
   $("progressText").textContent = state.completed
@@ -66,6 +101,7 @@ function renderHome() {
 }
 
 function feedback(kind, html) {
+  if (kind === "ok" && html.includes("Giusto")) playTone(880, 160);
   const f = $("feedback");
   f.hidden = false;
   f.className = "feedback " + kind;
@@ -81,7 +117,11 @@ function recordAnswer(id, label, correctFirstTry) {
   // giusto al primo colpo in una nuova sessione.
   if (answered[id] !== undefined) return;
   answered[id] = correctFirstTry;
-  if (id.startsWith("test-")) testAnswers[id] = correctFirstTry;
+  if (id.startsWith("test-")) {
+    testAnswers[id] = correctFirstTry;
+    if (correctFirstTry) addXp(20);
+    else loseHeart();
+  } else if (correctFirstTry) addXp(10);
   if (correctFirstTry) delete state.errors[id];
   else state.errors[id] = label;
   saveState();
@@ -598,6 +638,17 @@ const STEPS = [
 ];
 
 let testAnswers = {};
+let hearts = 3;
+function renderHearts() {
+  const el = $("hearts");
+  const inTest = STEPS[step] && (STEPS[step].test || STEPS[step].kind === "test-intro");
+  el.hidden = !inTest;
+  el.textContent = "❤️".repeat(hearts) + "🤍".repeat(3 - hearts);
+}
+function loseHeart() {
+  hearts = Math.max(0, hearts - 1);
+  renderHearts();
+}
 function mountPractice(practice) {
   const [question, options, correct, explain] = practice;
   const box = document.createElement("div");
@@ -611,6 +662,7 @@ function mountPractice(practice) {
   box.querySelectorAll("[data-practice]").forEach(btn =>
     btn.addEventListener("click", () => {
       const ok = Number(btn.dataset.practice) === correct;
+      if (ok) { addXp(2); playTone(880, 160); } else playTone(220, 180);
       btn.classList.add(ok ? "correct" : "wrong");
       if (ok) box.querySelectorAll("[data-practice]").forEach(b => b.disabled = true);
       else btn.disabled = true;
@@ -647,13 +699,14 @@ function mountOptions(id, label, messages) {
       if (stepDone) return;
       const correct = btn.dataset.opt === "right";
       recordAnswer(id, label, correct);
+      playTone(correct ? 880 : 220, correct ? 160 : 180);
       if (correct) {
         btn.classList.add("correct");
         const blank = document.querySelector(".blank");
         if (blank) blank.textContent = btn.textContent.trim();
         document.querySelectorAll(".option").forEach(b => b.disabled = true);
         stepDone = true;
-        feedback("ok", messages.right);
+        feedback("ok", messages.right + "<br>" + PRAISE[Math.floor(Math.random() * PRAISE.length)]);
       } else {
         btn.classList.add("wrong");
         btn.disabled = true;
@@ -699,6 +752,7 @@ function renderStep() {
     : STEPS[step].kind === "simulazione" ? "Simulazione"
     : STEPS[step].test || STEPS[step].kind === "test-intro" ? "Test finale" : "Esercizio";
   $("stepLabel").textContent = kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
+  renderHearts();
   const skip = $("skipBtn");
   skip.hidden = !STEPS[step].kind;
   skip.textContent = STEPS[step].kind === "spiegazione"
@@ -713,7 +767,7 @@ function renderStep() {
 }
 
 function startLesson() {
-  step = 0; answered = {}; testAnswers = {}; touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
+  step = 0; answered = {}; testAnswers = {}; hearts = 3; touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
   show("lesson");
   renderStep();
 }
@@ -732,6 +786,20 @@ function finishLesson() {
       ? " Quelli sbagliati sono finiti in «Da ripassare» nella home: rifai la lezione per toglierli."
       : " Nessun errore da ripassare.");
   show("done");
+  launchConfetti();
+}
+function launchConfetti() {
+  const box = $("confetti");
+  box.innerHTML = "";
+  const colors = ["#b9f36a", "#ffd93d", "#6bcbef", "#ff8fab", "#b197fc"];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement("span");
+    piece.style.left = Math.random() * 100 + "%";
+    piece.style.background = colors[i % colors.length];
+    piece.style.animationDelay = (Math.random() * 0.6) + "s";
+    piece.style.transform = "rotate(" + Math.random() * 360 + "deg)";
+    box.appendChild(piece);
+  }
 }
 
 $("nextBtn").addEventListener("click", () => {
