@@ -1,245 +1,305 @@
-// Sviluppo AI — logica della piattaforma didattica.
-// Stato salvato in localStorage: lezioni completate, risposte quiz,
-// ultimo punto raggiunto (per riprendere) e tema.
-const STATE_KEY = "sviluppo-ai-progress-v2";
-const TOTAL_LESSONS = MODULES.reduce((n, m) => n + m.lessons.length, 0);
-const TOTAL_QUIZ = MODULES.reduce((n, m) => n + m.quiz.length, 0);
-const MILESTONES = [
-  [25, "Primo quarto: le basi sono in mano"],
-  [50, "Metà percorso: sai usare modelli e API"],
-  [75, "Tre quarti: RAG e agenti compresi"],
-  [100, "Percorso completato: costruisci la tua AI"]
-];
-
+// Sviluppo AI — app di studio personale.
+// Per ora: solo la prima lezione del Livello 1, da provare.
+// Il resto del percorso si costruisce dopo l'ok di Gianmarco.
+const STATE_KEY = "sviluppo-ai-app-v1";
 let state = loadState();
-let openModule = null;
+let step = 0;
+let answered = {};      // esercizio -> true se risposto giusto al primo colpo
+let stepDone = false;   // il passo corrente permette di continuare
+let touched = false;    // interazione obbligatoria del passo 2
+let eta = 30;
+let order = [2, 0, 1];  // ordine iniziale (mescolato) delle righe da riordinare
+const ORDER_LINES = ["punti = 0", "punti = punti + 10", "print(punti)"];
 
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
-    return {
-      lessons: raw.lessons || {},
-      quiz: raw.quiz || {},
-      last: raw.last || null
-    };
-  } catch (e) {
-    return { lessons: {}, quiz: {}, last: null };
-  }
+    return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0 };
+  } catch (e) { return { completed: false, errors: {}, best: 0 }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-function lessonKey(mi, li) { return mi + "-" + li; }
-function quizKey(mi, qi) { return mi + "-" + qi; }
-function moduleProgress(mi) {
-  const m = MODULES[mi];
-  const lessons = m.lessons.filter((_, li) => state.lessons[lessonKey(mi, li)]).length;
-  const quiz = m.quiz.filter((q, qi) => state.quiz[quizKey(mi, qi)] === q[2]).length;
-  const total = m.lessons.length + m.quiz.length;
-  return { lessons, quiz, total, done: lessons + quiz, percent: Math.round((lessons + quiz) / total * 100) };
-}
-function overall() {
-  const lessons = Object.values(state.lessons).filter(Boolean).length;
-  let quiz = 0;
-  MODULES.forEach((m, mi) => m.quiz.forEach((q, qi) => { if (state.quiz[quizKey(mi, qi)] === q[2]) quiz++; }));
-  const modulesDone = MODULES.filter((_, mi) => moduleProgress(mi).percent === 100).length;
-  const percent = Math.round((lessons + quiz) / (TOTAL_LESSONS + TOTAL_QUIZ) * 100);
-  return { lessons, quiz, modulesDone, percent };
-}
-function nextStep() {
-  // Riprende dall'ultimo punto raggiunto se non è completato,
-  // altrimenti propone la prima lezione non completata in ordine.
-  if (state.last) {
-    const { module: mi, lesson: li } = state.last;
-    if (MODULES[mi] && !state.lessons[lessonKey(mi, li)]) return { mi, li, resume: true };
-  }
-  for (let mi = 0; mi < MODULES.length; mi++) {
-    for (let li = 0; li < MODULES[mi].lessons.length; li++) {
-      if (!state.lessons[lessonKey(mi, li)]) return { mi, li, resume: false };
-    }
-  }
-  return null;
+const $ = id => document.getElementById(id);
+
+function show(screen) {
+  ["home", "lesson", "done"].forEach(s => $("screen-" + s).hidden = s !== screen);
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function renderHome() {
-  const o = overall();
-  document.getElementById("overallPercent").textContent = o.percent + "%";
-  document.getElementById("overallBar").style.width = o.percent + "%";
-  document.getElementById("doneCount").textContent = o.modulesDone + "/8";
-  document.getElementById("lessonCount").textContent = o.lessons + "/" + TOTAL_LESSONS;
-  document.getElementById("quizCount").textContent = o.quiz + "/" + TOTAL_QUIZ;
-
-  const next = nextStep();
-  const resumeBtn = document.getElementById("resumeBtn");
-  if (next) {
-    const m = MODULES[next.mi];
-    document.getElementById("nextIcon").textContent = String(next.mi + 1).padStart(2, "0");
-    document.getElementById("nextLabel").textContent = next.resume ? "RIPRENDI DA DOVE TI SEI FERMATO" : (o.lessons === 0 ? "PRIMO PASSO" : "PROSSIMO PASSO");
-    document.getElementById("nextTitle").textContent = m.lessons[next.li][0];
-    document.getElementById("nextDesc").textContent = "Modulo " + (next.mi + 1) + " · " + m.title + " — lezione " + (next.li + 1) + " di " + m.lessons.length;
-    resumeBtn.innerHTML = (o.lessons === 0 && !next.resume ? "Inizia il percorso" : "Continua da dove ti sei fermato") + " <span>↗</span>";
-    resumeBtn.onclick = e => { e.preventDefault(); openModuleView(next.mi, next.li); };
-    document.getElementById("nextCard").onclick = () => openModuleView(next.mi, next.li);
-  } else {
-    document.getElementById("nextLabel").textContent = "PERCORSO COMPLETATO";
-    document.getElementById("nextTitle").textContent = "Hai completato tutte le lezioni";
-    document.getElementById("nextDesc").textContent = "Ora tocca ai progetti: metti insieme le competenze.";
-    resumeBtn.innerHTML = "Vai ai progetti <span>↗</span>";
-    resumeBtn.onclick = null;
-    resumeBtn.href = "#progetti";
-    document.getElementById("nextCard").onclick = () => document.getElementById("progetti").scrollIntoView({ behavior: "smooth" });
-  }
-
-  document.getElementById("milestones").innerHTML = MILESTONES.map(([pct, label]) =>
-    '<span class="milestone' + (o.percent >= pct ? " reached" : "") + '" title="' + esc(label) + '">' + (o.percent >= pct ? "✓ " : "") + pct + "%</span>"
-  ).join("");
-
-  document.getElementById("roadmap").innerHTML = MODULES.map((m, mi) => {
-    const p = moduleProgress(mi);
-    const cls = p.percent === 100 ? "done" : (p.done > 0 ? "started" : "");
-    return '<li class="road-step ' + cls + '"><button type="button" data-open="' + mi + '" aria-label="Apri modulo ' + (mi + 1) + ': ' + esc(m.title) + '"><span class="road-dot">' + (p.percent === 100 ? "✓" : (mi + 1)) + '</span><span class="road-label">' + esc(m.title.split(":")[0]) + '</span><span class="road-pct">' + p.percent + '%</span></button></li>';
-  }).join("");
-
-  document.getElementById("moduleGrid").innerHTML = MODULES.map((m, mi) => {
-    const p = moduleProgress(mi);
-    const status = p.percent === 100 ? "COMPLETATO" : (p.done > 0 ? "IN CORSO · " + p.percent + "%" : "DA INIZIARE");
-    return '<article class="module-card">' +
-      '<div class="module-top"><span class="module-no">FASE ' + String(mi + 1).padStart(2, "0") + '</span><span class="status' + (p.percent === 100 ? " done" : "") + '">' + status + '</span></div>' +
-      '<h3>' + esc(m.title) + '</h3><p>' + esc(m.desc) + '</p>' +
-      '<div class="module-bottom"><small>' + esc(m.level) + ' · ' + esc(m.duration) + '</small></div>' +
-      '<div class="module-progress"><span style="width:' + p.percent + '%"></span></div>' +
-      '<div class="module-meta"><span>' + p.lessons + '/' + m.lessons.length + ' lezioni</span><span>' + p.quiz + '/' + m.quiz.length + ' quiz</span></div>' +
-      '<button class="btn primary module-open" type="button" data-open="' + mi + '">' + (p.done > 0 && p.percent < 100 ? "Continua il modulo" : "Apri il modulo") + ' <span>→</span></button>' +
-      '<a class="card-link" href="modules/' + m.id + '.md">Programma del modulo (.md) ↗</a>' +
-      '</article>';
-  }).join("");
-
-  document.querySelectorAll("[data-open]").forEach(el =>
-    el.addEventListener("click", () => openModuleView(Number(el.dataset.open))));
+  const pct = state.completed ? 100 : 0;
+  $("progressPercent").textContent = pct + "%";
+  $("progressBar").style.width = pct + "%";
+  $("progressText").textContent = state.completed
+    ? "Lezione 1 completata. In attesa del tuo ok per costruire il resto del Livello 1."
+    : "Nessuna lezione completata, per ora. La prima dura 5 minuti.";
+  $("startLesson").textContent = state.completed
+    ? "Rifai la lezione 1 · 5 minuti"
+    : "Inizia la lezione 1 · 5 minuti";
+  const errors = Object.values(state.errors);
+  $("reviewBox").hidden = errors.length === 0;
+  $("reviewList").innerHTML = errors.map(e => "<li>" + e + "</li>").join("");
 }
 
-function openModuleView(mi, focusLesson) {
-  openModule = mi;
-  const m = MODULES[mi];
-  const p = moduleProgress(mi);
-  if (focusLesson === undefined) {
-    focusLesson = m.lessons.findIndex((_, li) => !state.lessons[lessonKey(mi, li)]);
-    if (focusLesson < 0) focusLesson = 0;
-  }
-  state.last = { module: mi, lesson: focusLesson };
+function feedback(kind, html) {
+  const f = $("feedback");
+  f.hidden = false;
+  f.className = "feedback " + kind;
+  f.innerHTML = html;
+}
+function clearFeedback() { $("feedback").hidden = true; }
+
+function recordAnswer(id, label, correctFirstTry) {
+  if (answered[id] === undefined) answered[id] = correctFirstTry;
+  if (correctFirstTry) delete state.errors[id];
+  else state.errors[id] = label;
   saveState();
-
-  const lessonsHtml = m.lessons.map((lesson, li) => {
-    const done = !!state.lessons[lessonKey(mi, li)];
-    return '<article class="lesson' + (done ? " done" : "") + '" id="lesson-' + li + '">' +
-      '<button class="lesson-head" type="button" data-lesson-toggle="' + li + '" aria-expanded="' + (li === focusLesson) + '">' +
-      '<span class="lesson-check">' + (done ? "✓" : (li + 1)) + '</span>' +
-      '<span class="lesson-title">' + esc(lesson[0]) + '</span>' +
-      '<span class="lesson-state">' + (done ? "Completata" : "Da completare") + '</span></button>' +
-      '<div class="lesson-body"' + (li === focusLesson ? "" : " hidden") + '>' +
-      '<p>' + esc(lesson[1]) + '</p>' +
-      '<pre><code>' + esc(lesson[2]) + '</code></pre>' +
-      '<p class="key-point"><b>Punto chiave.</b> ' + esc(lesson[3]) + '</p>' +
-      '<label class="complete-label"><input type="checkbox" data-lesson-done="' + li + '"' + (done ? " checked" : "") + '> Segna la lezione come completata</label>' +
-      '</div></article>';
-  }).join("");
-
-  const ex = m.exercise;
-  const exerciseHtml =
-    '<section class="exercise"><p class="eyebrow">ESERCIZIO PRATICO</p><h3>Metti in pratica</h3>' +
-    '<p>' + esc(ex.task) + '</p>' +
-    '<p class="hint"><b>Indizio.</b> ' + esc(ex.hint) + '</p>' +
-    '<button class="btn primary" type="button" id="solutionBtn">Mostra la soluzione spiegata</button>' +
-    '<div id="solution" hidden><p>' + esc(ex.solution) + '</p><pre><code>' + esc(ex.code) + '</code></pre></div></section>';
-
-  const quizHtml = '<section class="quiz"><p class="eyebrow">VERIFICA</p><h3>Quiz del modulo</h3>' +
-    '<p class="muted">Rispondi senza cercare online: la correzione è immediata, con la spiegazione.</p>' +
-    m.quiz.map((q, qi) => {
-      const chosen = state.quiz[quizKey(mi, qi)];
-      const answered = chosen !== undefined;
-      const options = q[1].map((opt, oi) => {
-        let cls = "quiz-option";
-        if (answered && oi === q[2]) cls += " correct";
-        else if (answered && oi === chosen) cls += " wrong";
-        return '<button type="button" class="' + cls + '" data-quiz="' + qi + '" data-option="' + oi + '">' + esc(opt) + '</button>';
-      }).join("");
-      const feedback = answered
-        ? '<p class="quiz-feedback ' + (chosen === q[2] ? "ok" : "ko") + '">' + (chosen === q[2] ? "✓ Corretto. " : "✗ Non è questa. ") + esc(q[3]) + '</p>'
-        : "";
-      return '<div class="quiz-q"><p><b>' + (qi + 1) + '.</b> ' + esc(q[0]) + '</p><div class="quiz-options">' + options + '</div>' + feedback + '</div>';
-    }).join("") + '</section>';
-
-  const resourcesHtml = '<section class="module-resources"><p class="eyebrow">RISORSE GRATUITE DEL MODULO</p><div class="resource-list">' +
-    m.resources.map(r => '<a href="' + esc(r[1]) + '" target="_blank" rel="noopener"><b>' + esc(r[0]) + '</b><span class="out">↗</span></a>').join("") +
-    '</div></section>';
-
-  const navHtml = '<div class="module-nav">' +
-    (mi > 0 ? '<button class="btn" type="button" data-open="' + (mi - 1) + '">← Modulo precedente</button>' : '<span></span>') +
-    (mi < MODULES.length - 1 ? '<button class="btn primary" type="button" data-open="' + (mi + 1) + '">Modulo successivo →</button>' : '<a class="btn primary" href="#progetti">Vai ai progetti →</a>') +
-    '</div>';
-
-  document.getElementById("moduleContent").innerHTML =
-    '<p class="eyebrow">FASE ' + String(mi + 1).padStart(2, "0") + ' · ' + esc(m.level).toUpperCase() + ' · ' + esc(m.duration).toUpperCase() + '</p>' +
-    '<h2>' + esc(m.title) + '</h2>' +
-    '<p class="module-goal">' + esc(m.goal) + '</p>' +
-    '<div class="module-progress big"><span style="width:' + p.percent + '%"></span></div>' +
-    '<p class="muted">Avanzamento modulo: <b>' + p.percent + '%</b> · ' + p.lessons + '/' + m.lessons.length + ' lezioni · ' + p.quiz + '/' + m.quiz.length + ' quiz superati</p>' +
-    '<div class="lessons">' + lessonsHtml + '</div>' +
-    exerciseHtml + quizHtml + resourcesHtml + navHtml;
-
-  const view = document.getElementById("modulo");
-  view.hidden = false;
-  view.scrollIntoView({ behavior: "smooth", block: "start" });
-
-  view.querySelectorAll("[data-lesson-toggle]").forEach(btn =>
-    btn.addEventListener("click", () => {
-      const li = Number(btn.dataset.lessonToggle);
-      const body = btn.nextElementSibling;
-      body.hidden = !body.hidden;
-      btn.setAttribute("aria-expanded", String(!body.hidden));
-      if (!body.hidden) { state.last = { module: mi, lesson: li }; saveState(); }
-    }));
-  view.querySelectorAll("[data-lesson-done]").forEach(box =>
-    box.addEventListener("change", () => {
-      const li = Number(box.dataset.lessonDone);
-      state.lessons[lessonKey(mi, li)] = box.checked;
-      state.last = { module: mi, lesson: li };
-      saveState();
-      renderHome();
-      openModuleView(mi, li);
-    }));
-  const solBtn = document.getElementById("solutionBtn");
-  if (solBtn) solBtn.addEventListener("click", () => {
-    const sol = document.getElementById("solution");
-    sol.hidden = !sol.hidden;
-    solBtn.textContent = sol.hidden ? "Mostra la soluzione spiegata" : "Nascondi la soluzione";
-  });
-  view.querySelectorAll("[data-quiz]").forEach(btn =>
-    btn.addEventListener("click", () => {
-      const qi = Number(btn.dataset.quiz);
-      state.quiz[quizKey(mi, qi)] = Number(btn.dataset.option);
-      saveState();
-      renderHome();
-      openModuleView(mi, focusLesson);
-      const quizEl = document.querySelector(".quiz");
-      if (quizEl) quizEl.scrollIntoView({ behavior: "smooth", block: "start" });
-    }));
-  view.querySelectorAll("[data-open]").forEach(el =>
-    el.addEventListener("click", () => openModuleView(Number(el.dataset.open))));
 }
 
-document.getElementById("backBtn").addEventListener("click", () => {
-  document.getElementById("modulo").hidden = true;
-  openModule = null;
-  document.getElementById("percorso").scrollIntoView({ behavior: "smooth" });
-});
+// ---------- Passi della lezione ----------
+const STEPS = [
+  {
+    render() {
+      return `<h2>Una variabile è una scatola con un nome</h2>
+      <p>Immagina una scatola. Sopra ci scrivi un nome, dentro ci metti un valore. In Python si scrive così:</p>
+      <pre class="code">eta = 30</pre>
+      <div class="box-visual"><div class="var-box">
+        <div class="var-name">eta</div><div class="var-value">30</div>
+        <div class="var-label">nome della scatola ↑ · valore dentro ↓</div>
+      </div></div>
+      <p>Il segno <code>=</code> non significa "uguale" come in matematica. Significa: <b>metti il valore nella scatola</b>.</p>
+      <p>E per mostrare cosa c'è dentro si usa <code>print()</code>:</p>
+      <pre class="code">print(eta)</pre>
+      <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>`;
+    },
+    ready: () => true
+  },
+  {
+    render() {
+      return `<h2>Prova tu: cambia il valore</h2>
+      <p>Tocca <b>+</b> e <b>−</b> e guarda cosa succede al codice e al risultato. La scatola resta la stessa, cambia solo il valore dentro.</p>
+      <div class="box-visual"><div class="var-box" id="varBox">
+        <div class="var-name">eta</div><div class="var-value" id="etaValue">${eta}</div>
+        <div class="var-label">tocca i pulsanti per cambiare il valore</div>
+      </div>
+      <div class="stepper">
+        <button type="button" id="etaMinus" aria-label="Diminuisci">−</button>
+        <button type="button" id="etaPlus" aria-label="Aumenta">+</button>
+      </div></div>
+      <pre class="code" id="etaCode">eta = ${eta}\nprint(eta)</pre>
+      <div class="output"><small>IL COMPUTER MOSTRA</small><span id="etaOut">${eta}</span></div>
+      <p class="muted">Quando hai provato, premi Continua.</p>`;
+    },
+    mount() {
+      const update = d => {
+        eta = Math.max(0, Math.min(120, eta + d));
+        touched = true;
+        $("etaValue").textContent = eta;
+        $("etaCode").textContent = "eta = " + eta + "\nprint(eta)";
+        $("etaOut").textContent = eta;
+        const box = $("varBox");
+        box.classList.add("pop");
+        setTimeout(() => box.classList.remove("pop"), 190);
+        refreshNext();
+      };
+      $("etaPlus").addEventListener("click", () => update(1));
+      $("etaMinus").addEventListener("click", () => update(-1));
+    },
+    ready: () => touched
+  },
+  {
+    exercise: true,
+    hint: "Nella scatola vuoi mettere un numero. Quale opzione è un numero?",
+    render() {
+      return `<h2>Completa il codice</h2>
+      <p>Vuoi creare la scatola <code>eta</code> e metterci dentro il numero 30. Cosa manca?</p>
+      <pre class="code">eta = <span class="blank">?</span></pre>
+      <div class="options">
+        <button type="button" class="option" data-opt="wrong1">eta</button>
+        <button type="button" class="option" data-opt="right">30</button>
+        <button type="button" class="option" data-opt="wrong2">print</button>
+      </div>`;
+    },
+    mount() { mountOptions("completa-codice", "Completare il codice: eta = 30", {
+      right: "<b>Giusto!</b> <code>eta = 30</code> mette il numero 30 nella scatola chiamata eta.",
+      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> dice di mettere nella scatola il suo stesso contenuto, ma la scatola è appena nata ed è vuota. Serve un valore vero: un numero.",
+      wrong2: "<b>Non ancora.</b> <code>print</code> serve a mostrare, non è un valore da mettere nella scatola. Qui serve il numero."
+    }); },
+    ready: () => stepDone
+  },
+  {
+    exercise: true,
+    hint: "Confronta il nome della scatola con il nome usato in print: sono identici, lettera per lettera?",
+    render() {
+      return `<h2>Trova l'errore</h2>
+      <p>Questo programma si blocca con un errore. Tocca la riga sbagliata.</p>
+      <div class="options">
+        <button type="button" class="option" data-opt="wrong1"><code>eta = 30</code></button>
+        <button type="button" class="option" data-opt="right"><code>print(etaa)</code></button>
+      </div>`;
+    },
+    mount() { mountOptions("trova-errore", "Trovare l'errore: nome scritto male (etaa)", {
+      right: "<b>Trovato!</b> La scatola si chiama <code>eta</code>, ma il programma cerca <code>etaa</code>, che non esiste. Il computer è preciso: una lettera in più e non capisce più. È l'errore più comune di chi inizia, succede a tutti.",
+      wrong1: "<b>Questa riga va bene:</b> crea la scatola eta con dentro 30. L'errore è nell'altra riga: guarda bene il nome usato in print."
+    }); },
+    ready: () => stepDone
+  },
+  {
+    exercise: true,
+    hint: "Prima crei la scatola con 0 punti, poi aggiungi 10, solo alla fine mostri il risultato.",
+    render() {
+      return `<h2>Riordina i passaggi</h2>
+      <p>Un gioco assegna punti. Metti le righe nell'ordine giusto con le frecce ↑, poi premi <b>Verifica</b>.</p>
+      <div class="order-list" id="orderList"></div>`;
+    },
+    mount() { renderOrder(); },
+    ready: () => stepDone,
+    verifyLabel: "Verifica"
+  },
+  {
+    exercise: true,
+    hint: "La scatola x prima contiene 5, poi ci metti 8: il vecchio valore viene sostituito.",
+    render() {
+      return `<h2>Ultima prova: cosa mostra il computer?</h2>
+      <pre class="code">x = 5\nx = 8\nprint(x)</pre>
+      <div class="options">
+        <button type="button" class="option" data-opt="wrong1">5</button>
+        <button type="button" class="option" data-opt="right">8</button>
+        <button type="button" class="option" data-opt="wrong2">13</button>
+      </div>`;
+    },
+    mount() { mountOptions("prevedi-risultato", "Prevedere il risultato: il valore viene sostituito", {
+      right: "<b>Esatto!</b> Nella scatola x prima c'è 5, poi metti 8 e il 5 sparisce: una scatola contiene un solo valore alla volta, l'ultimo che ci hai messo.",
+      wrong1: "<b>Non ancora.</b> Il 5 c'era all'inizio, ma poi <code>x = 8</code> lo ha sostituito. La scatola contiene sempre l'ultimo valore.",
+      wrong2: "<b>Non ancora.</b> <code>x = 8</code> non aggiunge 8 al vecchio valore: lo sostituisce. Per aggiungere si scrive <code>x = x + 8</code>, lo vedrai presto."
+    }); },
+    ready: () => stepDone
+  }
+];
 
-const themeToggle = document.getElementById("themeToggle");
-themeToggle.addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  localStorage.setItem("sviluppo-ai-theme", document.body.classList.contains("dark") ? "dark" : "light");
+function mountOptions(id, label, messages) {
+  document.querySelectorAll(".option").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (stepDone) return;
+      const correct = btn.dataset.opt === "right";
+      recordAnswer(id, label, correct);
+      if (correct) {
+        btn.classList.add("correct");
+        document.querySelectorAll(".option").forEach(b => b.disabled = true);
+        stepDone = true;
+        feedback("ok", messages.right);
+      } else {
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        feedback("ko", messages[btn.dataset.opt] + "<br><b>Riprova:</b> tocca un'altra opzione.");
+      }
+      refreshNext();
+    });
+  });
+}
+
+function renderOrder() {
+  $("orderList").innerHTML = order.map((lineIdx, pos) =>
+    `<div class="order-item"><span class="num">${pos + 1}</span><span>${ORDER_LINES[lineIdx]}</span>` +
+    (pos > 0 ? `<button type="button" data-up="${pos}" aria-label="Sposta su">↑</button>` : "") +
+    `</div>`).join("");
+  document.querySelectorAll("[data-up]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const pos = Number(btn.dataset.up);
+      [order[pos - 1], order[pos]] = [order[pos], order[pos - 1]];
+      clearFeedback();
+      renderOrder();
+    }));
+}
+
+function refreshNext() {
+  const s = STEPS[step];
+  const next = $("nextBtn");
+  if (s.verifyLabel && !stepDone) {
+    next.textContent = s.verifyLabel;
+    next.disabled = false;
+  } else {
+    next.textContent = step === STEPS.length - 1 ? "Finisci la lezione" : "Continua";
+    next.disabled = !s.ready();
+  }
+  $("hintBtn").hidden = !(s.exercise && !stepDone);
+}
+
+function renderStep() {
+  stepDone = false;
+  clearFeedback();
+  $("stepLabel").textContent = "Passo " + (step + 1) + " di " + STEPS.length;
+  $("stepBar").style.width = ((step + 1) / STEPS.length * 100) + "%";
+  $("stepContent").innerHTML = STEPS[step].render();
+  if (STEPS[step].mount) STEPS[step].mount();
+  refreshNext();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startLesson() {
+  step = 0; answered = {}; touched = false; eta = 30; order = [2, 0, 1];
+  show("lesson");
+  renderStep();
+}
+
+function finishLesson() {
+  const total = 4;
+  const firstTry = Object.values(answered).filter(Boolean).length;
+  state.completed = true;
+  state.best = Math.max(state.best, firstTry);
+  saveState();
+  $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total + "." +
+    (Object.keys(state.errors).length
+      ? " Quelli sbagliati sono finiti in «Da ripassare» nella home: rifai la lezione per toglierli."
+      : " Nessun errore da ripassare.");
+  show("done");
+}
+
+$("nextBtn").addEventListener("click", () => {
+  const s = STEPS[step];
+  if (s.verifyLabel && !stepDone) {
+    const correct = order.join(",") === "0,1,2";
+    recordAnswer("riordina", "Riordinare i passaggi dei punti", correct);
+    if (correct) {
+      stepDone = true;
+      feedback("ok", "<b>Ordine giusto!</b> Prima crei la scatola con 0, poi aggiungi 10 (<code>punti = punti + 10</code> significa: prendi il valore attuale, aggiungi 10 e rimetti il risultato nella scatola), infine mostri 10.");
+    } else {
+      feedback("ko", "<b>Ordine non ancora giusto.</b> Pensa alla storia: la scatola deve esistere prima di aggiungere punti, e il risultato si mostra alla fine. Sposta le righe e verifica di nuovo.");
+    }
+    refreshNext();
+    return;
+  }
+  if (!s.ready()) return;
+  if (step < STEPS.length - 1) { step++; renderStep(); }
+  else finishLesson();
 });
-if (localStorage.getItem("sviluppo-ai-theme") === "dark") document.body.classList.add("dark");
+$("hintBtn").addEventListener("click", () => {
+  if (STEPS[step].hint) feedback("hint", "💡 <b>Aiuto:</b> " + STEPS[step].hint);
+});
+$("startLesson").addEventListener("click", startLesson);
+$("redoLesson").addEventListener("click", startLesson);
+$("exitLesson").addEventListener("click", () => { renderHome(); show("home"); });
+$("backHome").addEventListener("click", () => { renderHome(); show("home"); });
+
+// ---------- Tutor guidato ----------
+const TUTOR_QA = [
+  ["Cos'è una variabile, in parole semplici?",
+   "È una scatola con un nome scritto sopra. Dentro ci metti un valore (un numero, un testo...). Quando nel programma scrivi il nome, il computer guarda dentro la scatola e usa il valore che trova."],
+  ["Perché = non significa «uguale»?",
+   "In Python = è un'azione: «metti questo valore in quella scatola». Per chiedere «sono uguali?» si usa ==, con due segni. Lo vedrai nelle prossime lezioni."],
+  ["A cosa serve print()?",
+   "A mostrare qualcosa sullo schermo: il contenuto di una scatola, un messaggio, un risultato. Senza print, il programma lavora in silenzio e tu non vedi niente."],
+  ["Se sbaglio un esercizio, cosa succede?",
+   "Niente di grave: l'app ti spiega perché e ti fa riprovare subito. L'esercizio finisce in «Da ripassare» nella home, così lo rivedi finché non lo fai giusto al primo colpo. Sbagliare qui è parte del metodo."]
+];
+$("tutorQuestions").innerHTML = TUTOR_QA.map((qa, i) =>
+  `<button type="button" class="tutor-q" data-tutor="${i}">${qa[0]}</button>`).join("");
+document.querySelectorAll("[data-tutor]").forEach(btn =>
+  btn.addEventListener("click", () => {
+    const a = $("tutorAnswer");
+    a.hidden = false;
+    a.textContent = TUTOR_QA[Number(btn.dataset.tutor)][1];
+  }));
+$("tutorFab").addEventListener("click", () => { $("tutorPanel").hidden = false; });
+$("tutorClose").addEventListener("click", () => { $("tutorPanel").hidden = true; });
 
 renderHome();

@@ -1,0 +1,41 @@
+# Specifiche — Sviluppo AI (app di studio)
+
+Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, persone). Leggilo tutto prima di modificare qualsiasi cosa.
+
+## Richiesta originale di Gianmarco (29 dicembre 2026)
+
+> Crea un'app di studio sullo sviluppo AI, dalle basi al livello avanzato. Agisci come sviluppatore esperto e insegnante. Parlami in italiano e in modo semplice.
+>
+> PRIMA DI INIZIARE: fammi domande, una alla volta, su chi userà l'app, budget e mia esperienza.
+>
+> PERCORSO: 1. Basi di Python e matematica · 2. Machine learning · 3. Deep learning · 4. LLM e prompt · 5. RAG e agenti · 6. Pubblicazione di un progetto.
+>
+> COME SI IMPARA (facendo, non solo leggendo): lezioni di 5 minuti, un concetto alla volta, con schemi o animazioni da toccare; esercizi interattivi (completare codice, riordinare passaggi, trovare errori, provare prompt); correzione immediata che spiega il perché, con un aiuto prima della soluzione; tutor AI sempre disponibile; ripasso automatico degli errori; un mini progetto vero alla fine di ogni livello; progressi salvati.
+>
+> DESIGN: semplice, chiaro, adatto al telefono.
+>
+> METODO: costruisci prima solo una lezione funzionante del livello 1. Falla provare a me e aspetta il mio ok prima di continuare.
+
+## Risposte alle domande iniziali
+
+- **Chi usa l'app:** solo Gianmarco. Niente account, niente funzioni per altri utenti.
+- **Budget:** si parte gratis; se serve spendere si valuta insieme prima, con i costi in chiaro. Nessuna spesa o attivazione senza il suo ok.
+- **Esperienza:** parte da zero, mai programmato. Linguaggio semplice, niente termini dati per scontati.
+
+## Stato e prossimo passo
+
+- Fatto: repository ripulita dal contenuto precedente; costruita **solo la prima lezione del Livello 1** («Le variabili — scatole con un nome»): schema da toccare, completa-codice, trova-errore, riordina-passaggi, prevedi-risultato, aiuto prima della soluzione, correzione con spiegazione, ripasso automatico degli errori, progressi salvati, tutor guidato gratuito.
+- **In attesa dell'ok di Gianmarco sulla lezione di prova. Non costruire altre lezioni o livelli finché non lo dà.**
+- Residuo dichiarato: il tutor AI vero (risposte libere) non è attivo: richiede un servizio a consumo o una chiave API. Da proporre con costi e alternative gratuite prima di attivarlo.
+
+## Regole di lavoro
+
+1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=4`, in testo copiabile).
+2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
+3. Una lezione alla volta, 5 minuti, un concetto solo. Prima l'esempio da toccare, poi l'esercizio, mai teoria lunga.
+4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare.
+5. Gli errori finiscono nel ripasso automatico finché non sono fatti giusti al primo colpo.
+6. Progressi salvati sul dispositivo (localStorage). Nessun dato personale raccolto, nessuna chiave API nel codice o nella repository.
+7. Prove reali prima di consegnare: aprire la pagina pubblicata e percorrere la lezione dall'inizio alla fine, inclusi i percorsi sbagliati. Dichiarare ciò che non è stato provato.
+8. Le modifiche delle altre AI arrivano come proposte da approvare (pull request); Gianmarco decide. Non approvare modifiche altrui al posto suo.
+9. Italiano semplice ovunque: interfaccia, lezioni, spiegazioni, messaggi.

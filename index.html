@@ -1,75 +1,96 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Percorso pratico e interattivo, in italiano, per imparare a sviluppare sistemi di intelligenza artificiale partendo da zero.">
-  <title>Sviluppo AI — Il tuo percorso</title>
-  <link rel="stylesheet" href="styles.css?v=2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni di 5 minuti, esercizi interattivi, correzione immediata.">
+<title>Sviluppo AI — Impara facendo</title>
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="#home"><span class="brand-mark">AI</span><span>Sviluppo <b>AI</b></span></a>
-    <nav><a href="#percorso">Percorso</a><a href="#progetti">Progetti</a><a href="#risorse">Risorse</a></nav>
-    <button id="themeToggle" class="icon-btn" aria-label="Cambia tema">◐</button>
-  </header>
-  <main>
-    <section id="home" class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow">IL TUO LABORATORIO DI APPRENDIMENTO</p>
-        <h1>Impara a costruire<br><em>la tua AI.</em></h1>
-        <p class="hero-text">Dalle basi di Python agli agenti intelligenti, fino a creare applicazioni AI e sistemi locali. Un passo alla volta, con lezioni, esercizi, quiz e progetti reali. Non serve saper già programmare.</p>
-        <div class="hero-actions"><a class="btn primary" id="resumeBtn" href="#percorso">Inizia il percorso <span>↗</span></a><a class="text-link" href="#metodo">Come funziona</a></div>
-      </div>
-      <div class="hero-panel">
-        <div class="panel-top"><span class="live-dot"></span> IL TUO PERCORSO <span class="panel-tag">BASE → AVANZATO</span></div>
-        <div class="progress-number"><strong id="overallPercent">0%</strong><span>completato</span></div>
-        <div class="progress-track"><div id="overallBar" class="progress-fill"></div></div>
-        <div class="panel-stats"><div><b id="doneCount">0/8</b><small>moduli completati</small></div><div><b id="lessonCount">0/48</b><small>lezioni completate</small></div><div><b id="quizCount">0/24</b><small>quiz superati</small></div></div>
-        <button class="next-card" id="nextCard" type="button"><span class="next-icon" id="nextIcon">01</span><span class="next-text"><small id="nextLabel">PRIMO PASSO</small><b id="nextTitle">Impara Python</b><p id="nextDesc">Le fondamenta per costruire tutto il resto.</p></span><span class="arrow">→</span></button>
-        <div class="milestones" id="milestones" aria-label="Traguardi"></div>
-      </div>
-    </section>
-    <section id="metodo" class="method-strip">
-      <div><span class="mini-icon">01</span><b>Studia</b><p>Concetti spiegati con un ordine preciso, perché si usano e quali sono i limiti.</p></div>
-      <div><span class="mini-icon">02</span><b>Prova</b><p>Esercizi con soluzione spiegata e quiz con correzione immediata.</p></div>
-      <div><span class="mini-icon">03</span><b>Costruisci</b><p>Progetti concreti per trasformare la teoria in competenze.</p></div>
-    </section>
-    <section id="percorso" class="section">
-      <div class="section-heading"><div><p class="eyebrow">ROADMAP DIDATTICA</p><h2>Il percorso, fase dopo fase.</h2><p class="muted">Segui l'ordine consigliato. Puoi comunque aprire qualsiasi modulo. L'avanzamento è salvato su questo dispositivo e puoi riprendere da dove ti sei fermato.</p></div><div class="legend"><span class="legend-dot"></span> Progresso salvato su questo dispositivo</div></div>
-      <ol class="roadmap" id="roadmap" aria-label="Roadmap visiva del percorso"></ol>
-      <div id="moduleGrid" class="module-grid"></div>
-    </section>
-    <section id="modulo" class="section module-view" hidden>
-      <button class="text-link back-btn" id="backBtn" type="button">← Torna al percorso</button>
-      <div id="moduleContent"></div>
-    </section>
-    <section id="progetti" class="section projects-section">
-      <div class="section-heading"><div><p class="eyebrow">IMPARARE FACENDO</p><h2>Progetti da realizzare.</h2><p class="muted">Ogni progetto mette insieme più competenze del percorso. Apri la scheda per obiettivo, fasi e test di accettazione.</p></div></div>
-      <div class="project-grid">
-        <article class="project-card"><span class="project-no">PROGETTO 01</span><h3>Assistente documentale</h3><p>Un assistente che consulta documenti, recupera informazioni pertinenti e risponde indicando le fonti.</p><div class="chips"><span>Python</span><span>LLM</span><span>RAG</span></div><small>Livello: intermedio</small><a class="card-link" href="projects/01-assistente-documentale.md">Apri la scheda ↗</a></article>
-        <article class="project-card"><span class="project-no">PROGETTO 02</span><h3>Generatore di documenti</h3><p>Un'app che raccoglie dati, applica regole definite e genera documenti strutturati e modificabili.</p><div class="chips"><span>API</span><span>Database</span><span>AI</span></div><small>Livello: intermedio</small><a class="card-link" href="projects/02-generatore-documenti.md">Apri la scheda ↗</a></article>
-        <article class="project-card"><span class="project-no">PROGETTO 03</span><h3>Agenti che collaborano</h3><p>Un flusso in cui agenti con ruoli distinti raccolgono informazioni, verificano risultati e preparano un output.</p><div class="chips"><span>Agenti</span><span>Automazioni</span><span>Tool</span></div><small>Livello: avanzato</small><a class="card-link" href="projects/03-agenti-collaborativi.md">Apri la scheda ↗</a></article>
-        <article class="project-card"><span class="project-no">PROGETTO 04</span><h3>Assistente AI locale</h3><p>Un assistente eseguito in locale, con una raccolta documentale e accessi controllati per gli utenti.</p><div class="chips"><span>Ollama</span><span>RAG</span><span>Privacy</span></div><small>Livello: avanzato</small><a class="card-link" href="projects/04-ai-locale.md">Apri la scheda ↗</a></article>
-      </div>
-    </section>
-    <section id="risorse" class="section resources-section">
-      <div class="section-heading"><div><p class="eyebrow">MATERIALE DI STUDIO</p><h2>Risorse gratuite selezionate.</h2><p class="muted">Le risorse sono esterne: verifica lingua, programma e condizioni aggiornate. Le lezioni della piattaforma restano il filo principale.</p></div></div>
-      <div class="resource-list">
-        <a href="https://cs50.harvard.edu/python/" target="_blank" rel="noopener"><b>Harvard CS50P</b><span>Corso di Python, lezioni ed esercizi</span><span class="out">↗</span></a>
-        <a href="https://www.kaggle.com/learn/python" target="_blank" rel="noopener"><b>Kaggle Learn — Python</b><span>Lezioni brevi e pratica guidata</span><span class="out">↗</span></a>
-        <a href="https://developers.google.com/machine-learning/crash-course" target="_blank" rel="noopener"><b>Google ML Crash Course</b><span>Fondamenti di machine learning</span><span class="out">↗</span></a>
-        <a href="https://github.com/microsoft/generative-ai-for-beginners" target="_blank" rel="noopener"><b>Microsoft — Generative AI for Beginners</b><span>Lezioni pratiche sull'AI generativa</span><span class="out">↗</span></a>
-        <a href="https://huggingface.co/learn" target="_blank" rel="noopener"><b>Hugging Face Learn</b><span>LLM, modelli e agenti</span><span class="out">↗</span></a>
-        <a href="https://docs.n8n.io/" target="_blank" rel="noopener"><b>Documentazione n8n</b><span>Automazioni e workflow</span><span class="out">↗</span></a>
-        <a href="https://ollama.com/" target="_blank" rel="noopener"><b>Ollama</b><span>Esecuzione locale di modelli</span><span class="out">↗</span></a>
-        <a href="https://fastapi.tiangolo.com/tutorial/" target="_blank" rel="noopener"><b>FastAPI Tutorial</b><span>Creare API con Python</span><span class="out">↗</span></a>
-      </div>
-    </section>
-    <section class="closing"><p class="eyebrow">IL RISULTATO FINALE</p><h2>Non limitarti a usare l'AI.<br><em>Impara a progettarla.</em></h2><p>La meta è saper analizzare un problema, scegliere gli strumenti corretti e costruire una soluzione affidabile.</p><a class="btn primary" href="#percorso">Vai al primo modulo ↗</a></section>
-  </main>
-  <footer><span>Sviluppo AI · Percorso formativo indipendente</span><span>Progressi salvati localmente nel browser</span></footer>
-  <script src="curriculum.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+<header class="topbar">
+  <span class="brand"><span class="brand-mark">AI</span> Sviluppo AI</span>
+  <span class="level-tag">Livello 1 · Basi</span>
+</header>
+
+<main>
+  <!-- Schermata iniziale -->
+  <section id="screen-home" class="screen">
+    <p class="eyebrow">APP DI STUDIO · SOLO PER TE</p>
+    <h1>Impara a sviluppare AI, <em>facendo</em>.</h1>
+    <p class="lead">Lezioni di 5 minuti, un concetto alla volta. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.</p>
+
+    <div class="progress-card">
+      <div class="progress-head"><span>Il tuo progresso</span><b id="progressPercent">0%</b></div>
+      <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+      <p id="progressText" class="muted">Nessuna lezione completata, per ora.</p>
+    </div>
+
+    <h2>Il percorso</h2>
+    <ol class="path">
+      <li class="path-item current"><span class="path-dot">1</span><div><b>Basi di Python e matematica</b><small>Prima lezione pronta da provare</small></div></li>
+      <li class="path-item locked"><span class="path-dot">2</span><div><b>Machine learning</b><small>Arriva dopo il tuo ok sulla prima lezione</small></div></li>
+      <li class="path-item locked"><span class="path-dot">3</span><div><b>Deep learning</b><small>Reti neurali, passo passo</small></div></li>
+      <li class="path-item locked"><span class="path-dot">4</span><div><b>LLM e prompt</b><small>Modelli linguistici e come usarli bene</small></div></li>
+      <li class="path-item locked"><span class="path-dot">5</span><div><b>RAG e agenti</b><small>AI che usa documenti e strumenti</small></div></li>
+      <li class="path-item locked"><span class="path-dot">6</span><div><b>Pubblicazione di un progetto</b><small>Il tuo sistema AI completo, online</small></div></li>
+    </ol>
+
+    <button id="startLesson" class="btn primary big" type="button">Inizia la lezione 1 · 5 minuti</button>
+    <p class="muted center">Lezione 1: <b>Le variabili — scatole con un nome</b></p>
+
+    <div id="reviewBox" class="review-box" hidden>
+      <h3>Da ripassare</h3>
+      <p class="muted">Qui finiscono in automatico gli esercizi che sbagli, così li rivedi finché non li fai giusti.</p>
+      <ul id="reviewList"></ul>
+    </div>
+  </section>
+
+  <!-- Lezione -->
+  <section id="screen-lesson" class="screen" hidden>
+    <div class="lesson-top">
+      <button id="exitLesson" class="text-btn" type="button">← Esci</button>
+      <span id="stepLabel" class="muted">Passo 1 di 6</span>
+    </div>
+    <div class="progress-track"><div id="stepBar" class="progress-fill"></div></div>
+    <div id="stepContent"></div>
+    <div class="lesson-actions">
+      <button id="hintBtn" class="btn ghost" type="button" hidden>💡 Aiuto</button>
+      <button id="nextBtn" class="btn primary" type="button">Continua</button>
+    </div>
+    <p id="feedback" class="feedback" hidden></p>
+  </section>
+
+  <!-- Fine lezione -->
+  <section id="screen-done" class="screen" hidden>
+    <p class="eyebrow">LEZIONE 1 COMPLETATA</p>
+    <h1>Hai usato la tua prima variabile. 🎉</h1>
+    <div class="recap">
+      <h3>Cosa hai imparato</h3>
+      <ul>
+        <li>Una <b>variabile</b> è una scatola con un nome: dentro ci metti un valore.</li>
+        <li>Con <code>=</code> metti un valore nella scatola: <code>eta = 30</code>.</li>
+        <li>Con <code>print()</code> mostri cosa c'è dentro.</li>
+        <li>Se cambi il valore nella scatola, il programma usa il nuovo valore.</li>
+      </ul>
+      <p id="doneScore" class="muted"></p>
+    </div>
+    <p class="lead">Questa è solo la prima lezione di prova. Provala con calma: se ti piace il metodo, dimmi <b>«ok»</b> in chat e costruisco il resto del Livello 1. Se qualcosa non è chiaro o non ti convince, dimmi cosa cambiare.</p>
+    <button id="backHome" class="btn primary big" type="button">Torna alla home</button>
+    <button id="redoLesson" class="btn ghost big" type="button">Rifai la lezione</button>
+  </section>
+</main>
+
+<!-- Tutor -->
+<button id="tutorFab" class="tutor-fab" type="button" aria-label="Apri il tutor">🎓 Tutor</button>
+<div id="tutorPanel" class="tutor-panel" hidden>
+  <div class="tutor-head"><b>Il tuo tutor</b><button id="tutorClose" class="text-btn" type="button">✕</button></div>
+  <p class="muted">In questa prima lezione il tutor è guidato: tocchi una domanda e ti rispondo subito, gratis. Un tutor AI vero che risponde a qualsiasi domanda si può aggiungere dopo: prima valutiamo insieme costi e vantaggi, come hai scelto tu.</p>
+  <div id="tutorQuestions"></div>
+  <p id="tutorAnswer" class="tutor-answer" hidden></p>
+</div>
+
+<footer>Progressi salvati su questo telefono · Nessun costo</footer>
+<script src="app.js?v=3"></script>
 </body>
 </html>
