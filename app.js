@@ -62,6 +62,7 @@ function recordAnswer(id, label, correctFirstTry) {
 // ---------- Passi della lezione ----------
 const STEPS = [
   {
+    kind: "spiegazione", skipTo: 2,
     render() {
       return `<h2>Una variabile è una scatola con un nome</h2>
       <p>Immagina una scatola. Sopra ci scrivi un nome, dentro ci metti un valore. In Python si scrive così:</p>
@@ -78,8 +79,9 @@ const STEPS = [
     ready: () => true
   },
   {
+    kind: "simulazione", skipTo: 2,
     render() {
-      return `<h2>Prova tu: cambia il valore</h2>
+      return `<h2>Simulazione: cambia il valore</h2>
       <p>Tocca <b>+</b> e <b>−</b> e guarda cosa succede al codice e al risultato. La scatola resta la stessa, cambia solo il valore dentro.</p>
       <div class="box-visual"><div class="var-box" id="varBox">
         <div class="var-name">eta</div><div class="var-value" id="etaValue">${eta}</div>
@@ -140,6 +142,46 @@ const STEPS = [
     ready: () => stepDone
   },
   {
+    kind: "spiegazione", skipTo: 5,
+    render() {
+      return `<h2>Spiegazione: il nome deve essere identico</h2>
+      <p>Quando crei una scatola, il computer registra il suo nome esatto. Quando poi la cerchi, deve trovare <b>lo stesso nome, lettera per lettera</b>.</p>
+      <pre class="code">eta = 30\nprint(eta)</pre>
+      <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
+      <p>Se scrivi il nome anche solo un po' diverso, per il computer è un'altra scatola, che non esiste: il programma si blocca con un errore. Non è cattiveria: il computer non indovina, esegue alla lettera.</p>
+      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "simulazione", skipTo: 5,
+    render() {
+      return `<h2>Simulazione: cosa succede con un nome sbagliato</h2>
+      <p>Guarda la simulazione: premi <b>Esegui</b> e osserva cosa fa il computer quando il nome è scritto male. Poi correggi e riesegui.</p>
+      <div class="demo-stage">
+        <pre class="code" id="demoCode">eta = 30\nprint(etaa)</pre>
+        <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoOut">— premi Esegui —</span></div>
+        <p><button type="button" class="btn primary" id="demoRun">▶ Esegui</button></p>
+      </div>`;
+    },
+    mount() {
+      let fixed = false;
+      $("demoRun").addEventListener("click", () => {
+        if (!fixed) {
+          $("demoOut").textContent = "ERRORE: la scatola etaa non esiste";
+          $("demoRun").textContent = "Correggi il nome in eta ed esegui";
+          fixed = true;
+        } else {
+          $("demoCode").textContent = "eta = 30\nprint(eta)";
+          $("demoOut").textContent = "30";
+          $("demoRun").textContent = "✓ Funziona";
+          $("demoRun").disabled = true;
+        }
+      });
+    },
+    ready: () => true
+  },
+  {
     exercise: true,
     hint: "Confronta il nome della scatola con il nome usato in print: sono identici, lettera per lettera?",
     render() {
@@ -157,6 +199,40 @@ const STEPS = [
     ready: () => stepDone
   },
   {
+    kind: "spiegazione", skipTo: 8,
+    render() {
+      return `<h2>Spiegazione: aggiornare un valore</h2>
+      <p>Spesso vuoi partire dal valore che c'è già nella scatola e modificarlo. In Python si scrive così:</p>
+      <pre class="code">punti = punti + 10</pre>
+      <p>Leggila da destra a sinistra: <b>prendi il valore attuale di punti, aggiungi 10, rimetti il risultato nella stessa scatola</b>. Se punti valeva 0, dopo questa riga vale 10.</p>
+      <p>E l'ordine delle righe conta: il computer le esegue una dopo l'altra, dall'alto in basso. Non puoi aggiungere punti a una scatola che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.</p>
+      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "simulazione", skipTo: 8,
+    render() {
+      return `<h2>Simulazione: i punti che crescono</h2>
+      <p>Premi <b>Aggiungi 10 punti</b> qualche volta e guarda la scatola, il codice e il risultato muoversi insieme.</p>
+      <div class="demo-stage">
+        <div class="var-box"><div class="var-name">punti</div><div class="var-value" id="demoPoints">0</div><div class="var-label">valore attuale</div></div>
+        <pre class="code">punti = punti + 10\nprint(punti)</pre>
+        <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoPointsOut">0</span></div>
+        <p><button type="button" class="btn primary" id="demoAdd">+ Aggiungi 10 punti</button></p>
+      </div>`;
+    },
+    mount() {
+      let points = 0;
+      $("demoAdd").addEventListener("click", () => {
+        points = points + 10;
+        $("demoPoints").textContent = points;
+        $("demoPointsOut").textContent = points;
+      });
+    },
+    ready: () => true
+  },
+  {
     exercise: true,
     hint: "Prima crei la scatola con 0 punti, poi aggiungi 10, solo alla fine mostri il risultato.",
     render() {
@@ -167,6 +243,49 @@ const STEPS = [
     mount() { renderOrder(); },
     ready: () => stepDone,
     verifyLabel: "Verifica"
+  },
+  {
+    kind: "spiegazione", skipTo: 11,
+    render() {
+      return `<h2>Spiegazione: un solo valore alla volta</h2>
+      <p>Una scatola contiene <b>un solo valore alla volta</b>: l'ultimo che ci hai messo. Se ci metti un nuovo valore, il vecchio sparisce, non si somma.</p>
+      <pre class="code">x = 5\nx = 8\nprint(x)</pre>
+      <p>Alla fine nella scatola x c'è solo 8. Per sommare davvero dovresti scrivere <code>x = x + 8</code>, come hai visto con i punti.</p>
+      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "simulazione", skipTo: 11,
+    render() {
+      return `<h2>Simulazione: il valore viene sostituito</h2>
+      <p>Premi <b>Passo successivo</b> e guarda la scatola x mentre il programma esegue una riga alla volta.</p>
+      <div class="demo-stage">
+        <div class="var-box"><div class="var-name">x</div><div class="var-value" id="demoX">?</div><div class="var-label" id="demoXLabel">scatola non ancora creata</div></div>
+        <pre class="code" id="demoXCode">x = 5\nx = 8\nprint(x)</pre>
+        <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoXOut">— niente, per ora —</span></div>
+        <p><button type="button" class="btn primary" id="demoNext">Passo successivo →</button></p>
+      </div>`;
+    },
+    mount() {
+      let phase = 0;
+      $("demoNext").addEventListener("click", () => {
+        phase++;
+        if (phase === 1) {
+          $("demoX").textContent = "5";
+          $("demoXLabel").textContent = "dopo x = 5";
+        } else if (phase === 2) {
+          $("demoX").textContent = "8";
+          $("demoXLabel").textContent = "dopo x = 8: il 5 è sparito, sostituito";
+        } else {
+          $("demoXOut").textContent = "8";
+          $("demoXLabel").textContent = "print(x) mostra l'ultimo valore: 8";
+          $("demoNext").textContent = "✓ Fine della simulazione";
+          $("demoNext").disabled = true;
+        }
+      });
+    },
+    ready: () => true
   },
   {
     exercise: true,
@@ -242,7 +361,14 @@ function refreshNext() {
 function renderStep() {
   stepDone = false;
   clearFeedback();
-  $("stepLabel").textContent = "Passo " + (step + 1) + " di " + STEPS.length;
+  const kindLabel = STEPS[step].kind === "spiegazione" ? "Spiegazione"
+    : STEPS[step].kind === "simulazione" ? "Simulazione" : "Esercizio";
+  $("stepLabel").textContent = kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
+  const skip = $("skipBtn");
+  skip.hidden = !STEPS[step].kind;
+  skip.textContent = STEPS[step].kind === "spiegazione"
+    ? "Ho già capito, salta spiegazione e simulazione →"
+    : "Ho già capito, salta la simulazione →";
   $("stepBar").style.width = ((step + 1) / STEPS.length * 100) + "%";
   $("stepContent").innerHTML = STEPS[step].render();
   if (STEPS[step].mount) STEPS[step].mount();
@@ -286,6 +412,10 @@ $("nextBtn").addEventListener("click", () => {
   if (!s.ready()) return;
   if (step < STEPS.length - 1) { step++; renderStep(); }
   else finishLesson();
+});
+$("skipBtn").addEventListener("click", () => {
+  const target = STEPS[step].skipTo;
+  if (target !== undefined && target < STEPS.length) { step = target; renderStep(); }
 });
 $("hintBtn").addEventListener("click", () => {
   if (STEPS[step].hint) feedback("hint", "💡 <b>Aiuto:</b> " + STEPS[step].hint);

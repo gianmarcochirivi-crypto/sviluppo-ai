@@ -24,7 +24,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Stato e prossimo passo
 
-- Fatto: repository ripulita dal contenuto precedente; costruita **solo la prima lezione del Livello 1** («Le variabili — scatole con un nome»): schema da toccare, completa-codice, trova-errore, riordina-passaggi, prevedi-risultato, aiuto prima della soluzione, correzione con spiegazione, ripasso automatico degli errori, progressi salvati, tutor guidato gratuito.
+- Fatto: repository ripulita dal contenuto precedente; costruita **solo la prima lezione del Livello 1** («Le variabili — scatole con un nome»): prima di ogni esercizio spiegazione e simulazione guidata saltabili, schema da toccare, completa-codice, trova-errore, riordina-passaggi, prevedi-risultato, aiuto prima della soluzione, correzione con spiegazione, ripasso automatico degli errori, progressi salvati, tutor guidato gratuito.
 - **In attesa dell'ok di Gianmarco sulla lezione di prova. Non costruire altre lezioni o livelli finché non lo dà.**
 - Residuo dichiarato: il tutor AI vero (risposte libere) non è attivo: richiede un servizio a consumo o una chiave API. Da proporre con costi e alternative gratuite prima di attivarlo.
 
@@ -32,7 +32,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=4`, in testo copiabile).
 2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
-3. Una lezione alla volta, 5 minuti, un concetto solo. Prima l'esempio da toccare, poi l'esercizio, mai teoria lunga.
+3. Una lezione alla volta, 5 minuti, un concetto solo. Prima di ogni esercizio: una spiegazione semplice e una simulazione guidata da guardare/toccare, entrambe saltabili con «Ho già capito, salta» se è già tutto chiaro (richiesta di Gianmarco del 29 dicembre 2026). Mai teoria lunga.
 4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare.
 5. Gli errori finiscono nel ripasso automatico finché non sono fatti giusti al primo colpo.
 6. Progressi salvati sul dispositivo (localStorage). Nessun dato personale raccolto, nessuna chiave API nel codice o nella repository.

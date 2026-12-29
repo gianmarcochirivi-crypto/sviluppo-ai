@@ -91,3 +91,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 .stepper-label{color:var(--muted);font-size:13px;font-weight:700}
 #etaRange{width:min(300px,92%);height:44px;accent-color:var(--accent-dark);cursor:pointer}
 .var-box{cursor:pointer;touch-action:manipulation}
+
+.skip-row{display:flex;justify-content:flex-end;margin-top:18px;min-height:34px}
+.skip-row .text-btn{border:1px dashed var(--line);border-radius:20px;padding:8px 14px;background:var(--paper)}
+.demo-stage{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;text-align:center}
+.demo-stage .var-box{margin:0 auto}
