@@ -232,7 +232,7 @@ const I18N_EN = [
 ["Scrivi x, il segno =, e un nuovo valore diverso da 5: per esempio x = 8. Anche un altro numero va bene, se è corretto.", "Write x, the = sign, and a new value different from 5: for example x = 8. Another number is fine too, if it is correct."],
 ["Scrivere il codice: sostituire il valore di x", "Write the code: replace the value of x"],
 ["Ultima tappa:", "Last stage:"],
-["su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test non ci sono aiuti: niente Tutor, niente Aiuto, niente cuori.", "on everything you have seen. It is the real check, like a small exam. During the test the Tutor is hidden; Help stays available only if you ask for it by tapping."],
+["su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test non ci sono aiuti: niente Tutor, niente Aiuto, niente cuori.", "on everything you have seen. It is the real check, like a small exam. During the test there is no help: no Tutor, no Help, no hearts."],
 ["La lezione è completata solo con tutto giusto: gli esercizi e le domande sbagliati al primo colpo tornano nel ripasso finale, finché sono giusti.", "The lesson is completed only with everything correct: the exercises and questions you got wrong on the first try come back in the final review, until they are correct."],
 ["Nessun limite di tempo. Premi Continua quando sei pronto.", "No time limit. Press Continue when you are ready."],
 ["Quale riga salva in memoria il valore 15 con il nome", "Which line saves the value 15 in memory with the name"],
@@ -810,6 +810,9 @@ const I18N_EN = [
 ["Durante il test non ci sono aiuti: niente Tutor, niente Aiuto, niente cuori.", "During the test there is no help: no Tutor, no Help, no hearts."],
 ["Test finale:", "End-of-level test:"],
 ["Verifica", "Check"],
+["Risposta registrata.", "Answer recorded."],
+["La correzione la vedrai alla fine del test, nel ripasso finale. Premi", "You will see the correction at the end of the test, in the final review. Press"],
+["Dopo ogni risposta vedrai solo «Risposta registrata»: la correzione, con soluzione e perché, arriva alla fine del test, nel ripasso finale delle domande sbagliate.", "After each answer you will only see \u201cAnswer recorded\u201d: the correction, with the solution and why, comes at the end of the test, in the final review of the questions you got wrong."],
  ];
 const I18N_PATTERNS = [
   [/Tappa (\d+):/g, "Stage $1:"],
@@ -1002,7 +1005,8 @@ function renderHome() {
   $("xpCount").textContent = state.xp;
   $("streakCount").textContent = state.streak;
   $("streakLabel").textContent = state.streak === 1 ? "giorno" : "giorni";
-  $("dailyCount").textContent = (state.dailyDay === todayKey() ? state.dailyXp : 0) + "/50";
+  const dailyXpToday = state.dailyDay === todayKey() ? state.dailyXp : 0;
+  $("dailyCount").textContent = dailyXpToday >= 50 ? "50/50 ✓" : dailyXpToday + "/50";
   rechargeFreeze();
   $("freezeCount").textContent = state.freezeAvailable;
   const inProgress = !!state.resume;
@@ -1577,6 +1581,7 @@ print(x)</pre>
     render() {
       return `<h2>Test di fine livello</h2>
       <p>Test di fine livello: <b>5 domande</b> su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test non ci sono aiuti: niente Tutor, niente Aiuto, niente cuori.</p>
+      <p>Dopo ogni risposta vedrai solo «Risposta registrata»: la correzione, con soluzione e perché, arriva alla fine del test, nel ripasso finale delle domande sbagliate.</p>
       <p>La lezione è completata solo con tutto giusto: gli esercizi e le domande sbagliati al primo colpo tornano nel ripasso finale, finché sono giusti.</p>
       <p>Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.</p>
       <p class="muted">Nessun limite di tempo. Premi Continua quando sei pronto.</p>`;
@@ -2030,8 +2035,20 @@ const SOLUTION_BY_ID = {
   "scrivi-sostituisci": "x = 8", "test-2": "print(punti)", "test-5": "eta = 41",
   "riordina": "punti = 0 · punti = punti + 10 · print(punti)"
 };
+function isBlindTest() {
+  // Durante il test di fine livello nessuna correzione immediata:
+  // soluzione e perché arrivano nel ripasso finale (o a fine lezione).
+  return !!(STEPS[step] && STEPS[step].test && !finalReview && !singleExercise);
+}
 function solutionPanel(ok, whyHtml, solution) {
   const en = state.lang === "en";
+  if (isBlindTest()) {
+    feedback("neutral", en
+      ? "📝 <b>Answer recorded.</b> You will see the correction at the end of the test, in the final review. Press <b>Continue</b>."
+      : "📝 <b>Risposta registrata.</b> La correzione la vedrai alla fine del test, nel ripasso finale. Premi <b>Continua</b>.");
+    playTone(520, 120);
+    return;
+  }
   feedback(ok ? "ok" : "ko",
     (ok ? (en ? "✅ <b>Correct!</b> " : "✅ <b>Giusto!</b> ") : (en ? "❌ <b>Not yet.</b> " : "❌ <b>Non ancora.</b> ")) +
     whyHtml.replace(/^<b>[^<]*<\/b>\s*/, "") +
@@ -2160,11 +2177,14 @@ function mountOptions(id, label, messages) {
     const correct = btn.dataset.opt === "right";
     recordAnswer(id, label, correct);
     stepDone = true;
-    btn.classList.add(correct ? "correct" : "wrong");
     const rightBtn = document.querySelector('.option[data-opt="right"]');
-    if (rightBtn) rightBtn.classList.add("correct");
-    const blank = document.querySelector(".blank");
-    if (blank && rightBtn) blank.textContent = rightBtn.textContent.trim();
+    if (!isBlindTest()) {
+      document.querySelectorAll(".option").forEach(b => b.classList.remove("selected"));
+      btn.classList.add(correct ? "correct" : "wrong");
+      if (rightBtn) rightBtn.classList.add("correct");
+      const blank = document.querySelector(".blank");
+      if (blank && rightBtn) blank.textContent = rightBtn.textContent.trim();
+    }
     document.querySelectorAll(".option").forEach(b => b.disabled = true);
     solutionPanel(correct,
       (correct ? messages.right : messages[btn.dataset.opt]) +

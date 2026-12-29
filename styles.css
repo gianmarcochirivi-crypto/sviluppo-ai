@@ -191,3 +191,20 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 .lesson-actions{position:sticky;bottom:12px;z-index:7;background:rgba(246,247,244,.96);padding:10px 0;margin-bottom:12px}
 .lesson-actions .primary{font-size:18px;padding:17px 20px}
 .feedback{bottom:92px}
+
+/* Correzioni schermo da telefono (?v=28): niente elementi galleggianti
+   sopra i contenuti, pannello sopra Continua, Esci su una riga. */
+html,body{overflow-x:hidden}
+.topbar{flex-wrap:wrap;gap:8px}
+.brand{min-width:0}
+.tutor-fab{position:static;flex:none;padding:7px 13px;font-size:14.5px;box-shadow:0 3px 0 #000}
+@media(max-width:620px){.level-tag{display:none}}
+.lesson-top{gap:12px}
+#exitLesson{flex:none;white-space:nowrap}
+#stepLabel{min-width:0;text-align:right}
+#screen-lesson{padding-bottom:28px}
+.feedback{position:static;bottom:auto;scroll-margin-top:76px}
+.feedback.neutral{background:var(--soft);border:1px solid var(--line)}
+.lesson-actions{position:static;bottom:auto;margin-top:18px;margin-bottom:0;padding:0;background:none}
+.option.correct{background:var(--ok);border-color:var(--ok-line);box-shadow:0 3px 0 var(--ok-line);opacity:1;font-weight:700}
+.option.wrong{background:var(--ko);border-color:#ff4b4b;box-shadow:0 3px 0 #ff4b4b;opacity:1}

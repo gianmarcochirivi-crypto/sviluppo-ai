@@ -30,7 +30,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Regole di lavoro
 
-1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=27`, in testo copiabile).
+1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=28`, in testo copiabile).
 2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
 3. Una lezione alla volta, nessun limite di tempo (mai scrivere durate tipo «5 minuti», in nessuna lezione, anche futura), un concetto solo. Prima di ogni esercizio: una spiegazione semplice e una simulazione guidata da guardare/toccare, entrambe saltabili con «Ho già capito, salta» se è già tutto chiaro (richiesta di Gianmarco del 29 dicembre 2026). Mai teoria lunga.
 4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare. Una parte degli esercizi deve essere a risposta aperta (scrivere codice o risposte libere, accettando spazi diversi), non solo a scelta tra opzioni. Ogni spiegazione ha un suo esercizio di prova veloce (non conta nel punteggio) e ogni lezione finisce con un test finale senza aiuti, con punteggio separato (richieste di Gianmarco del 29 dicembre 2026).
@@ -84,3 +84,14 @@ Queste istruzioni complete di Gianmarco prevalgono in caso di conflitto con le t
 - **Ripasso**: sezione «Da ripassare» con errori rifacibili uno alla volta; argomenti già visti riproposti dopo 1, 3 e 7 giorni, mescolati ai nuovi, in home come ripasso di oggi.
 - **Motivazione**: serie di giorni con un salvataggio per un giorno saltato (streak freeze: un giorno saltato non azzera la serie, il salvataggio si ricarica dopo 7 giorni dall'uso), XP, obiettivo giornaliero, traguardi; suoni brevi con tasto di spegnimento; niente energia, limiti, gemme o classifiche.
 - **Lavoro**: applicato alla Lezione 1, nessuna nuova lezione, progressi salvati non cancellati (migrazioni di stato e ripresa).
+
+## Correzioni da prova su telefono (29 dicembre 2026, quinta tornata)
+
+Dalla prova dal vivo su schermo da telefono, da rispettare sempre:
+
+1. **Tutor mai galleggiante**: il pulsante Tutor sta nell'intestazione in alto, integrato nella barra superiore. Non deve mai coprire barra Continua/Verifica, pannelli di correzione, home o guida. Resta nascosto durante il test di fine livello (anche il pannello se aperto).
+2. **Pannello sopra Continua, niente sovrapposizioni**: nella schermata esercizio l'ordine è esercizio, link «Salta…», pannello verde/rosso con soluzione e perché, poi pulsante Continua/Verifica. Barra in basso e pannello non sono elementi galleggianti/sticky sopra i contenuti: stanno nel flusso della pagina, con spazio in fondo, così su schermo piccolo non coprono testi né link.
+3. **«← Esci» su una riga sola**, senza andare a capo.
+4. **Obiettivo giornaliero senza trabocco**: superato il traguardo si mostra «50/50 ✓», mai numeri oltre l'obiettivo (es. 1024/50). Gli XP totali restano quelli veri.
+5. **Scelta sbagliata marcata in rosso**: dopo Verifica l'opzione scelta dall'utente, se sbagliata, diventa rossa; quella giusta diventa verde.
+6. **Test di fine livello senza correzione immediata**: durante le domande del test, dopo Verifica si vede solo «Risposta registrata» e Continua, senza soluzione, senza perché e senza segnare giusta/sbagliata l'opzione scelta (è un esame senza aiuti). Soluzione e perché compaiono alla fine: nel ripasso finale delle domande sbagliate e nella schermata finale. Punteggio e passaggio solo con il 100% invariati; nel ripasso finale la correzione completa torna visibile.

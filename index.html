@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni senza limite di tempo, esercizi interattivi, correzione immediata.">
 <title>Sviluppo AI — Impara facendo</title>
-<link rel="stylesheet" href="styles.css?v=27">
+<link rel="stylesheet" href="styles.css?v=28">
 </head>
 <body>
 <header class="topbar">
@@ -13,6 +13,7 @@
   <span class="level-tag">Livello 1 · Basi</span>
   <button id="langToggle" class="sound-btn" type="button" aria-label="Cambia lingua / Change language">EN</button>
   <button id="soundToggle" class="sound-btn" type="button" aria-label="Audio attivo: tocca per togliere l'audio">🔊</button>
+  <button id="tutorFab" class="tutor-fab" hidden type="button" aria-label="Apri il tutor">🎓 Tutor</button>
 </header>
 
 <main>
@@ -109,11 +110,11 @@
     <div class="progress-track"><div id="stepBar" class="progress-fill"></div></div>
     <div id="stepContent"></div>
     <div class="skip-row"><button id="skipBtn" class="text-btn" type="button" hidden>Ho già capito, salta →</button></div>
+    <p id="feedback" class="feedback" hidden></p>
     <div class="lesson-actions">
       <button id="hintBtn" class="btn ghost" type="button" hidden>💡 Aiuto</button>
       <button id="nextBtn" class="btn primary" type="button">Continua</button>
     </div>
-    <p id="feedback" class="feedback" hidden></p>
   </section>
 
   <!-- Fine lezione -->
@@ -137,8 +138,7 @@
   </section>
 </main>
 
-<!-- Tutor -->
-<button id="tutorFab" class="tutor-fab" hidden type="button" aria-label="Apri il tutor">🎓 Tutor</button>
+<!-- Tutor: pulsante nell'intestazione in alto, mai galleggiante sui contenuti -->
 <div id="tutorPanel" class="tutor-panel" hidden>
   <div class="tutor-head"><b>Il tuo tutor</b><button id="tutorClose" class="text-btn" type="button">✕</button></div>
   <p class="muted">In questa prima lezione il tutor è guidato: tocchi una domanda e ti rispondo subito, gratis. Un tutor AI vero che risponde a qualsiasi domanda si può aggiungere dopo: prima valutiamo insieme costi e vantaggi, come hai scelto tu.</p>
@@ -147,6 +147,6 @@
 </div>
 
 <footer>Progressi salvati su questo telefono · Nessun costo</footer>
-<script src="app.js?v=27"></script>
+<script src="app.js?v=28"></script>
 </body>
 </html>
