@@ -551,7 +551,7 @@ const STEPS = [
     kind: "test-intro",
     render() {
       return `<h2>Test finale della lezione</h2>
-      <p>Ultimo passaggio: <b>5 domande</b> su tutto quello che hai visto. Qui non ci sono aiuti: è la verifica vera, come un piccolo esame.</p>
+      <p>Ultimo passaggio: <b>5 domande</b> su tutto quello che hai visto. È la verifica vera, come un piccolo esame: Tutor e Aiuto restano disponibili, ma solo se li richiedi tu toccandoli.</p>
       <p>Se sbagli, la correzione ti spiega il perché e l'esercizio finisce in «Da ripassare». Il punteggio del test è separato da quello degli esercizi.</p>
       <p class="muted">Prenditi il tuo tempo. Premi Continua quando sei pronto.</p>`;
     },
