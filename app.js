@@ -49,7 +49,11 @@ function feedback(kind, html) {
 function clearFeedback() { $("feedback").hidden = true; }
 
 function recordAnswer(id, label, correctFirstTry) {
-  if (answered[id] === undefined) answered[id] = correctFirstTry;
+  // Conta solo il primo tentativo di questa sessione: se sbagli e poi
+  // correggi, l'esercizio resta in «Da ripassare» finché non lo rifai
+  // giusto al primo colpo in una nuova sessione.
+  if (answered[id] !== undefined) return;
+  answered[id] = correctFirstTry;
   if (correctFirstTry) delete state.errors[id];
   else state.errors[id] = label;
   saveState();
@@ -184,6 +188,8 @@ function mountOptions(id, label, messages) {
       recordAnswer(id, label, correct);
       if (correct) {
         btn.classList.add("correct");
+        const blank = document.querySelector(".blank");
+        if (blank) blank.textContent = btn.textContent.trim();
         document.querySelectorAll(".option").forEach(b => b.disabled = true);
         stepDone = true;
         feedback("ok", messages.right);

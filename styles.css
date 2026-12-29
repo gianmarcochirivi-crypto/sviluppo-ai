@@ -75,7 +75,7 @@ pre.code .blank{background:#3d4841;color:var(--accent);padding:1px 14px;border-r
 .feedback.ok{background:var(--ok);border:1px solid var(--ok-line)}
 .feedback.ko{background:var(--ko);border:1px solid var(--ko-line)}
 .feedback.hint{background:var(--warn);border:1px solid #ecd9ae}
-.lesson-actions{display:flex;gap:11px;margin-top:24px}
+.lesson-actions{display:flex;gap:11px;margin-top:24px;margin-bottom:76px}
 .lesson-actions .primary{flex:1}
 .recap{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0}
 .recap ul{padding-left:19px;margin:8px 0}
