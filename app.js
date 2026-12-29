@@ -542,6 +542,22 @@ const I18N_EN = [
 ["e guarda cosa succede al codice e al risultato.", "and watch what happens to the code and the result."],
 ["E l'ordine delle righe conta: il computer le esegue una dopo l'altra,", "And the order of the lines matters: the computer runs them one after another,"],
 [", che non esiste: come un contatto mai salvato in rubrica. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.", ", which does not exist: like a contact that was never saved in your address book. The computer is precise: one extra letter and it finds nothing. It is the most common beginner's error, it happens to everyone."],
+["Ora scrivi tu una riga che collega un nome a un valore, come salvi un contatto in rubrica.", "Now write a line yourself that links a name to a value, like saving a contact in your address book."],
+["Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.", "You can write things that are different from the example: what matters is that it is correct."],
+["Per esempio", "For example"],
+[", oppure", ", or"],
+[". Nome a sinistra, segno =, valore a destra. Poi premi", ". Name on the left, = sign, value on the right. Then press"],
+["Scrivi tre pezzi in fila: un nome scelto da te, il segno =, un valore (numero, oppure parola tra virgolette). Gli spazi non contano e puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.", "Write three pieces in a row: a name you choose, the = sign, a value (a number, or a word in quotes). Spaces do not matter and you can write things that are different from the example: what matters is that it is correct."],
+["Scrivere il codice: collegare un nome a un valore", "Write the code: link a name to a value"],
+["Hai già scritto tu una riga che collega un nome a un valore.", "You have already written a line yourself that links a name to a value."],
+["Scrivi tu una riga", "Write a line yourself"],
+["che mostra qualcosa sullo schermo. Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto. Per esempio", "that shows something on the screen. You can write things that are different from the example: what matters is that it is correct. For example"],
+["mostra il valore collegato a eta, mentre", "shows the value linked to eta, while"],
+["mostra la parola Ciao. Poi premi", "shows the word Ciao. Then press"],
+["Scrivi print, poi tra parentesi la cosa da mostrare: un nome già collegato senza virgolette, una parola tra virgolette, oppure un numero. Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.", "Write print, then in brackets the thing to show: an already linked name without quotes, a word in quotes, or a number. You can write things that are different from the example: what matters is that it is correct."],
+["Scrivere il codice: mostrare qualcosa con print", "Write the code: show something with print"],
+["Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore, per esempio eta = 40 + 1 invece di eta = 41. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.", "Correct equivalent forms are always accepted: different spacing, straight, curly or single quotes, and calculations that give the same value, for example eta = 40 + 1 instead of eta = 41. A correct form is never marked wrong just because it is different from the expected one."],
+
 ];
 const I18N_PATTERNS = [
   [/· Passo (\d+) di (\d+)/g, "· Step $1 of $2"],
@@ -837,40 +853,14 @@ print(eta)</pre>
   {
     exercise: true,
     exerciseId: "scrivi-codice",
-    hint: "Scrivi tre pezzi in fila: il nome eta, il segno =, il numero 30. Gli spazi non contano.",
+    hint: "Scrivi tre pezzi in fila: un nome scelto da te, il segno =, un valore (numero, oppure parola tra virgolette). Gli spazi non contano e puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
     render() {
       return `<h2>Primo esercizio: scrivi tu il codice</h2>
-      <p>Ora scrivi tu, con la tastiera: collega il nome <code>eta</code> al valore <b>30</b>, come salvi un contatto in rubrica. Scrivi la riga qui sotto — nome a sinistra, segno =, valore a destra — poi premi <b>Verifica</b>. Sotto il campo trovi i tasti simbolo = ( ) " per aiutarti.</p>
+      <p>Ora scrivi tu una riga che collega un nome a un valore, come salvi un contatto in rubrica. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>eta = 30</code>, oppure <code>nome = "Gianmarco"</code>, oppure <code>punti = 0</code>. Nome a sinistra, segno =, valore a destra. Poi premi <b>Verifica</b>. Sotto il campo trovi i tasti simbolo = ( ) " per aiutarti.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
-    mount() {
-      const input = $("codeInput");
-      const check = () => {
-        if (stepDone) return;
-        const raw = input.value.trim();
-        const compact = raw.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, "").replace(/;$/, "");
-        if (compact === "eta=30") {
-          recordAnswer("scrivi-codice", "Scrivere il codice: eta = 30", true);
-          stepDone = true;
-          input.disabled = true;
-          $("codeCheck").disabled = true;
-          feedback("ok", "<b>Giusto!</b> Hai scritto tu la riga <code>eta = 30</code>: nome a sinistra, segno =, valore a destra. È codice vero, lo stesso che scriveresti in Python.");
-        } else {
-          recordAnswer("scrivi-codice", "Scrivere il codice: eta = 30", false);
-          let why;
-          if (!raw) why = "Non hai scritto niente: scrivi il nome eta, il segno = e il valore 30.";
-          else if (!compact.includes("=")) why = "Manca il segno <code>=</code>: è lui che collega il nome al valore. Forma: nome, =, valore.";
-          else if (!compact.startsWith("eta=")) why = "Il nome deve essere <code>eta</code>, scritto esattamente così, a sinistra del segno =.";
-          else if (compact.includes('"') || compact.includes("'")) why = "Il 30 qui è un numero, va senza virgolette: le virgolette servono per i testi, li vedrai presto.";
-          else why = "Il valore deve essere il numero <b>30</b>, dopo il segno =. Ricontrolla cosa hai scritto dopo l'uguale.";
-          feedback("ko", "<b>Non ancora.</b> " + why + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
-        }
-        refreshNext();
-      };
-      $("codeCheck").addEventListener("click", check);
-      input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-    },
+    mount() { mountWriteCode("scrivi-codice", "Scrivere il codice: collegare un nome a un valore", validateFreeAssignment); },
     ready: () => stepDone
   },
   {
@@ -878,7 +868,7 @@ print(eta)</pre>
     practice: ["Prova veloce: in eta = 30, cosa c'è a destra del segno =?", ["Il valore: 30", "Il nome: eta", "Il comando print"], 0, "A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Come in rubrica: nome del contatto a sinistra, numero a destra."],
     render() {
       return `<h2>Rinforzo: riconoscere il pezzo giusto</h2>
-      <p>Hai già scritto tu la riga <code>eta = 30</code>. Ora un piccolo rinforzo, diverso: <b>non devi scrivere</b>, devi <b>scegliere</b> il pezzo giusto tra le opzioni, toccandolo.</p>
+      <p>Hai già scritto tu una riga che collega un nome a un valore. Ora un piccolo rinforzo, diverso: <b>non devi scrivere</b>, devi <b>scegliere</b> il pezzo giusto tra le opzioni, toccandolo.</p>
       <p>Serve a fissare la forma della riga: <b>nome a sinistra, segno =, valore a destra</b>. Come in rubrica: nome del contatto, poi il numero collegato.</p>
       <pre class="code">eta = 30</pre>
       <p>Se una riga è incompleta, per esempio <code>eta = ?</code>, a destra dell'uguale manca il valore. Nell'esercizio dopo la simulazione toccherai tu l'opzione giusta per completarla.</p>
@@ -976,40 +966,14 @@ print(eta)</pre>
   {
     exercise: true,
     exerciseId: "scrivi-print",
-    hint: "Scrivi print, poi tra parentesi il nome eta, senza virgolette: così chiedi il valore collegato a quel nome.",
+    hint: "Scrivi print, poi tra parentesi la cosa da mostrare: un nome già collegato senza virgolette, una parola tra virgolette, oppure un numero. Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
     render() {
       return `<h2>Scrivi tu il codice</h2>
-      <p>Il nome <code>eta</code> è già collegato al valore 30. Scrivi la riga per <b>mostrare quel valore</b> sullo schermo, poi premi <b>Verifica</b>.</p>
+      <p>Il nome <code>eta</code> è già collegato al valore 30. Scrivi tu una riga <code>print(...)</code> che mostra qualcosa sullo schermo. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>print(eta)</code> mostra il valore collegato a eta, mentre <code>print("Ciao")</code> mostra la parola Ciao. Poi premi <b>Verifica</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
-    mount() {
-      const input = $("codeInput");
-      const check = () => {
-        if (stepDone) return;
-        const raw = input.value.trim();
-        const compact = raw.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, "").replace(/;$/, "");
-        if (compact === "print(eta)") {
-          recordAnswer("scrivi-print", "Scrivere il codice: print(eta)", true);
-          stepDone = true;
-          input.disabled = true;
-          $("codeCheck").disabled = true;
-          feedback("ok", "<b>Giusto!</b> <code>print(eta)</code> vuol dire «mostrami il valore collegato al nome eta»: il computer mostrerebbe 30.");
-        } else {
-          recordAnswer("scrivi-print", "Scrivere il codice: print(eta)", false);
-          let why;
-          if (!raw) why = "Non hai scritto niente: serve print, con il nome eta tra parentesi.";
-          else if (compact.includes('"') || compact.includes("'")) why = "Hai usato le virgolette: così il computer mostra la parola eta, non il valore collegato. Il nome va senza virgolette.";
-          else if (!compact.startsWith("print")) why = "Per mostrare un valore si usa <code>print</code>, con il nome tra parentesi.";
-          else if (!compact.includes("(") || !compact.includes(")")) why = "Mancano le parentesi: il nome va tra parentesi, subito dopo print.";
-          else why = "Tra parentesi deve esserci esattamente il nome: <code>eta</code>.";
-          feedback("ko", "<b>Non ancora.</b> " + why + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
-        }
-        refreshNext();
-      };
-      $("codeCheck").addEventListener("click", check);
-      input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
-    },
+    mount() { mountWriteCode("scrivi-print", "Scrivere il codice: mostrare qualcosa con print", validateFreePrint); },
     ready: () => stepDone
   },
   {
@@ -1189,6 +1153,7 @@ print(eta)</pre>
       return `<h2>Test finale della lezione</h2>
       <p>Ultimo passaggio: <b>5 domande</b> su tutto quello che hai visto. È la verifica vera, come un piccolo esame: Tutor e Aiuto restano disponibili, ma solo se li richiedi tu toccandoli.</p>
       <p>Se sbagli, la correzione ti spiega il perché e l'esercizio finisce in «Da ripassare». Il punteggio del test è separato da quello degli esercizi.</p>
+      <p>Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore, per esempio eta = 40 + 1 invece di eta = 41. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.</p>
       <p class="muted">Prenditi il tuo tempo. Premi Continua quando sei pronto.</p>`;
     },
     ready: () => true
@@ -1221,11 +1186,7 @@ print(eta)</pre>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
-    mount() { mountWriteCode("test-2", "Test finale 2: scrivere print(punti)", "print(punti)",
-      "<b>Giusto!</b> print(punti) vuol dire «mostrami il valore collegato al nome punti»: 15.",
-      raw => !raw ? "Non hai scritto niente: serve print, con il nome punti tra parentesi."
-        : (raw.includes('"') || raw.includes("'")) ? "Con le virgolette mostreresti la parola punti, non il valore. Il nome va senza virgolette."
-        : "Serve print con il nome tra parentesi: print(punti)."); },
+    mount() { mountWriteCode("test-2", "Test finale 2: scrivere print(punti)", validateTestPrint); },
     ready: () => stepDone
   },
   {
@@ -1276,11 +1237,7 @@ print(eta)</pre>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
-    mount() { mountWriteCode("test-5", "Test finale 5: scrivere eta = 41", "eta=41",
-      "<b>Giusto!</b> eta = 41: nome a sinistra, segno =, valore a destra.",
-      raw => !raw ? "Non hai scritto niente: nome eta, segno =, valore 41."
-        : !raw.includes("=") ? "Manca il segno =: è lui che collega il nome al valore."
-        : "Forma giusta: eta a sinistra dell'uguale, 41 a destra."); },
+    mount() { mountWriteCode("test-5", "Test finale 5: scrivere eta = 41", validateTestAssignment); },
     ready: () => stepDone
   }
 ];
@@ -1316,8 +1273,8 @@ function mountSymbolKeys() {
 // Supporta solo: nome = numero, nome = "testo", nome = nome + 10,
 // print(nome), print("testo"), print(numero). Riga per riga, in ordine.
 // BEGIN runMiniPython
-function runMiniPython(source) {
-  const env = {};
+function runMiniPython(source, initialEnv) {
+  const env = Object.assign({}, initialEnv || {});
   const output = [];
   const lines = String(source).replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").split("\n");
   const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -1325,6 +1282,8 @@ function runMiniPython(source) {
   function fmt(v) { return typeof v === "number" ? String(Math.round(v * 1e10) / 1e10) : String(v); }
   function term(tok) {
     tok = tok.trim();
+    if (/^\(.*\)$/.test(tok)) return expr(tok.slice(1, -1));
+    if (/^\+\d/.test(tok)) tok = tok.slice(1);
     if (NUM.test(tok)) return { value: Number(tok) };
     const q = tok.match(/^"([^"]*)"$/) || tok.match(/^'([^']*)'$/);
     if (q) return { value: q[1] };
@@ -1362,9 +1321,9 @@ function runMiniPython(source) {
     return { value: acc };
   }
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+    const line = lines[i].trim().replace(/;\s*$/, "").trim();
     if (!line || line.startsWith("#")) continue;
-    const fail = (code2, name) => ({ output, error: { line: i + 1, code: code2, name } });
+    const fail = (code2, name) => ({ output, env, error: { line: i + 1, code: code2, name } });
     if (/^print\b/.test(line)) {
       const m = line.match(/^print\s*\((.*)\)\s*$/);
       if (!m) return fail("missingParens");
@@ -1387,7 +1346,7 @@ function runMiniPython(source) {
     if (line.includes("=")) return fail("badLine");
     return fail("badLine");
   }
-  return { output, error: null };
+  return { output, env, error: null };
 }
 // END runMiniPython
 function playgroundErrorText(err) {
@@ -1499,21 +1458,120 @@ function mountPractice(practice) {
         (ok ? "" : "<br><b>Riprova:</b> tocca un'altra opzione."));
     }));
 }
-function mountWriteCode(id, label, expectedCompact, okHtml, whyFn) {
+function escapeHtml(t) {
+  return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+function normalizeQuotes(t) {
+  return String(t).replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'");
+}
+function displayValue(v) {
+  return typeof v === "string" ? '"' + escapeHtml(v) + '"' : escapeHtml(v);
+}
+function codeErrorFeedback(res) {
+  const en = state.lang === "en";
+  return { ok: false, html: (en ? "<b>Not yet.</b> " : "<b>Non ancora.</b> ") +
+    escapeHtml(playgroundErrorText(res.error)) +
+    (en ? "<br><b>Try again:</b> fix the line and press Check again."
+        : "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.") };
+}
+function emptyFeedback(whatIt, whatEn) {
+  const en = state.lang === "en";
+  return { ok: false, html: en
+    ? "<b>Not yet.</b> You have not written anything: " + whatEn + "<br><b>Try again:</b> write the line and press Check."
+    : "<b>Non ancora.</b> Non hai scritto niente: " + whatIt + "<br><b>Riprova:</b> scrivi la riga e premi Verifica." };
+}
+function assignedNames(raw) {
+  return normalizeQuotes(raw).split("\n")
+    .map(l => { const m = l.trim().match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)/); return m && m[1] !== "print" ? m[1] : null; })
+    .filter(Boolean);
+}
+function hasPrint(raw) { return /^\s*print\b/m.test(normalizeQuotes(raw)); }
+// Esercizio libero: qualsiasi assegnazione corretta va bene, anche diversa
+// dall'esempio. Conta che sia corretta, non che sia identica alla prevista.
+function validateFreeAssignment(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("scrivi una riga che collega un nome a un valore, per esempio eta = 30 oppure nome = \"Gianmarco\".",
+    "write a line that links a name to a value, for example eta = 30 or nome = \"Gianmarco\".");
+  const res = runMiniPython(raw);
+  if (res.error) return codeErrorFeedback(res);
+  const names = assignedNames(raw);
+  if (!names.length) return { ok: false, html: en
+    ? "<b>Your code is correct</b>, but here the exercise asks you to link a name to a value, like saving a contact in your address book: name on the left, = sign, value on the right. For example eta = 30 or nome = \"Gianmarco\".<br><b>Try again:</b> write a line like that and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui l'esercizio chiede di collegare un nome a un valore, come salvi un contatto in rubrica: nome a sinistra, segno =, valore a destra. Per esempio eta = 30 oppure nome = \"Gianmarco\".<br><b>Riprova:</b> scrivi una riga così e premi di nuovo Verifica." };
+  const name = names[names.length - 1];
+  return { ok: true, html: en
+    ? "<b>Correct!</b> You linked the name <code>" + escapeHtml(name) + "</code> to the value <b>" + displayValue(res.env[name]) + "</b>, like saving a contact in your address book. Different from the example is fine: what matters is that it is correct, and it is."
+    : "<b>Giusto!</b> Hai collegato il nome <code>" + escapeHtml(name) + "</code> al valore <b>" + displayValue(res.env[name]) + "</b>, come salvi un contatto in rubrica. Diverso dall'esempio va benissimo: l'importante è che sia corretto, e lo è." };
+}
+// Esercizio libero: qualsiasi print(...) corretto che mostra qualcosa.
+function validateFreePrint(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("scrivi una riga print(...) che mostra qualcosa, per esempio print(eta) oppure print(\"Ciao\").",
+    "write a print(...) line that shows something, for example print(eta) or print(\"Ciao\").");
+  const res = runMiniPython(raw, { eta: 30 });
+  if (res.error) return codeErrorFeedback(res);
+  if (!hasPrint(raw) || !res.output.length) return { ok: false, html: en
+    ? "<b>Your code is correct</b>, but here the exercise asks you to show something on the screen with print(...). For example print(eta) shows the value linked to eta, print(\"Ciao\") shows the word Ciao.<br><b>Try again:</b> write a print line and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui l'esercizio chiede di mostrare qualcosa sullo schermo con print(...). Per esempio print(eta) mostra il valore collegato a eta, print(\"Ciao\") mostra la parola Ciao.<br><b>Riprova:</b> scrivi una riga print e premi di nuovo Verifica." };
+  const shown = res.output[res.output.length - 1];
+  const isWordEta = normalizeQuotes(raw).replace(/\s+/g, "").includes('print("eta")') ||
+                    normalizeQuotes(raw).replace(/\s+/g, "").includes("print('eta')");
+  return { ok: true, html: en
+    ? "<b>Correct!</b> The computer would show: <b>" + escapeHtml(shown) + "</b>." +
+      (isWordEta ? " Notice: with quotes you show the word eta, not the value linked to the name eta (that would be 30, with print(eta) and no quotes). Both are correct code: they just show different things." : " Different from the example is fine: what matters is that it is correct, and it is.")
+    : "<b>Giusto!</b> Il computer mostrerebbe: <b>" + escapeHtml(shown) + "</b>." +
+      (isWordEta ? " Nota: con le virgolette mostri la parola eta, non il valore collegato al nome eta (quello sarebbe 30, con print(eta) senza virgolette). Sono entrambi codice corretto: mostrano solo cose diverse." : " Diverso dall'esempio va benissimo: l'importante è che sia corretto, e lo è.") };
+}
+// Test: richiesta specifica, ma ogni forma equivalente corretta è accettata
+// (spazi, virgolette diritte/curve/singole, calcoli con lo stesso valore).
+// Codice corretto ma diverso dalla richiesta: si riconosce che è corretto.
+function validateTestPrint(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("il test chiede la riga per mostrare il valore collegato al nome punti: print(punti).",
+    "the test asks for the line that shows the value linked to the name punti: print(punti).");
+  const res = runMiniPython(raw, { punti: 15 });
+  if (res.error) return codeErrorFeedback(res);
+  const usesPunti = /\bpunti\b/.test(normalizeQuotes(raw).replace(/"[^"]*"|'[^']*'/g, ""));
+  if (hasPrint(raw) && usesPunti && res.output[res.output.length - 1] === "15")
+    return { ok: true, html: en
+      ? "<b>Correct!</b> print(punti) means «show me the value linked to the name punti»: 15. Equivalent correct forms are always accepted."
+      : "<b>Giusto!</b> print(punti) vuol dire «mostrami il valore collegato al nome punti»: 15. Le forme equivalenti corrette sono sempre accettate." };
+  return { ok: false, html: en
+    ? "<b>Your code is correct</b>, but here the test asked for something specific: show the value linked to the name punti (15), that is print(punti), without quotes around the name. With quotes you would show the word punti, not its value.<br><b>Try again:</b> write print(punti) and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui il test chiedeva una cosa specifica: mostrare il valore collegato al nome punti (15), cioè print(punti), senza virgolette intorno al nome. Con le virgolette mostreresti la parola punti, non il suo valore.<br><b>Riprova:</b> scrivi print(punti) e premi di nuovo Verifica." };
+}
+function validateTestAssignment(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("il test chiede la riga che collega il nome eta al valore 41: eta = 41.",
+    "the test asks for the line that links the name eta to the value 41: eta = 41.");
+  const res = runMiniPython(raw);
+  if (res.error) return codeErrorFeedback(res);
+  if (res.env.eta === 41)
+    return { ok: true, html: en
+      ? "<b>Correct!</b> The name eta is now linked to the value 41. Equivalent correct forms (eta=41, eta = 40 + 1, different spacing) are always accepted: a correct form is never marked wrong just because it is different from the expected one."
+      : "<b>Giusto!</b> Il nome eta ora è collegato al valore 41. Le forme equivalenti corrette (eta=41, eta = 40 + 1, spazi diversi) sono sempre accettate: una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista." };
+  const names = assignedNames(raw);
+  const what = names.length
+    ? (en ? "you linked the name " + escapeHtml(names[names.length - 1]) + " to the value " + displayValue(res.env[names[names.length - 1]]) + "."
+          : "hai collegato il nome " + escapeHtml(names[names.length - 1]) + " al valore " + displayValue(res.env[names[names.length - 1]]) + ".")
+    : (en ? "it does not link eta to 41." : "non collega eta a 41.");
+  return { ok: false, html: en
+    ? "<b>Your code is correct</b>, but here the test asked for something specific: link the name eta to the value 41, for example eta = 41 (eta = 40 + 1 is fine too). In your line " + what + "<br><b>Try again:</b> write eta = 41 and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui il test chiedeva una cosa specifica: collegare il nome eta al valore 41, per esempio eta = 41 (va bene anche eta = 40 + 1). Nella tua riga " + what + "<br><b>Riprova:</b> scrivi eta = 41 e premi di nuovo Verifica." };
+}
+function mountWriteCode(id, label, validator) {
   const input = $("codeInput");
   const check = () => {
     if (stepDone) return;
-    const raw = input.value.trim();
-    const compact = raw.replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, "").replace(/;$/, "");
-    if (compact === expectedCompact) {
-      recordAnswer(id, label, true);
+    const result = validator(input.value.trim());
+    recordAnswer(id, label, result.ok);
+    if (result.ok) {
       stepDone = true;
       input.disabled = true;
       $("codeCheck").disabled = true;
-      feedback("ok", okHtml);
+      feedback("ok", result.html);
     } else {
-      recordAnswer(id, label, false);
-      feedback("ko", "<b>Non ancora.</b> " + whyFn(raw) + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
+      feedback("ko", result.html);
     }
     refreshNext();
   };
