@@ -8,7 +8,29 @@ let answered = {};      // esercizio -> true se risposto giusto al primo colpo
 let stepDone = false;   // il passo corrente permette di continuare
 let touched = false;    // interazione obbligatoria del passo 2
 let eta = 30;
-let order = [2, 0, 1];  // ordine iniziale (mescolato) delle righe da riordinare
+let order = shuffledOrder();
+let singleExercise = null;  // id esercizio in ripasso singolo, o null
+
+function shuffledOrder() {
+  // Permutazione casuale delle 3 righe, mai già in ordine.
+  let a;
+  do {
+    a = [0, 1, 2];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+  } while (a.join(",") === "0,1,2");
+  return a;
+}
+function shuffleChildren(container) {
+  const items = [...container.children];
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  items.forEach(el => container.appendChild(el));
+}
 const ORDER_LINES = ["punti = 0", "punti = punti + 10", "print(punti)"];
 
 function loadState() {
@@ -26,18 +48,21 @@ function show(screen) {
 }
 
 function renderHome() {
-  const pct = state.completed ? 100 : 0;
-  $("progressPercent").textContent = pct + "%";
-  $("progressBar").style.width = pct + "%";
+  $("progressPercent").textContent = state.completed ? "Lezione 1 ✓" : "Inizio";
+  $("progressBar").style.width = state.completed ? "12%" : "0%";
   $("progressText").textContent = state.completed
-    ? "Lezione 1 completata. In attesa del tuo ok per costruire il resto del Livello 1."
+    ? "Hai completato la prima lezione. Il Livello 1 è appena iniziato: il resto arriva dopo il tuo ok."
     : "Nessuna lezione completata, per ora. La prima dura 5 minuti.";
   $("startLesson").textContent = state.completed
     ? "Rifai la lezione 1 · 5 minuti"
     : "Inizia la lezione 1 · 5 minuti";
-  const errors = Object.values(state.errors);
+  const errors = Object.entries(state.errors);
   $("reviewBox").hidden = errors.length === 0;
-  $("reviewList").innerHTML = errors.map(e => "<li>" + e + "</li>").join("");
+  $("reviewList").innerHTML = errors.map(([id, label]) =>
+    '<li><button type="button" class="review-item" data-review="' + id + '">' + label +
+    ' <span>Rifai questo esercizio →</span></button></li>').join("");
+  document.querySelectorAll("[data-review]").forEach(btn =>
+    btn.addEventListener("click", () => startReview(btn.dataset.review)));
 }
 
 function feedback(kind, html) {
@@ -45,6 +70,8 @@ function feedback(kind, html) {
   f.hidden = false;
   f.className = "feedback " + kind;
   f.innerHTML = html;
+  // Su telefono la correzione deve vedersi subito, senza cercarla.
+  requestAnimationFrame(() => f.scrollIntoView({ behavior: "smooth", block: "center" }));
 }
 function clearFeedback() { $("feedback").hidden = true; }
 
@@ -123,6 +150,7 @@ const STEPS = [
   },
   {
     exercise: true,
+    exerciseId: "completa-codice",
     hint: "Nella scatola vuoi mettere un numero. Quale opzione è un numero?",
     render() {
       return `<h2>Completa il codice</h2>
@@ -144,6 +172,88 @@ const STEPS = [
   {
     kind: "spiegazione", skipTo: 5,
     render() {
+      return `<h2>Spiegazione: scrivere il codice tu</h2>
+      <p>Finora hai toccato opzioni già pronte. Ora scrivi tu una riga di codice vera, con la tastiera.</p>
+      <p>La riga è sempre la stessa forma: <b>nome della scatola, segno =, valore</b>.</p>
+      <pre class="code">eta = 30</pre>
+      <p>Gli spazi intorno al segno <code>=</code> non contano: <code>eta=30</code> e <code>eta = 30</code> vanno bene uguale. Conta invece scrivere il nome giusto e il valore giusto.</p>
+      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "simulazione", skipTo: 5,
+    render() {
+      return `<h2>Simulazione: il codice si scrive da solo</h2>
+      <p>Guarda la riga comporsi pezzo per pezzo: premi <b>Passo successivo</b>.</p>
+      <div class="demo-stage">
+        <pre class="code" id="demoWrite">_</pre>
+        <p class="muted" id="demoWriteLabel">Premi Passo successivo per iniziare.</p>
+        <p><button type="button" class="btn primary" id="demoWriteNext">Passo successivo →</button></p>
+      </div>`;
+    },
+    mount() {
+      const parts = [
+        ["eta", "Prima il nome della scatola: eta"],
+        ["eta =", "Poi il segno = : metti dentro"],
+        ["eta = 30", "Infine il valore: 30. Riga completa!"]
+      ];
+      let i = 0;
+      $("demoWriteNext").addEventListener("click", () => {
+        if (i >= parts.length) return;
+        $("demoWrite").textContent = parts[i][0];
+        $("demoWriteLabel").textContent = parts[i][1];
+        i++;
+        if (i >= parts.length) {
+          $("demoWriteNext").textContent = "✓ Fatto";
+          $("demoWriteNext").disabled = true;
+        }
+      });
+    },
+    ready: () => true
+  },
+  {
+    exercise: true,
+    exerciseId: "scrivi-codice",
+    hint: "Scrivi tre pezzi in fila: il nome eta, il segno =, il numero 30. Gli spazi non contano.",
+    render() {
+      return `<h2>Scrivi tu il codice</h2>
+      <p>Crea la scatola <code>eta</code> e mettici dentro il numero <b>30</b>. Scrivi la riga qui sotto, poi premi <b>Verifica</b>.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
+      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+    },
+    mount() {
+      const input = $("codeInput");
+      const check = () => {
+        if (stepDone) return;
+        const raw = input.value.trim();
+        const compact = raw.replace(/\s+/g, "").replace(/;$/, "");
+        if (compact === "eta=30") {
+          recordAnswer("scrivi-codice", "Scrivere il codice: eta = 30", true);
+          stepDone = true;
+          input.disabled = true;
+          $("codeCheck").disabled = true;
+          feedback("ok", "<b>Giusto!</b> Hai scritto tu la riga <code>eta = 30</code>: nome della scatola, segno =, valore. È codice vero, lo stesso che scriveresti in Python.");
+        } else {
+          recordAnswer("scrivi-codice", "Scrivere il codice: eta = 30", false);
+          let why;
+          if (!raw) why = "Non hai scritto niente: scrivi il nome della scatola, il segno = e il numero 30.";
+          else if (!compact.includes("=")) why = "Manca il segno <code>=</code>: è lui che mette il valore nella scatola. Forma: nome, =, valore.";
+          else if (!compact.startsWith("eta=")) why = "Il nome della scatola deve essere <code>eta</code>, scritto esattamente così, prima del segno =.";
+          else if (compact.includes('"') || compact.includes("'")) why = "Il 30 qui è un numero, va senza virgolette: le virgolette servono per i testi, li vedrai presto.";
+          else why = "Il valore deve essere il numero <b>30</b>, dopo il segno =. Ricontrolla cosa hai scritto dopo l'uguale.";
+          feedback("ko", "<b>Non ancora.</b> " + why + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
+        }
+        refreshNext();
+      };
+      $("codeCheck").addEventListener("click", check);
+      input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    },
+    ready: () => stepDone
+  },
+  {
+    kind: "spiegazione", skipTo: 8,
+    render() {
       return `<h2>Spiegazione: il nome deve essere identico</h2>
       <p>Quando crei una scatola, il computer registra il suo nome esatto. Quando poi la cerchi, deve trovare <b>lo stesso nome, lettera per lettera</b>.</p>
       <pre class="code">eta = 30\nprint(eta)</pre>
@@ -154,7 +264,7 @@ const STEPS = [
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 5,
+    kind: "simulazione", skipTo: 8,
     render() {
       return `<h2>Simulazione: cosa succede con un nome sbagliato</h2>
       <p>Guarda la simulazione: premi <b>Esegui</b> e osserva cosa fa il computer quando il nome è scritto male. Poi correggi e riesegui.</p>
@@ -183,6 +293,7 @@ const STEPS = [
   },
   {
     exercise: true,
+    exerciseId: "trova-errore",
     hint: "Confronta il nome della scatola con il nome usato in print: sono identici, lettera per lettera?",
     render() {
       return `<h2>Trova l'errore</h2>
@@ -199,7 +310,7 @@ const STEPS = [
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 8,
+    kind: "spiegazione", skipTo: 11,
     render() {
       return `<h2>Spiegazione: aggiornare un valore</h2>
       <p>Spesso vuoi partire dal valore che c'è già nella scatola e modificarlo. In Python si scrive così:</p>
@@ -211,7 +322,7 @@ const STEPS = [
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 8,
+    kind: "simulazione", skipTo: 11,
     render() {
       return `<h2>Simulazione: i punti che crescono</h2>
       <p>Premi <b>Aggiungi 10 punti</b> qualche volta e guarda la scatola, il codice e il risultato muoversi insieme.</p>
@@ -234,6 +345,7 @@ const STEPS = [
   },
   {
     exercise: true,
+    exerciseId: "riordina",
     hint: "Prima crei la scatola con 0 punti, poi aggiungi 10, solo alla fine mostri il risultato.",
     render() {
       return `<h2>Riordina i passaggi</h2>
@@ -245,7 +357,7 @@ const STEPS = [
     verifyLabel: "Verifica"
   },
   {
-    kind: "spiegazione", skipTo: 11,
+    kind: "spiegazione", skipTo: 14,
     render() {
       return `<h2>Spiegazione: un solo valore alla volta</h2>
       <p>Una scatola contiene <b>un solo valore alla volta</b>: l'ultimo che ci hai messo. Se ci metti un nuovo valore, il vecchio sparisce, non si somma.</p>
@@ -256,7 +368,7 @@ const STEPS = [
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 11,
+    kind: "simulazione", skipTo: 14,
     render() {
       return `<h2>Simulazione: il valore viene sostituito</h2>
       <p>Premi <b>Passo successivo</b> e guarda la scatola x mentre il programma esegue una riga alla volta.</p>
@@ -289,6 +401,7 @@ const STEPS = [
   },
   {
     exercise: true,
+    exerciseId: "prevedi-risultato",
     hint: "La scatola x prima contiene 5, poi ci metti 8: il vecchio valore viene sostituito.",
     render() {
       return `<h2>Ultima prova: cosa mostra il computer?</h2>
@@ -309,6 +422,8 @@ const STEPS = [
 ];
 
 function mountOptions(id, label, messages) {
+  const box = document.querySelector(".options");
+  if (box) shuffleChildren(box);
   document.querySelectorAll(".option").forEach(btn => {
     btn.addEventListener("click", () => {
       if (stepDone) return;
@@ -352,7 +467,8 @@ function refreshNext() {
     next.textContent = s.verifyLabel;
     next.disabled = false;
   } else {
-    next.textContent = step === STEPS.length - 1 ? "Finisci la lezione" : "Continua";
+    next.textContent = singleExercise ? "Torna alla home"
+      : step === STEPS.length - 1 ? "Finisci la lezione" : "Continua";
     next.disabled = !s.ready();
   }
   $("hintBtn").hidden = !(s.exercise && !stepDone);
@@ -377,13 +493,13 @@ function renderStep() {
 }
 
 function startLesson() {
-  step = 0; answered = {}; touched = false; eta = 30; order = [2, 0, 1];
+  step = 0; answered = {}; touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
   show("lesson");
   renderStep();
 }
 
 function finishLesson() {
-  const total = 4;
+  const total = 5;
   const firstTry = Object.values(answered).filter(Boolean).length;
   state.completed = true;
   state.best = Math.max(state.best, firstTry);
@@ -410,6 +526,12 @@ $("nextBtn").addEventListener("click", () => {
     return;
   }
   if (!s.ready()) return;
+  if (singleExercise) {
+    singleExercise = null;
+    renderHome();
+    show("home");
+    return;
+  }
   if (step < STEPS.length - 1) { step++; renderStep(); }
   else finishLesson();
 });
@@ -420,6 +542,15 @@ $("skipBtn").addEventListener("click", () => {
 $("hintBtn").addEventListener("click", () => {
   if (STEPS[step].hint) feedback("hint", "💡 <b>Aiuto:</b> " + STEPS[step].hint);
 });
+function startReview(id) {
+  const idx = STEPS.findIndex(st => st.exerciseId === id);
+  if (idx < 0) return;
+  answered = {}; touched = false; eta = 30; order = shuffledOrder();
+  singleExercise = id;
+  step = idx;
+  show("lesson");
+  renderStep();
+}
 $("startLesson").addEventListener("click", startLesson);
 $("redoLesson").addEventListener("click", startLesson);
 $("exitLesson").addEventListener("click", () => { renderHome(); show("home"); });
