@@ -51,12 +51,20 @@ function loadState() {
       if (remap[raw.resume.step] !== undefined) raw.resume.step = remap[raw.resume.step];
       raw.resume.v = 3;
     }
+    // Migrazione v4: lezione divisa in tappe, ordine per argomento
+    // spiegazione -> simulazione -> scelta -> scrittura. Rimappa il passo
+    // di una ripresa v3 sullo stesso contenuto nel nuovo ordine.
+    if (raw.resume && raw.resume.v === 3 && typeof raw.resume.step === "number") {
+      const remap4 = {0:0,1:1,2:2,3:3,4:3,5:4,6:6,7:5,8:5,9:5,10:7,11:8,12:10,13:11,14:12,15:13,16:15,17:16,18:17,19:19,20:20,21:21,22:23,23:24,24:25,25:26,26:27,27:28};
+      if (remap4[raw.resume.step] !== undefined) raw.resume.step = remap4[raw.resume.step];
+      raw.resume.v = 4;
+    }
     return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0,
              xp: raw.xp || 0, streak: raw.streak || 0, lastDay: raw.lastDay || null,
              dailyXp: raw.dailyXp || 0, dailyDay: raw.dailyDay || null,
-             soundOn: raw.soundOn !== false, resume: raw.resume || null,
+             soundOn: raw.soundOn !== false, resume: raw.resume || null, stagesDone: Array.isArray(raw.stagesDone) ? raw.stagesDone : [],
              lang: (raw.lang === "it" || raw.lang === "en") ? raw.lang : null };
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, lang: null }; }
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // ---------- Lingua / Language (italiano / English) ----------
@@ -64,6 +72,164 @@ function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // feedback, etichette, punteggi, mascotte) quando la lingua scelta è English.
 // Il codice Python (eta, punti, print...) non viene mai tradotto.
 const I18N_EN = [
+[": fa esattamente quello che c'è scritto. Per questo le istruzioni vanno scritte in modo preciso.", ": it does exactly what is written. That is why instructions must be written precisely."],
+["Python è una lingua: noi scriviamo le istruzioni in Python e il computer le esegue. Non devi scaricare niente: lo provi qui dentro l'app.", "Python is a language: we write the instructions in Python and the computer runs them. You do not need to download anything: you try it here inside the app."],
+["lo provi qui dentro l'app, quando arriviamo al codice.", "you try it here inside the app, when we get to the code."],
+["è quando il computer trova un'istruzione che non può eseguire, per esempio un nome scritto male. Si ferma e lo segnala. Succede a tutti: l'importante è capire perché.", "is when the computer finds an instruction it cannot run, for example a name written wrong. It stops and reports it. It happens to everyone: what matters is understanding why."],
+["Scrivi tre pezzi in fila: un nome scelto da te, il segno =, un valore. Gli spazi non contano e puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.", "Write three pieces in a row: a name chosen by you, the = sign, a value. Spacing does not matter and you can write things that are different from the example: what matters is that it is correct."],
+["Scrivi print, poi tra parentesi la cosa da mostrare: un nome senza virgolette, una parola tra virgolette, oppure un numero. Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.", "Write print, then in brackets the thing to show: a name without quotes, a word in quotes, or a number. You can write things that are different from the example: what matters is that it is correct."],
+[". Poi premi", ". Then press"],
+["tocca la riga sbagliata", "tap the wrong line"],
+[". Questo programma si blocca con un errore.", ". This program stops with an error."],
+["Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.", "Correct equivalent forms are always accepted: different spacing, straight, curly or single quotes, and calculations that give the same value. A correct form is never marked wrong just because it is different from the expected one."],
+["Le tappe della Lezione 1", "Lesson 1 stages"],
+["Una tappa per argomento, senza limiti di tempo. Il punto si salva dopo ogni tappa: puoi fermarti e riprendere.", "One stage per topic, with no time limit. Your place is saved after each stage: you can stop and resume."],
+["Le parole di partenza", "The starting words"],
+["Nome e valore in memoria", "Name and value in memory"],
+["Mostrare con print e le virgolette", "Showing with print and quotes"],
+["Il nome deve essere identico", "The name must be identical"],
+["Aggiornare un valore", "Updating a value"],
+["Un solo valore alla volta", "One value at a time"],
+["fatta ✓", "done ✓"],
+["in corso", "in progress"],
+["da fare", "to do"],
+["Partiamo proprio dall'inizio, senza dare niente per scontato. Prima le parole, poi il codice.", "We start right from the beginning, taking nothing for granted. First the words, then the code."],
+["Ora che le parole di partenza sono chiare, vediamo il primo argomento: nome e valore.", "Now that the starting words are clear, let us look at the first topic: name and value."],
+["Tappa: nome e valore in memoria", "Stage: name and value in memory"],
+["Prima le parole nuove. Un", "First the new words. A"],
+["è un dato da ricordare, per esempio un numero. Un", "is a piece of data to remember, for example a number. A"],
+["è la parola che scegli per ritrovare quel valore. Una", "is the word you choose to find that value again. A"],
+["è proprio questo: un nome collegato a un valore.", "is exactly this: a name linked to a value."],
+["Il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo.", "The value is put in memory, and that is how the computer saves it. The name is used to find it again."],
+["significa: collega questo nome a questo valore e salvalo in memoria. Non significa «uguale» come in matematica.", "means: link this name to this value and save it in memory. It does not mean “equal” as in maths."],
+["Ora che sai cosa sono nome, valore e segno =, ecco come si scrive in Python:", "Now that you know what name, value and the = sign are, here is how you write it in Python:"],
+["nome ↑ · valore salvato in memoria ↓", "name ↑ · value saved in memory ↓"],
+["A sinistra del segno = c'è il nome, a destra c'è il valore. Il computer salva 30 in memoria e lo ritrova quando usi il nome eta.", "On the left of the = sign is the name, on the right is the value. The computer saves 30 in memory and finds it again when you use the name eta."],
+["Prova veloce: nella riga che hai appena visto, qual è il nome e qual è il valore?", "Quick try: in the line you have just seen, which is the name and which is the value?"],
+["Nome: valore · Valore: eta", "Name: value · Value: eta"],
+["A sinistra del segno = c'è il nome, eta. A destra c'è il valore, 30. Il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo.", "On the left of the = sign is the name, eta. On the right is the value, 30. The value is put in memory, and that is how the computer saves it. The name is used to find it again."],
+["Guarda e tocca", "Watch and tap"],
+[": il nome resta lo stesso, cambia il valore salvato in memoria.", ": the name stays the same, the value saved in memory changes."],
+["Scegli il pezzo mancante", "Choose the missing piece"],
+["Qui non scrivi:", "Here you do not write:"],
+["Vuoi salvare in memoria il valore 30 con il nome eta. Cosa manca a destra del segno =?", "You want to save the value 30 in memory with the name eta. What is missing on the right of the = sign?"],
+["Tocca l'opzione che è un numero: a destra del segno = va il valore da salvare in memoria.", "Tap the option that is a number: on the right of the = sign goes the value to save in memory."],
+["Il valore 30 viene messo in memoria, e così il computer lo salva. Il nome eta serve per ritrovarlo.", "The value 30 is put in memory, and that is how the computer saves it. The name eta is used to find it again."],
+["A destra serve il valore da salvare, il numero 30. A sinistra c'è già il nome eta.", "On the right you need the value to save, the number 30. On the left there is already the name eta."],
+["La parola valore non è il dato da salvare: serve il numero 30.", "The word value is not the data to save: you need the number 30."],
+["Ora scrivi tu il codice", "Now you write the code"],
+["Scrivi tu una riga che collega un nome a un valore, così il valore viene messo in memoria e il computer lo salva.", "Write a line that links a name to a value, so the value is put in memory and the computer saves it."],
+["Tappa: mostrare con print e le virgolette", "Stage: showing with print and quotes"],
+["Prima le parole nuove.", "First the new words."],
+["è una parola inglese che vuol dire «mostra sullo schermo». Le", "is an English word that means “show on the screen”. The"],
+["contengono la cosa da mostrare. Le", "contain the thing to show. The"],
+["dicono che una parola va presa così com'è, senza cercarla in memoria.", "say that a word should be taken as it is, without looking it up in memory."],
+["Quindi: senza virgolette, un nome viene cercato in memoria e viene mostrato il suo valore. Con le virgolette, viene mostrata la parola stessa.", "So: without quotes, a name is looked up in memory and its value is shown. With quotes, the word itself is shown."],
+["Ora che print, parentesi e virgolette sono stati spiegati, ecco il codice:", "Now that print, brackets and quotes have been explained, here is the code:"],
+["La prima riga salva 30 in memoria con il nome eta. La seconda cerca eta in memoria e mostra 30. Se invece scrivi la parola eta tra virgolette dentro print, il computer mostra la parola eta.", "The first line saves 30 in memory with the name eta. The second looks up eta in memory and shows 30. If instead you write the word eta in quotes inside print, the computer shows the word eta."],
+["Ora che print e virgolette sono stati spiegati, prova tu: premi Esegui, poi cambia il numero o la parola e premi di nuovo Esegui. Qui puoi sbagliare senza perdere niente.", "Now that print and quotes have been explained, try it yourself: press Run, then change the number or the word and press Run again. Here you can make mistakes without losing anything."],
+["Prova veloce: eta è collegato a 30. Cosa mostra la riga per mostrare il valore di eta, senza virgolette?", "Quick try: eta is linked to 30. What does the line that shows the value of eta, without quotes, show?"],
+["Senza virgolette il computer cerca eta in memoria e mostra il suo valore: 30. Con le virgolette mostrerebbe la parola eta.", "Without quotes the computer looks up eta in memory and shows its value: 30. With quotes it would show the word eta."],
+["Guarda la differenza: premi i due pulsanti e osserva il risultato.", "Watch the difference: press the two buttons and look at the result."],
+["30  (il valore salvato in memoria con il nome eta)", "30  (the value saved in memory with the name eta)"],
+["Scegli la riga giusta", "Choose the right line"],
+["In memoria eta è collegato a 30. Quale riga mostra", "In memory eta is linked to 30. Which line shows"],
+["Senza virgolette il nome viene cercato in memoria; con le virgolette viene mostrata la parola.", "Without quotes the name is looked up in memory; with quotes the word is shown."],
+["Senza virgolette, il computer cerca eta in memoria e mostra il valore salvato: 30.", "Without quotes, the computer looks up eta in memory and shows the saved value: 30."],
+["Con le virgolette il computer mostra la parola eta, non il valore salvato in memoria.", "With quotes the computer shows the word eta, not the value saved in memory."],
+["Questa riga salva 30 in memoria, ma non mostra niente sullo schermo.", "This line saves 30 in memory, but shows nothing on the screen."],
+["Scegliere la riga che mostra il valore di eta", "Choose the line that shows the value of eta"],
+["In memoria eta è già collegato a 30. Scrivi tu una riga che mostra qualcosa sullo schermo.", "In memory eta is already linked to 30. Write a line that shows something on the screen."],
+["Tappa: il nome deve essere identico", "Stage: the name must be identical"],
+["Il nome serve per ritrovare il valore salvato in memoria, ma deve essere", "The name is used to find the value saved in memory again, but it must be"],
+["lo stesso nome, lettera per lettera", "the same name, letter by letter"],
+["Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome. Se quel nome non c'è in memoria, il programma si blocca con un", "If you write the name even slightly differently, for the computer it is another name. If that name is not in memory, the program stops with an"],
+[": si ferma e segnala che qualcosa non va.", ": it stops and reports that something is wrong."],
+["Ora guarda il codice già spiegato nelle tappe prima:", "Now look at the code already explained in the earlier stages:"],
+["Qui il nome è identico nelle due righe, quindi il computer ritrova il valore in memoria e lo mostra.", "Here the name is identical in the two lines, so the computer finds the value in memory again and shows it."],
+["Prova veloce: in memoria il nome è punti. Cosa succede se cerchi punto, senza la s finale?", "Quick try: in memory the name is punti. What happens if you look up punto, without the final s?"],
+["Errore: quel nome non c'è in memoria", "Error: that name is not in memory"],
+["Il nome deve essere identico, lettera per lettera. Punto e punti sono due nomi diversi: punto non c'è in memoria, quindi errore.", "The name must be identical, letter by letter. Punto and punti are two different names: punto is not in memory, so it is an error."],
+["Simulazione: un nome sbagliato", "Simulation: a wrong name"],
+["Guarda cosa succede: premi", "Watch what happens: press"],
+[", poi correggi il nome e riesegui.", ", then fix the name and run it again."],
+["ERRORE: il nome etaa non c'è in memoria", "ERROR: the name etaa is not in memory"],
+["Scegli la riga con l'errore", "Choose the line with the error"],
+["Confronta il nome salvato in memoria con il nome usato per mostrare: sono identici, lettera per lettera?", "Compare the name saved in memory with the name used to show it: are they identical, letter by letter?"],
+["In memoria il nome è eta, ma il programma cerca etaa, che non c'è in memoria. Una lettera in più e il computer non ritrova il valore.", "In memory the name is eta, but the program looks up etaa, which is not in memory. One extra letter and the computer cannot find the value again."],
+["Questa riga va bene:", "This line is fine:"],
+["salva 30 in memoria con il nome eta. L'errore è nell'altra riga: guarda bene il nome.", "it saves 30 in memory with the name eta. The error is in the other line: look carefully at the name."],
+["In memoria eta è collegato a 30. Scrivi tu la riga per mostrare quel valore, usando il nome", "In memory eta is linked to 30. Write the line to show that value, using the"],
+["identico", "identical"],
+[". Forme equivalenti corrette vanno bene: per esempio spazi diversi tra le parentesi. Poi premi", " name. Correct equivalent forms are fine: for example different spacing inside the brackets. Then press"],
+["Scrivi print con il nome identico a quello salvato in memoria: eta, senza virgolette e senza lettere in più.", "Write print with the name identical to the one saved in memory: eta, without quotes and without extra letters."],
+["Scrivere il codice: mostrare eta con il nome identico", "Write the code: show eta with the identical name"],
+["Tappa: aggiornare un valore", "Stage: updating a value"],
+["A volte vuoi partire dal valore già salvato in memoria e cambiarlo, per esempio i punti di un gioco che aumentano.", "Sometimes you want to start from the value already saved in memory and change it, for example the points in a game going up."],
+["Il modo è: prendi il valore attuale, fai il calcolo, e salva il nuovo valore con lo stesso nome. Il nome resta, in memoria il nuovo valore sostituisce il vecchio.", "The way is: take the current value, do the calculation, and save the new value with the same name. The name stays, in memory the new value replaces the old one."],
+["Ora il codice, con parole già spiegate:", "Now the code, with words already explained:"],
+["Leggila così: a destra prendi il valore attuale di punti e aggiungi 10; poi il segno = salva il risultato in memoria con il nome punti. Se punti valeva 0, dopo questa riga vale 10.", "Read it like this: on the right you take the current value of punti and add 10; then the = sign saves the result in memory with the name punti. If punti was 0, after this line it is 10."],
+["Prova veloce: punti vale 0 e poi aggiungi 10 partendo dal valore attuale. Quanto vale punti?", "Quick try: punti is 0 and then you add 10 starting from the current value. What is punti?"],
+["Prendi il valore attuale salvato in memoria (0), aggiungi 10 e salva il nuovo valore con lo stesso nome: 10.", "Take the current value saved in memory (0), add 10 and save the new value with the same name: 10."],
+["Guarda: premi", "Watch: press"],
+["e osserva il valore salvato in memoria crescere.", "and watch the value saved in memory grow."],
+["valore attuale in memoria", "current value in memory"],
+["Scegli l'ordine giusto", "Choose the right order"],
+["Qui non scrivi codice nuovo:", "Here you do not write new code:"],
+["metti le righe nell'ordine giusto", "put the lines in the right order"],
+["con le frecce ↑, poi premi", "with the ↑ arrows, then press"],
+["Prima salvi punti a 0, poi aggiungi 10, solo alla fine mostri il risultato.", "First you save punti as 0, then you add 10, only at the end you show the result."],
+["In memoria punti vale 0. Scrivi tu la riga per", "In memory punti is 0. Write the line to"],
+["aumentare punti partendo dal suo valore attuale", "increase punti starting from its current value"],
+[". Puoi aggiungere un numero diverso dall'esempio: l'importante è che sia corretto. Per esempio", ". You can add a different number from the example: what matters is that it is correct. For example"],
+["Scrivi punti, il segno =, poi punti + un numero: per esempio punti = punti + 10. Anche un numero diverso da 10 va bene, se è corretto.", "Write punti, the = sign, then punti + a number: for example punti = punti + 10. A number other than 10 is fine too, if it is correct."],
+["Scrivere il codice: aggiornare punti dal valore attuale", "Write the code: update punti from its current value"],
+["Tappa: un solo valore alla volta", "Stage: one value at a time"],
+["Per ogni nome, in memoria c'è", "For each name, in memory there is"],
+["un solo valore alla volta", "only one value at a time"],
+[": l'ultimo che hai salvato. Se ne salvi uno nuovo con lo stesso nome, il vecchio sparisce e resta il nuovo. Non si sommano da soli.", ": the last one you saved. If you save a new one with the same name, the old one disappears and the new one remains. They do not add up by themselves."],
+["Alla fine in memoria x vale solo 8, quindi viene mostrato 8. Per sommare davvero devi partire dal valore attuale, come nella tappa dei punti.", "In the end, in memory x is only 8, so 8 is shown. To really add, you must start from the current value, as in the points stage."],
+["Prova veloce: un nome prima vale 2, poi gli colleghi 9 senza sommare. Qual è il valore in memoria?", "Quick try: a name is first 2, then you link 9 to it without adding. What is the value in memory?"],
+["Il nuovo valore sostituisce il vecchio: in memoria, per quel nome, resta un solo valore alla volta, l'ultimo salvato: 9.", "The new value replaces the old one: in memory, for that name, only one value remains at a time, the last one saved: 9."],
+["Guarda: premi", "Watch: press"],
+["e osserva il valore in memoria, una riga alla volta.", "and watch the value in memory, one line at a time."],
+["nome non ancora salvato in memoria", "name not yet saved in memory"],
+["dopo la prima riga: in memoria x vale 5", "after the first line: in memory x is 5"],
+["dopo la seconda riga: il 5 è sparito, sostituito da 8", "after the second line: the 5 is gone, replaced by 8"],
+["viene mostrato l'ultimo valore salvato: 8", "the last saved value is shown: 8"],
+["Scegli cosa mostra il computer", "Choose what the computer shows"],
+["Prima in memoria c'è 5, poi salvi 8 con lo stesso nome: il vecchio valore viene sostituito.", "First in memory there is 5, then you save 8 with the same name: the old value is replaced."],
+["In memoria resta un solo valore alla volta per quel nome: l'ultimo salvato, 8.", "In memory only one value remains at a time for that name: the last one saved, 8."],
+["Il 5 c'era all'inizio, ma poi è stato sostituito da 8 nella memoria.", "The 5 was there at the start, but then it was replaced by 8 in memory."],
+["Salvare 8 con lo stesso nome non lo aggiunge al vecchio valore: lo sostituisce.", "Saving 8 with the same name does not add it to the old value: it replaces it."],
+["In memoria x vale 5. Scrivi tu la riga per", "In memory x is 5. Write the line to"],
+["sostituire quel valore con uno nuovo", "replace that value with a new one"],
+[", usando lo stesso nome x. Puoi scegliere un numero diverso dall'esempio: l'importante è che sia corretto e diverso da 5. Per esempio", ", using the same name x. You can choose a different number from the example: what matters is that it is correct and different from 5. For example"],
+["Scrivi x, il segno =, e un nuovo valore diverso da 5: per esempio x = 8. Anche un altro numero va bene, se è corretto.", "Write x, the = sign, and a new value different from 5: for example x = 8. Another number is fine too, if it is correct."],
+["Scrivere il codice: sostituire il valore di x", "Write the code: replace the value of x"],
+["Ultima tappa:", "Last stage:"],
+["su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test il Tutor è nascosto; l'Aiuto resta disponibile solo se lo richiedi tu toccandolo.", "on everything you have seen. It is the real check, like a small exam. During the test the Tutor is hidden; Help stays available only if you ask for it by tapping."],
+["La lezione è completata solo con tutto giusto: gli esercizi e le domande sbagliati al primo colpo tornano nel ripasso finale, finché sono giusti.", "The lesson is completed only with everything correct: the exercises and questions you got wrong on the first try come back in the final review, until they are correct."],
+["Nessun limite di tempo. Premi Continua quando sei pronto.", "No time limit. Press Continue when you are ready."],
+["Quale riga salva in memoria il valore 15 con il nome", "Which line saves the value 15 in memory with the name"],
+["La forma è: nome a sinistra, segno =, valore a destra. La parola per mostrare serve a mostrare, non a salvare in memoria.", "The form is: name on the left, = sign, value on the right. The word for showing is for showing, not for saving in memory."],
+["Nome a sinistra, segno =, valore a destra: il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo.", "Name on the left, = sign, value on the right: the value is put in memory, and that is how the computer saves it. The name is used to find it again."],
+["Il nome va a sinistra del segno =, il valore a destra.", "The name goes on the left of the = sign, the value on the right."],
+["Quella riga mostra un valore, ma qui il nome punti non c'è ancora in memoria: prima va salvato con il segno =.", "That line shows a value, but here the name punti is not in memory yet: first it must be saved with the = sign."],
+["Test finale 1: salvare un valore in memoria", "Final test 1: save a value in memory"],
+["In memoria punti è collegato al valore 15. Scrivi tu la riga per", "In memory punti is linked to the value 15. Write the line to"],
+["mostrare quel valore", "show that value"],
+["Confronta il nome da cercare in memoria con il nome salvato: devono essere identici, lettera per lettera.", "Compare the name to look up in memory with the saved name: they must be identical, letter by letter."],
+["In memoria il nome è punti, ma il programma cerca puntii, che non c'è in memoria.", "In memory the name is punti, but the program looks up puntii, which is not in memory."],
+["salva 15 in memoria con il nome punti. Guarda il nome da cercare.", "it saves 15 in memory with the name punti. Look at the name to look up."],
+["aggiorna punti aggiungendo 5. L'errore è nel nome da cercare.", "it updates punti by adding 5. The error is in the name to look up."],
+["Segui le righe in ordine: prima in memoria c'è 4, poi il valore viene aggiornato prima di essere mostrato.", "Follow the lines in order: first in memory there is 4, then the value is updated before being shown."],
+["Prima in memoria y vale 4, poi viene aggiornato a 5 e mostrato: 5.", "First in memory y is 4, then it is updated to 5 and shown: 5."],
+["Il 4 è il valore iniziale, ma la seconda riga lo aggiorna prima che venga mostrato.", "The 4 is the starting value, but the second line updates it before it is shown."],
+["La seconda riga prende il valore attuale (4), aggiunge 1 e salva il risultato (5) con lo stesso nome.", "The second line takes the current value (4), adds 1 and saves the result (5) with the same name."],
+["Scrivi tu la riga per salvare in memoria il valore", "Write the line to save in memory the value"],
+["con il nome", "with the name"],
+["Nome a sinistra del segno =, valore a destra: eta, =, 41.", "Name on the left of the = sign, value on the right: eta, =, 41."],
 ["così il computer lo ricorda nella sua memoria.", "so the computer remembers it in its memory."],
 ["Scegli tra le opzioni qui sotto.", "Choose from the options below."],
 ["Primo esercizio: scrivi tu il codice", "First exercise: write the code yourself"],
@@ -563,6 +729,7 @@ const I18N_EN = [
 
 ];
 const I18N_PATTERNS = [
+  [/Tappa (\d+):/g, "Stage $1:"],
   [/· Passo (\d+) di (\d+)/g, "· Step $1 of $2"],
   [/· (\d+) di (\d+) da rifare/g, "· $1 of $2 to redo"],
   [/(\d+) su (\d+)/g, "$1 of $2"],
@@ -652,6 +819,31 @@ function show(screen) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function currentStageIndex() {
+  if (state.completed && !state.resume) return LESSON_STAGES.length;
+  if (state.resume && typeof state.resume.step === "number") return stageIndexForStep(state.resume.step);
+  return 0;
+}
+function renderStages() {
+  const list = $("stageList");
+  if (!list) return;
+  const current = currentStageIndex();
+  list.innerHTML = LESSON_STAGES.map((stage, i) => {
+    const done = state.stagesDone.includes(i) || i < current || current >= LESSON_STAGES.length;
+    const status = done ? "fatta ✓" : i === current ? "in corso" : "da fare";
+    return '<li class="stage-item' + (done ? " done" : i === current ? " current" : "") + '">' +
+      '<span class="stage-dot">' + (done ? "✓" : i + 1) + '</span><div><b>Tappa ' + (i + 1) + ": " +
+      stage.name + '</b><small>' + status + '</small></div></li>';
+  }).join("");
+}
+function markStagesBefore(stepIndex) {
+  const current = stageIndexForStep(stepIndex);
+  let changed = false;
+  for (let i = 0; i < current; i++) {
+    if (!state.stagesDone.includes(i)) { state.stagesDone.push(i); changed = true; }
+  }
+  if (changed) saveState();
+}
 function renderHome() {
   $("xpCount").textContent = state.xp;
   $("streakCount").textContent = state.streak;
@@ -668,6 +860,7 @@ function renderHome() {
   $("startLesson").textContent = state.resume ? "Riprendi la lezione"
     : state.completed ? "Rifai la lezione 1" : "Inizia la lezione 1";
   $("restartLesson").hidden = !state.resume;
+  renderStages();
   const errors = Object.entries(state.errors);
   $("reviewPanel").hidden = errors.length === 0;
   $("reviewList").innerHTML = errors.map(([id, label]) =>
@@ -711,110 +904,79 @@ function recordAnswer(id, label, correctFirstTry) {
 }
 
 // ---------- Passi della lezione ----------
+const LESSON_STAGES = [
+  { name: "Le parole di partenza", start: 0 },
+  { name: "Nome e valore in memoria", start: 3 },
+  { name: "Mostrare con print e le virgolette", start: 7 },
+  { name: "Il nome deve essere identico", start: 11 },
+  { name: "Aggiornare un valore", start: 15 },
+  { name: "Un solo valore alla volta", start: 19 },
+  { name: "Test finale", start: 23 }
+];
+function stageIndexForStep(i) {
+  let idx = 0;
+  LESSON_STAGES.forEach((s, j) => { if (i >= s.start) idx = j; });
+  return idx;
+}
 const STEPS = [
   {
-    kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
-    practice: ["Prova veloce: in un programma, in che ordine il computer esegue le istruzioni?", ["Una riga alla volta, dall'alto in basso", "Tutte insieme nello stesso momento", "Dall'ultima alla prima"], 0, "Il computer esegue una riga alla volta, dall'alto in basso, come leggi una ricetta: prima il passo 1, poi il passo 2."],
+    stage: 0, kind: "spiegazione", skipTo: 3, skipLabel: "Ho già capito, salta l'introduzione →",
+    practice: ["Prova veloce: in un programma, in che ordine il computer esegue le istruzioni?", ["Una riga alla volta, dall'alto in basso", "Tutte insieme nello stesso momento", "Dall'ultima alla prima"], 0, "Il computer esegue una riga alla volta, dall'alto in basso: prima il passo 1, poi il passo 2."],
     render() {
       return `<h2>Cos'è un programma?</h2>
-      <p>Partiamo proprio dall'inizio, senza dare niente per scontato.</p>
+      <p>Partiamo proprio dall'inizio, senza dare niente per scontato. Prima le parole, poi il codice.</p>
       <p>Un <b>programma</b> è una <b>lista di istruzioni</b> che il computer esegue <b>in ordine, una riga alla volta</b>, dall'alto in basso.</p>
       <p>Un'<b>istruzione</b> è un singolo ordine per il computer, per esempio: «ricorda questo numero» oppure «mostra questo risultato sullo schermo».</p>
-      <p>Pensa a una ricetta di cucina: prima fai il passo 1, poi il passo 2, poi il passo 3. Se salti un passo o li fai in ordine sbagliato, il risultato cambia. Con il computer è uguale, con una differenza importante: il computer <b>non capisce e non indovina</b>. Fa esattamente quello che c'è scritto, anche se è sbagliato. Per questo le istruzioni vanno scritte in modo preciso.</p>
-      <p class="muted">Se è già chiaro, salta l'introduzione e vai dritto alle variabili.</p>`;
+      <p>Il computer <b>non capisce e non indovina</b>: fa esattamente quello che c'è scritto. Per questo le istruzioni vanno scritte in modo preciso.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
-    playground: { code: 'print("Ciao")', invite: "Ora tocca a te: qui sotto puoi scrivere codice vero. Premi Esegui e guarda cosa mostra il computer. Poi cambia la parola tra virgolette, per esempio scrivi il tuo nome, e premi di nuovo Esegui." },
-    practice: ["Prova veloce: cos'è Python?", ["Una lingua per scrivere istruzioni per il computer", "Un animale che programma da solo", "Un'app di messaggi"], 0, "Python è una lingua: noi scriviamo le istruzioni in Python e il computer le esegue. In questa lezione lo provi qui dentro l'app, non devi scaricare niente."],
+    stage: 0, kind: "spiegazione", skipTo: 3, skipLabel: "Ho già capito, salta l'introduzione →",
+    practice: ["Prova veloce: cos'è Python?", ["Una lingua per scrivere istruzioni per il computer", "Un animale che programma da solo", "Un'app di messaggi"], 0, "Python è una lingua: noi scriviamo le istruzioni in Python e il computer le esegue. Non devi scaricare niente: lo provi qui dentro l'app."],
     render() {
       return `<h2>Cos'è Python?</h2>
       <p>Il computer non capisce l'italiano. Per dargli le istruzioni serve una <b>lingua speciale</b>, con parole e regole precise.</p>
-      <p><b>Python</b> è una di queste lingue. Si chiama «linguaggio di programmazione», ma in parole semplici è questo: <b>noi scriviamo le istruzioni in Python, e Python le fa eseguire al computer</b>.</p>
-      <p>Esempio di una riga in Python:</p>
-      <pre class="code">print("Ciao")</pre>
-      <p>Vuol dire: «computer, mostra sullo schermo la parola Ciao». Tra poco vedrai che cosa significa ogni pezzo.</p>
-      <p>Non devi scaricare o installare niente per questa lezione: <b>Python lo provi qui dentro l'app</b>, scrivendo le righe e vedendo subito cosa fa il computer.</p>
-      <p class="muted">Se è già chiaro, salta l'introduzione e vai dritto alle variabili.</p>`;
+      <p><b>Python</b> è una di queste lingue: <b>noi scriviamo le istruzioni in Python, e Python le fa eseguire al computer</b>.</p>
+      <p>Non devi scaricare o installare niente per questa lezione: lo provi qui dentro l'app, quando arriviamo al codice.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
-    playground: { code: "eta = 30\nprint(eta)", invite: "Prova tu: premi Esegui. Poi cambia il numero 30 con la tua età vera e premi di nuovo Esegui: il computer esegue le righe dall'alto in basso, una alla volta." },
+    stage: 0, kind: "spiegazione", skipTo: 3, skipLabel: "Ho già capito, salta l'introduzione →",
     practice: ["Prova veloce: come si legge il codice?", ["Dall'alto in basso, una riga alla volta", "Dal basso in alto", "Si legge solo l'ultima riga"], 0, "Il codice si legge dall'alto in basso, una riga alla volta: è l'ordine in cui il computer esegue le istruzioni."],
     render() {
       return `<h2>Cos'è il codice?</h2>
       <p>Il <b>codice</b> sono le istruzioni scritte, <b>riga per riga</b>. Ogni riga è un'istruzione, cioè un singolo ordine.</p>
       <p>Il codice si legge <b>dall'alto in basso</b>, una riga alla volta, perché è in quell'ordine che il computer lo esegue.</p>
-      <pre class="code">eta = 30
-print(eta)</pre>
-      <p>Qui ci sono due righe: prima il computer ricorda che <code>eta</code> vale 30, poi mostra quel valore sullo schermo. Non preoccuparti se ora non è tutto chiaro: nelle prossime schermate lo vediamo pezzo per pezzo, con calma.</p>
-      <p>Un'ultima parola: un <b>errore</b> è quando il computer trova un'istruzione che non può eseguire, per esempio un nome scritto male. Si ferma e lo segnala. Succede a tutti, anche a chi programma da anni: l'importante è capire perché.</p>
-      <p class="muted">Se è già chiaro, salta l'introduzione e vai dritto alle variabili.</p>`;
+      <p>Un <b>errore</b> è quando il computer trova un'istruzione che non può eseguire, per esempio un nome scritto male. Si ferma e lo segnala. Succede a tutti: l'importante è capire perché.</p>
+      <p>Ora che le parole di partenza sono chiare, vediamo il primo argomento: nome e valore.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 4,
+    stage: 1, kind: "spiegazione", skipTo: 5,
+    practice: ["Prova veloce: nella riga che hai appena visto, qual è il nome e qual è il valore?", ["Nome: eta · Valore: 30", "Nome: 30 · Valore: eta", "Nome: valore · Valore: eta"], 0, "A sinistra del segno = c'è il nome, eta. A destra c'è il valore, 30. Il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo."],
     render() {
-      return `<h2>Simulazione: il computer esegue una riga alla volta</h2>
-      <p>Premi <b>Passo successivo</b> e guarda: il computer fa una riga alla volta, dall'alto in basso.</p>
-      <div class="demo-stage">
-        <pre class="code" id="demoIntroCode">eta = 30
-print(eta)</pre>
-        <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoIntroOut">— niente, per ora —</span></div>
-        <p class="muted" id="demoIntroLabel">Premi Passo successivo per iniziare.</p>
-        <p><button type="button" class="btn primary" id="demoIntroNext">Passo successivo →</button></p>
-      </div>`;
-    },
-    mount() {
-      let phase = 0;
-      $("demoIntroNext").addEventListener("click", () => {
-        phase++;
-        if (phase === 1) {
-          $("demoIntroLabel").textContent = "Prima riga eseguita: il computer ricorda che eta vale 30. Sullo schermo non si vede ancora niente.";
-        } else {
-          $("demoIntroOut").textContent = "30";
-          $("demoIntroLabel").textContent = "Seconda riga eseguita: il computer mostra il valore di eta, cioè 30.";
-          $("demoIntroNext").textContent = "✓ Fine della simulazione";
-          $("demoIntroNext").disabled = true;
-        }
-      });
-    },
-    ready: () => true
-  },
-  {
-    kind: "spiegazione", skipTo: 6,
-    playground: { code: "eta = 30\nprint(eta)", invite: "Prova tu: cambia il valore 30, premi Esegui e guarda il risultato. Se vuoi, aggiungi una riga nuova, per esempio punti = 0 e poi print(punti). Qui puoi sbagliare senza perdere niente: non conta nel punteggio." },
-    practice: ["Prova veloce: in eta = 30, qual è il nome e qual è il valore?", ["Nome: eta · Valore: 30", "Nome: 30 · Valore: eta", "Nome: print · Valore: 30"], 0, "A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Nella memoria del computer: nome a sinistra, valore a destra."],
-    render() {
-      return `<h2>Una variabile è un nome collegato a un valore</h2>
-      <p>Prima le parole nuove, una alla volta. Una <b>variabile</b> è un <b>nome che dai a un valore</b> per farlo ricordare al computer. Un <b>valore</b> è il dato da ricordare: per esempio un numero, come 30, oppure una parola, come il nome di una persona.</p>
-      <p>Il computer ha una <b>memoria</b>: è il posto dove ricorda nomi e valori mentre il programma viene eseguito. Quando colleghi un nome a un valore, il computer lo ricorda nella sua memoria. Quando poi usi quel nome, il computer cerca nella memoria e ritrova il valore. Se cambi il valore, nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.</p>
-      <p>In Python si scrive così:</p>
+      return `<h2>Tappa: nome e valore in memoria</h2>
+      <p>Prima le parole nuove. Un <b>valore</b> è un dato da ricordare, per esempio un numero. Un <b>nome</b> è la parola che scegli per ritrovare quel valore. Una <b>variabile</b> è proprio questo: un nome collegato a un valore.</p>
+      <p><b>Il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo.</b></p>
+      <p>Il segno <b>=</b> significa: collega questo nome a questo valore e salvalo in memoria. Non significa «uguale» come in matematica.</p>
+      <p>Ora che sai cosa sono nome, valore e segno =, ecco come si scrive in Python:</p>
       <pre class="code">eta = 30</pre>
       <div class="memory-visual"><div class="memory-card">
         <div class="var-name">eta</div><div class="var-value">30</div>
-        <div class="var-label">nome ↑ · valore ricordato nella memoria ↓</div>
+        <div class="var-label">nome ↑ · valore salvato in memoria ↓</div>
       </div></div>
-      <p>Leggila così: <b>a sinistra dell'uguale c'è il nome</b> (<code>eta</code>), <b>a destra c'è il valore</b> (30). Il segno <code>=</code> non significa "uguale" come in matematica. Significa: <b>collega questo nome a questo valore</b>, cioè «computer, nella tua memoria ricorda che eta vale 30».</p>
-      <p>Il valore può anche essere una parola, per esempio il nome di una persona. Le parole vanno tra virgolette:</p>
-      <pre class="code">nome = "Marco"</pre>
-      <p>Qui il computer ricorda nella sua memoria che il nome <code>nome</code> è collegato alla parola Marco. Le virgolette dicono che Marco è una parola da prendere così com'è, non un nome da cercare nella memoria.</p>
-      <p>Quando vuoi <b>vedere</b> il valore collegato a un nome, usi <code>print()</code>. La parola print è inglese e vuol dire «mostra sullo schermo». <code>print(eta)</code> significa: «cerca eta nella memoria e mostra il suo valore». print non salva niente nella memoria: guarda soltanto. Senza virgolette, eta è un nome da cercare nella memoria; con le virgolette, <code>print("eta")</code> mostrerebbe la parola eta così com'è:</p>
-      <pre class="code">print(eta)</pre>
-      <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>`;
+      <p>A sinistra del segno = c'è il nome, a destra c'è il valore. Il computer salva 30 in memoria e lo ritrova quando usi il nome eta.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 6,
+    stage: 1, kind: "simulazione", skipTo: 5,
     render() {
       return `<h2>Simulazione: cambia il valore</h2>
-      <p>Tocca <b>+</b> e <b>−</b> e guarda cosa succede al codice e al risultato. Il nome resta lo stesso, cambia solo il valore collegato: nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.</p>
+      <p>Guarda e tocca <b>+</b> e <b>−</b>: il nome resta lo stesso, cambia il valore salvato in memoria.</p>
       <div class="memory-visual"><div class="memory-card" id="memoryCard">
         <div class="var-name">eta</div><div class="var-value" id="etaValue">${eta}</div>
         <div class="var-label">tocca i pulsanti per cambiare il valore</div>
@@ -826,8 +988,7 @@ print(eta)</pre>
       </div>
       <input type="range" id="etaRange" min="0" max="100" value="${eta}" aria-label="Scegli il valore di eta">
       </div>
-      <pre class="code" id="etaCode">eta = ${eta}\nprint(eta)</pre>
-      <div class="output"><small>IL COMPUTER MOSTRA</small><span id="etaOut">${eta}</span></div>
+      <pre class="code" id="etaCode">eta = ${eta}</pre>
       <p class="muted">Quando hai provato, premi Continua.</p>`;
     },
     mount() {
@@ -835,8 +996,7 @@ print(eta)</pre>
         eta = Math.max(0, Math.min(100, eta + d));
         touched = true;
         $("etaValue").textContent = eta;
-        $("etaCode").textContent = "eta = " + eta + "\nprint(eta)";
-        $("etaOut").textContent = eta;
+        $("etaCode").textContent = "eta = " + eta;
         $("etaRange").value = eta;
         const card = $("memoryCard");
         card.classList.add("pop");
@@ -854,12 +1014,31 @@ print(eta)</pre>
     ready: () => touched
   },
   {
-    exercise: true,
-    exerciseId: "scrivi-codice",
-    hint: "Scrivi tre pezzi in fila: un nome scelto da te, il segno =, un valore (numero, oppure parola tra virgolette). Gli spazi non contano e puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
+    stage: 1, exercise: true, exerciseId: "completa-codice",
+    hint: "Tocca l'opzione che è un numero: a destra del segno = va il valore da salvare in memoria.",
     render() {
-      return `<h2>Primo esercizio: scrivi tu il codice</h2>
-      <p>Ora scrivi tu una riga che collega un nome a un valore, così il computer lo ricorda nella sua memoria. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>eta = 30</code>, oppure <code>nome = "Gianmarco"</code>, oppure <code>punti = 0</code>. Nome a sinistra, segno =, valore a destra. Poi premi <b>Verifica</b>. Sotto il campo trovi i tasti simbolo = ( ) " per aiutarti.</p>
+      return `<h2>Scegli il pezzo mancante</h2>
+      <p>Qui non scrivi: <b>tocca l'opzione giusta</b>. Vuoi salvare in memoria il valore 30 con il nome eta. Cosa manca a destra del segno =?</p>
+      <pre class="code">eta = <span class="blank">?</span></pre>
+      <div class="options">
+        <button type="button" class="option" data-opt="wrong1">eta</button>
+        <button type="button" class="option" data-opt="right">30</button>
+        <button type="button" class="option" data-opt="wrong2">valore</button>
+      </div>`;
+    },
+    mount() { mountOptions("completa-codice", "Completare il codice: eta = 30", {
+      right: "<b>Giusto!</b> Il valore 30 viene messo in memoria, e così il computer lo salva. Il nome eta serve per ritrovarlo.",
+      wrong1: "<b>Non ancora.</b> A destra serve il valore da salvare, il numero 30. A sinistra c'è già il nome eta.",
+      wrong2: "<b>Non ancora.</b> La parola valore non è il dato da salvare: serve il numero 30."
+    }); },
+    ready: () => stepDone
+  },
+  {
+    stage: 1, exercise: true, exerciseId: "scrivi-codice",
+    hint: "Scrivi tre pezzi in fila: un nome scelto da te, il segno =, un valore. Gli spazi non contano e puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
+    render() {
+      return `<h2>Ora scrivi tu il codice</h2>
+      <p>Scrivi tu una riga che collega un nome a un valore, così il valore viene messo in memoria e il computer lo salva. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>eta = 30</code> oppure <code>punti = 0</code>. Nome a sinistra, segno =, valore a destra. Poi premi <b>Verifica</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -867,88 +1046,26 @@ print(eta)</pre>
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 9,
-    practice: ["Prova veloce: in eta = 30, cosa c'è a destra del segno =?", ["Il valore: 30", "Il nome: eta", "Il comando print"], 0, "A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Nella memoria del computer: nome a sinistra, valore a destra."],
+    stage: 2, kind: "spiegazione", skipTo: 9,
+    playground: { code: "eta = 30\nprint(eta)", invite: "Ora che print e virgolette sono stati spiegati, prova tu: premi Esegui, poi cambia il numero o la parola e premi di nuovo Esegui. Qui puoi sbagliare senza perdere niente." },
+    practice: ["Prova veloce: eta è collegato a 30. Cosa mostra la riga per mostrare il valore di eta, senza virgolette?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette il computer cerca eta in memoria e mostra il suo valore: 30. Con le virgolette mostrerebbe la parola eta."],
     render() {
-      return `<h2>Rinforzo: riconoscere il pezzo giusto</h2>
-      <p>Hai già scritto tu una riga che collega un nome a un valore. Ora un piccolo rinforzo, diverso: <b>non devi scrivere</b>, devi <b>scegliere</b> il pezzo giusto tra le opzioni, toccandolo.</p>
-      <p>Serve a fissare la forma della riga: <b>nome a sinistra, segno =, valore a destra</b>. Nella memoria del computer: nome, poi il valore collegato.</p>
-      <pre class="code">eta = 30</pre>
-      <p>Se una riga è incompleta, per esempio <code>eta = ?</code>, a destra dell'uguale manca il valore. Nell'esercizio dopo la simulazione toccherai tu l'opzione giusta per completarla.</p>
-      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio di scelta.</p>`;
-    },
-    ready: () => true
-  },
-  {
-    kind: "simulazione", skipTo: 9,
-    render() {
-      return `<h2>Simulazione: i pezzi della riga, uno alla volta</h2>
-      <p>Guarda la riga comporsi pezzo per pezzo: premi <b>Passo successivo</b>. Qui guardi soltanto: nell'esercizio dopo sceglierai tu il pezzo mancante, toccandolo.</p>
-      <div class="demo-stage">
-        <pre class="code" id="demoWrite">_</pre>
-        <p class="muted" id="demoWriteLabel">Premi Passo successivo per iniziare.</p>
-        <p><button type="button" class="btn primary" id="demoWriteNext">Passo successivo →</button></p>
-      </div>`;
-    },
-    mount() {
-      const parts = [
-        ["eta", "Prima il nome: eta, da ricordare nella memoria del computer"],
-        ["eta =", "Poi il segno = : collega questo nome a un valore"],
-        ["eta = 30", "Infine il valore: 30. Riga completa: eta è collegato a 30!"]
-      ];
-      let i = 0;
-      $("demoWriteNext").addEventListener("click", () => {
-        if (i >= parts.length) return;
-        $("demoWrite").textContent = parts[i][0];
-        $("demoWriteLabel").textContent = parts[i][1];
-        i++;
-        if (i >= parts.length) {
-          $("demoWriteNext").textContent = "✓ Fatto";
-          $("demoWriteNext").disabled = true;
-        }
-      });
-    },
-    ready: () => true
-  },
-  {
-    exercise: true,
-    exerciseId: "completa-codice",
-    hint: "Tocca l'opzione che è un numero: a destra dell'uguale va il valore collegato al nome eta.",
-    render() {
-      return `<h2>Rinforzo: scegli il pezzo mancante</h2>
-      <p>Qui non scrivi: <b>tocca l'opzione giusta</b>. Vuoi collegare il nome <code>eta</code> al valore 30, così il computer lo ricorda nella sua memoria. Cosa manca a destra dell'uguale? Scegli tra le opzioni qui sotto.</p>
-      <pre class="code">eta = <span class="blank">?</span></pre>
-      <div class="options">
-        <button type="button" class="option" data-opt="wrong1">eta</button>
-        <button type="button" class="option" data-opt="right">30</button>
-        <button type="button" class="option" data-opt="wrong2">print</button>
-      </div>`;
-    },
-    mount() { mountOptions("completa-codice", "Completare il codice: eta = 30", {
-      right: "<b>Giusto!</b> <code>eta = 30</code> collega il nome eta al valore 30: da ora il computer ricorda che eta vale 30.",
-      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: nella memoria non c'è ancora nessun valore collegato a eta. A destra serve un valore vero: il numero 30.",
-      wrong2: "<b>Non ancora.</b> <code>print</code> è il comando per mostrare sullo schermo, non è un valore. A destra dell'uguale serve il valore: il numero 30."
-    }); },
-    ready: () => stepDone
-  },
-  {
-    kind: "spiegazione", skipTo: 12,
-    practice: ["Prova veloce: eta è collegato a 30. Cosa mostra print(eta)?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette, print(eta) vuol dire «cerca eta nella memoria e mostrami il suo valore»: mostra 30. print non salva niente nella memoria: guarda soltanto."],
-    render() {
-      return `<h2>Spiegazione: mostrare un valore con print</h2>
-      <p>Collegare un nome a un valore non basta a vederlo: il computer lo ricorda in silenzio. Per <b>vedere</b> il valore sullo schermo usi <code>print()</code>, con il nome tra parentesi. Ricorda: print è inglese e vuol dire «mostra sullo schermo».</p>
-      <pre class="code">eta = 30\nprint(eta)</pre>
+      return `<h2>Tappa: mostrare con print e le virgolette</h2>
+      <p>Prima le parole nuove. <b>Print</b> è una parola inglese che vuol dire «mostra sullo schermo». Le <b>parentesi</b> contengono la cosa da mostrare. Le <b>virgolette</b> dicono che una parola va presa così com'è, senza cercarla in memoria.</p>
+      <p>Quindi: senza virgolette, un nome viene cercato in memoria e viene mostrato il suo valore. Con le virgolette, viene mostrata la parola stessa.</p>
+      <p>Ora che print, parentesi e virgolette sono stati spiegati, ecco il codice:</p>
+      <pre class="code">eta = 30
+print(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
-      <p>Attenzione alla differenza: <code>print(eta)</code> vuol dire «cerca eta nella memoria e mostrami il suo valore» e mostra 30. Invece <code>print("eta")</code>, con le virgolette, mostra la parola eta, perché le virgolette significano: «questo è testo da mostrare così com'è, non è un nome da cercare nella memoria».</p>
-      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+      <p>La prima riga salva 30 in memoria con il nome eta. La seconda cerca eta in memoria e mostra 30. Se invece scrivi la parola eta tra virgolette dentro print, il computer mostra la parola eta.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 12,
+    stage: 2, kind: "simulazione", skipTo: 9,
     render() {
       return `<h2>Simulazione: con e senza virgolette</h2>
-      <p>Premi i due pulsanti e guarda la differenza nel risultato.</p>
+      <p>Guarda la differenza: premi i due pulsanti e osserva il risultato.</p>
       <div class="demo-stage">
         <pre class="code">eta = 30</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoPrintOut">— scegli cosa eseguire —</span></div>
@@ -958,7 +1075,7 @@ print(eta)</pre>
     },
     mount() {
       $("demoPrintVar").addEventListener("click", () => {
-        $("demoPrintOut").textContent = "30  (il valore collegato al nome eta)";
+        $("demoPrintOut").textContent = "30  (il valore salvato in memoria con il nome eta)";
       });
       $("demoPrintText").addEventListener("click", () => {
         $("demoPrintOut").textContent = "eta  (la parola, perché ci sono le virgolette)";
@@ -967,12 +1084,30 @@ print(eta)</pre>
     ready: () => true
   },
   {
-    exercise: true,
-    exerciseId: "scrivi-print",
-    hint: "Scrivi print, poi tra parentesi la cosa da mostrare: un nome già collegato senza virgolette, una parola tra virgolette, oppure un numero. Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
+    stage: 2, exercise: true, exerciseId: "scegli-print",
+    hint: "Senza virgolette il nome viene cercato in memoria; con le virgolette viene mostrata la parola.",
     render() {
-      return `<h2>Scrivi tu il codice</h2>
-      <p>Il nome <code>eta</code> è già collegato al valore 30. Scrivi tu una riga <code>print(...)</code> che mostra qualcosa sullo schermo. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>print(eta)</code> mostra il valore collegato a eta, mentre <code>print("Ciao")</code> mostra la parola Ciao. Poi premi <b>Verifica</b>.</p>
+      return `<h2>Scegli la riga giusta</h2>
+      <p>Qui non scrivi: <b>tocca l'opzione giusta</b>. In memoria eta è collegato a 30. Quale riga mostra <b>30</b>?</p>
+      <div class="options">
+        <button type="button" class="option" data-opt="right"><code>print(eta)</code></button>
+        <button type="button" class="option" data-opt="wrong1"><code>print("eta")</code></button>
+        <button type="button" class="option" data-opt="wrong2"><code>eta = 30</code></button>
+      </div>`;
+    },
+    mount() { mountOptions("scegli-print", "Scegliere la riga che mostra il valore di eta", {
+      right: "<b>Giusto!</b> Senza virgolette, il computer cerca eta in memoria e mostra il valore salvato: 30.",
+      wrong1: "<b>Non ancora.</b> Con le virgolette il computer mostra la parola eta, non il valore salvato in memoria.",
+      wrong2: "<b>Non ancora.</b> Questa riga salva 30 in memoria, ma non mostra niente sullo schermo."
+    }); },
+    ready: () => stepDone
+  },
+  {
+    stage: 2, exercise: true, exerciseId: "scrivi-print",
+    hint: "Scrivi print, poi tra parentesi la cosa da mostrare: un nome senza virgolette, una parola tra virgolette, oppure un numero. Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
+    render() {
+      return `<h2>Ora scrivi tu il codice</h2>
+      <p>In memoria eta è già collegato a 30. Scrivi tu una riga che mostra qualcosa sullo schermo. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>print(eta)</code> oppure <code>print("Ciao")</code>. Poi premi <b>Verifica</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -980,25 +1115,28 @@ print(eta)</pre>
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 15,
-    practice: ["Prova veloce: nella memoria il nome è punti. Cosa succede con print(punto)?", ["Errore: il nome punto non esiste", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico, lettera per lettera: per la memoria del computer punto e punti sono due nomi diversi. Il nome punto non c'è nella memoria: errore."],
+    stage: 3, kind: "spiegazione", skipTo: 13,
+    practice: ["Prova veloce: in memoria il nome è punti. Cosa succede se cerchi punto, senza la s finale?", ["Errore: quel nome non c'è in memoria", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico, lettera per lettera. Punto e punti sono due nomi diversi: punto non c'è in memoria, quindi errore."],
     render() {
-      return `<h2>Spiegazione: il nome deve essere identico</h2>
-      <p>Quando colleghi un nome a un valore, il computer ricorda quel nome esatto nella sua memoria. Quando poi usi quel nome, deve essere <b>lo stesso nome, lettera per lettera</b>.</p>
-      <pre class="code">eta = 30\nprint(eta)</pre>
+      return `<h2>Tappa: il nome deve essere identico</h2>
+      <p>Il nome serve per ritrovare il valore salvato in memoria, ma deve essere <b>lo stesso nome, lettera per lettera</b>.</p>
+      <p>Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome. Se quel nome non c'è in memoria, il programma si blocca con un <b>errore</b>: si ferma e segnala che qualcosa non va.</p>
+      <p>Ora guarda il codice già spiegato nelle tappe prima:</p>
+      <pre class="code">eta = 30
+print(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
-      <p>Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome, che non c'è nella memoria del computer. Il programma si blocca con un <b>errore</b>, cioè si ferma e segnala che qualcosa non va. Non è cattiveria: il computer non indovina, esegue alla lettera.</p>
-      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+      <p>Qui il nome è identico nelle due righe, quindi il computer ritrova il valore in memoria e lo mostra.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 15,
+    stage: 3, kind: "simulazione", skipTo: 13,
     render() {
-      return `<h2>Simulazione: cosa succede con un nome sbagliato</h2>
-      <p>Guarda la simulazione: premi <b>Esegui</b> e osserva cosa fa il computer quando il nome è scritto male. Poi correggi e riesegui.</p>
+      return `<h2>Simulazione: un nome sbagliato</h2>
+      <p>Guarda cosa succede: premi <b>Esegui</b>, poi correggi il nome e riesegui.</p>
       <div class="demo-stage">
-        <pre class="code" id="demoCode">eta = 30\nprint(etaa)</pre>
+        <pre class="code" id="demoCode">eta = 30
+print(etaa)</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoOut">— premi Esegui —</span></div>
         <p><button type="button" class="btn primary" id="demoRun">▶ Esegui</button></p>
       </div>`;
@@ -1007,7 +1145,7 @@ print(eta)</pre>
       let fixed = false;
       $("demoRun").addEventListener("click", () => {
         if (!fixed) {
-          $("demoOut").textContent = "ERRORE: il nome etaa non esiste";
+          $("demoOut").textContent = "ERRORE: il nome etaa non c'è in memoria";
           $("demoRun").textContent = "Correggi il nome in eta ed esegui";
           fixed = true;
         } else {
@@ -1021,44 +1159,56 @@ print(eta)</pre>
     ready: () => true
   },
   {
-    exercise: true,
-    exerciseId: "trova-errore",
-    hint: "Confronta il nome collegato al valore con il nome usato in print: sono identici, lettera per lettera?",
+    stage: 3, exercise: true, exerciseId: "trova-errore",
+    hint: "Confronta il nome salvato in memoria con il nome usato per mostrare: sono identici, lettera per lettera?",
     render() {
-      return `<h2>Trova l'errore</h2>
-      <p>Questo programma si blocca con un errore. Tocca la riga sbagliata.</p>
+      return `<h2>Scegli la riga con l'errore</h2>
+      <p>Qui non scrivi: <b>tocca la riga sbagliata</b>. Questo programma si blocca con un errore.</p>
       <div class="options">
         <button type="button" class="option" data-opt="wrong1"><code>eta = 30</code></button>
         <button type="button" class="option" data-opt="right"><code>print(etaa)</code></button>
       </div>`;
     },
     mount() { mountOptions("trova-errore", "Trovare l'errore: nome scritto male (etaa)", {
-      right: "<b>Trovato!</b> Nella memoria il nome è <code>eta</code>, ma il programma cerca <code>etaa</code>, che non c'è nella memoria del computer. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.",
-      wrong1: "<b>Questa riga va bene:</b> collega il nome eta al valore 30. L'errore è nell'altra riga: guarda bene il nome usato in print."
+      right: "<b>Trovato!</b> In memoria il nome è eta, ma il programma cerca etaa, che non c'è in memoria. Una lettera in più e il computer non ritrova il valore.",
+      wrong1: "<b>Questa riga va bene:</b> salva 30 in memoria con il nome eta. L'errore è nell'altra riga: guarda bene il nome."
     }); },
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 18,
-    practice: ["Prova veloce: punti vale 0, poi punti = punti + 10. Quanto vale punti?", ["10", "0", "20"], 0, "Prendi il valore attuale collegato a punti (0), aggiungi 10 e collega punti al nuovo valore: 10."],
+    stage: 3, exercise: true, exerciseId: "scrivi-nome-identico",
+    hint: "Scrivi print con il nome identico a quello salvato in memoria: eta, senza virgolette e senza lettere in più.",
     render() {
-      return `<h2>Spiegazione: aggiornare un valore</h2>
-      <p>Spesso vuoi partire dal valore già collegato a un nome e cambiarlo. Esempio: i punti di un gioco che aumentano. In Python si scrive così:</p>
+      return `<h2>Ora scrivi tu il codice</h2>
+      <p>In memoria eta è collegato a 30. Scrivi tu la riga per mostrare quel valore, usando il nome <b>identico</b>. Forme equivalenti corrette vanno bene: per esempio spazi diversi tra le parentesi. Poi premi <b>Verifica</b>.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
+      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+    },
+    mount() { mountWriteCode("scrivi-nome-identico", "Scrivere il codice: mostrare eta con il nome identico", validateWriteSameName); },
+    ready: () => stepDone
+  },
+  {
+    stage: 4, kind: "spiegazione", skipTo: 17,
+    practice: ["Prova veloce: punti vale 0 e poi aggiungi 10 partendo dal valore attuale. Quanto vale punti?", ["10", "0", "20"], 0, "Prendi il valore attuale salvato in memoria (0), aggiungi 10 e salva il nuovo valore con lo stesso nome: 10."],
+    render() {
+      return `<h2>Tappa: aggiornare un valore</h2>
+      <p>A volte vuoi partire dal valore già salvato in memoria e cambiarlo, per esempio i punti di un gioco che aumentano.</p>
+      <p>Il modo è: prendi il valore attuale, fai il calcolo, e salva il nuovo valore con lo stesso nome. Il nome resta, in memoria il nuovo valore sostituisce il vecchio.</p>
+      <p>Ora il codice, con parole già spiegate:</p>
       <pre class="code">punti = punti + 10</pre>
-      <p>Leggila da destra a sinistra: <b>prendi il valore attuale di punti, aggiungi 10, e collega punti a questo nuovo valore</b>. Se punti valeva 0, dopo questa riga vale 10. Il nome resta punti, nella memoria il nuovo valore sostituisce il vecchio.</p>
-      <p>E l'ordine delle righe conta: il computer le esegue una dopo l'altra, dall'alto in basso. Non puoi aggiungere punti a un nome che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.</p>
-      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+      <p>Leggila così: a destra prendi il valore attuale di punti e aggiungi 10; poi il segno = salva il risultato in memoria con il nome punti. Se punti valeva 0, dopo questa riga vale 10.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 18,
+    stage: 4, kind: "simulazione", skipTo: 17,
     render() {
       return `<h2>Simulazione: i punti che crescono</h2>
-      <p>Premi <b>Aggiungi 10 punti</b> qualche volta e guarda il valore collegato al nome punti, il codice e il risultato muoversi insieme.</p>
+      <p>Guarda: premi <b>Aggiungi 10 punti</b> e osserva il valore salvato in memoria crescere.</p>
       <div class="demo-stage">
-        <div class="memory-card"><div class="var-name">punti</div><div class="var-value" id="demoPoints">0</div><div class="var-label">valore attuale</div></div>
-        <pre class="code">punti = punti + 10\nprint(punti)</pre>
+        <div class="memory-card"><div class="var-name">punti</div><div class="var-value" id="demoPoints">0</div><div class="var-label">valore attuale in memoria</div></div>
+        <pre class="code">punti = punti + 10
+print(punti)</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoPointsOut">0</span></div>
         <p><button type="button" class="btn primary" id="demoAdd">+ Aggiungi 10 punti</button></p>
       </div>`;
@@ -1074,38 +1224,52 @@ print(eta)</pre>
     ready: () => true
   },
   {
-    exercise: true,
-    exerciseId: "riordina",
-    hint: "Prima colleghi punti a 0, poi aggiungi 10, solo alla fine mostri il risultato.",
+    stage: 4, exercise: true, exerciseId: "riordina", verifyLabel: "Verifica",
+    hint: "Prima salvi punti a 0, poi aggiungi 10, solo alla fine mostri il risultato.",
     render() {
-      return `<h2>Riordina i passaggi</h2>
-      <p>Un gioco assegna punti. Metti le righe nell'ordine giusto con le frecce ↑, poi premi <b>Verifica</b>.</p>
+      return `<h2>Scegli l'ordine giusto</h2>
+      <p>Qui non scrivi codice nuovo: <b>metti le righe nell'ordine giusto</b> con le frecce ↑, poi premi <b>Verifica</b>.</p>
       <div class="order-list" id="orderList"></div>`;
     },
     mount() { renderOrder(); },
-    ready: () => stepDone,
-    verifyLabel: "Verifica"
+    ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 21,
-    practice: ["Prova veloce: x = 2, poi x = 9, poi print(x). Cosa mostra?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: x è collegato solo a 9, nella memoria, per quel nome, resta un solo valore alla volta."],
+    stage: 4, exercise: true, exerciseId: "scrivi-aggiorna",
+    hint: "Scrivi punti, il segno =, poi punti + un numero: per esempio punti = punti + 10. Anche un numero diverso da 10 va bene, se è corretto.",
     render() {
-      return `<h2>Spiegazione: un solo valore alla volta</h2>
-      <p>Un nome è collegato a <b>un solo valore alla volta</b>: l'ultimo che gli hai collegato. Nella memoria, per quel nome, c'è un solo valore alla volta: se lo cambi, il vecchio valore sparisce e resta il nuovo. Non si sommano.</p>
-      <pre class="code">x = 5\nx = 8\nprint(x)</pre>
-      <p>Alla fine x è collegato solo a 8. Per sommare davvero dovresti scrivere <code>x = x + 8</code>, come hai visto con i punti.</p>
-      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+      return `<h2>Ora scrivi tu il codice</h2>
+      <p>In memoria punti vale 0. Scrivi tu la riga per <b>aumentare punti partendo dal suo valore attuale</b>. Puoi aggiungere un numero diverso dall'esempio: l'importante è che sia corretto. Per esempio <code>punti = punti + 10</code>. Poi premi <b>Verifica</b>.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
+      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+    },
+    mount() { mountWriteCode("scrivi-aggiorna", "Scrivere il codice: aggiornare punti dal valore attuale", validateWriteUpdate); },
+    ready: () => stepDone
+  },
+  {
+    stage: 5, kind: "spiegazione", skipTo: 21,
+    practice: ["Prova veloce: un nome prima vale 2, poi gli colleghi 9 senza sommare. Qual è il valore in memoria?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: in memoria, per quel nome, resta un solo valore alla volta, l'ultimo salvato: 9."],
+    render() {
+      return `<h2>Tappa: un solo valore alla volta</h2>
+      <p>Per ogni nome, in memoria c'è <b>un solo valore alla volta</b>: l'ultimo che hai salvato. Se ne salvi uno nuovo con lo stesso nome, il vecchio sparisce e resta il nuovo. Non si sommano da soli.</p>
+      <p>Ora il codice, con parole già spiegate:</p>
+      <pre class="code">x = 5
+x = 8
+print(x)</pre>
+      <p>Alla fine in memoria x vale solo 8, quindi viene mostrato 8. Per sommare davvero devi partire dal valore attuale, come nella tappa dei punti.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 21,
+    stage: 5, kind: "simulazione", skipTo: 21,
     render() {
       return `<h2>Simulazione: il valore viene sostituito</h2>
-      <p>Premi <b>Passo successivo</b> e guarda il valore collegato al nome x mentre il programma esegue una riga alla volta.</p>
+      <p>Guarda: premi <b>Passo successivo</b> e osserva il valore in memoria, una riga alla volta.</p>
       <div class="demo-stage">
-        <div class="memory-card"><div class="var-name">x</div><div class="var-value" id="demoX">?</div><div class="var-label" id="demoXLabel">nome non ancora creato</div></div>
-        <pre class="code" id="demoXCode">x = 5\nx = 8\nprint(x)</pre>
+        <div class="memory-card"><div class="var-name">x</div><div class="var-value" id="demoX">?</div><div class="var-label" id="demoXLabel">nome non ancora salvato in memoria</div></div>
+        <pre class="code">x = 5
+x = 8
+print(x)</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoXOut">— niente, per ora —</span></div>
         <p><button type="button" class="btn primary" id="demoNext">Passo successivo →</button></p>
       </div>`;
@@ -1116,13 +1280,13 @@ print(eta)</pre>
         phase++;
         if (phase === 1) {
           $("demoX").textContent = "5";
-          $("demoXLabel").textContent = "dopo x = 5";
+          $("demoXLabel").textContent = "dopo la prima riga: in memoria x vale 5";
         } else if (phase === 2) {
           $("demoX").textContent = "8";
-          $("demoXLabel").textContent = "dopo x = 8: il 5 è sparito, sostituito";
+          $("demoXLabel").textContent = "dopo la seconda riga: il 5 è sparito, sostituito da 8";
         } else {
           $("demoXOut").textContent = "8";
-          $("demoXLabel").textContent = "print(x) mostra l'ultimo valore: 8";
+          $("demoXLabel").textContent = "viene mostrato l'ultimo valore salvato: 8";
           $("demoNext").textContent = "✓ Fine della simulazione";
           $("demoNext").disabled = true;
         }
@@ -1131,12 +1295,14 @@ print(eta)</pre>
     ready: () => true
   },
   {
-    exercise: true,
-    exerciseId: "prevedi-risultato",
-    hint: "x prima è collegato a 5, poi lo colleghi a 8: il vecchio valore viene sostituito, nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.",
+    stage: 5, exercise: true, exerciseId: "prevedi-risultato",
+    hint: "Prima in memoria c'è 5, poi salvi 8 con lo stesso nome: il vecchio valore viene sostituito.",
     render() {
-      return `<h2>Ultima prova: cosa mostra il computer?</h2>
-      <pre class="code">x = 5\nx = 8\nprint(x)</pre>
+      return `<h2>Scegli cosa mostra il computer</h2>
+      <p>Qui non scrivi: <b>tocca l'opzione giusta</b>.</p>
+      <pre class="code">x = 5
+x = 8
+print(x)</pre>
       <div class="options">
         <button type="button" class="option" data-opt="wrong1">5</button>
         <button type="button" class="option" data-opt="right">8</button>
@@ -1144,48 +1310,60 @@ print(eta)</pre>
       </div>`;
     },
     mount() { mountOptions("prevedi-risultato", "Prevedere il risultato: il valore viene sostituito", {
-      right: "<b>Esatto!</b> x prima è collegato a 5, poi lo colleghi a 8 e il 5 sparisce: un nome ha un solo valore alla volta, l'ultimo collegato.",
-      wrong1: "<b>Non ancora.</b> Il 5 c'era all'inizio, ma poi <code>x = 8</code> lo ha sostituito. Il nome x è collegato sempre all'ultimo valore.",
-      wrong2: "<b>Non ancora.</b> <code>x = 8</code> non aggiunge 8 al vecchio valore: lo sostituisce. Per aggiungere si scrive <code>x = x + 8</code>, lo vedrai presto."
+      right: "<b>Esatto!</b> In memoria resta un solo valore alla volta per quel nome: l'ultimo salvato, 8.",
+      wrong1: "<b>Non ancora.</b> Il 5 c'era all'inizio, ma poi è stato sostituito da 8 nella memoria.",
+      wrong2: "<b>Non ancora.</b> Salvare 8 con lo stesso nome non lo aggiunge al vecchio valore: lo sostituisce."
     }); },
     ready: () => stepDone
   },
   {
-    kind: "test-intro",
+    stage: 5, exercise: true, exerciseId: "scrivi-sostituisci",
+    hint: "Scrivi x, il segno =, e un nuovo valore diverso da 5: per esempio x = 8. Anche un altro numero va bene, se è corretto.",
+    render() {
+      return `<h2>Ora scrivi tu il codice</h2>
+      <p>In memoria x vale 5. Scrivi tu la riga per <b>sostituire quel valore con uno nuovo</b>, usando lo stesso nome x. Puoi scegliere un numero diverso dall'esempio: l'importante è che sia corretto e diverso da 5. Per esempio <code>x = 8</code>. Poi premi <b>Verifica</b>.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
+      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+    },
+    mount() { mountWriteCode("scrivi-sostituisci", "Scrivere il codice: sostituire il valore di x", validateWriteReplace); },
+    ready: () => stepDone
+  },
+  {
+    stage: 6, kind: "test-intro",
     render() {
       return `<h2>Test finale della lezione</h2>
-      <p>Ultimo passaggio: <b>5 domande</b> su tutto quello che hai visto. È la verifica vera, come un piccolo esame: Tutor e Aiuto restano disponibili, ma solo se li richiedi tu toccandoli.</p>
-      <p>Se sbagli, la correzione ti spiega il perché e l'esercizio finisce in «Da ripassare». Il punteggio del test è separato da quello degli esercizi.</p>
-      <p>Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore, per esempio eta = 40 + 1 invece di eta = 41. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.</p>
-      <p class="muted">Prenditi il tuo tempo. Premi Continua quando sei pronto.</p>`;
+      <p>Ultima tappa: <b>5 domande</b> su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test il Tutor è nascosto; l'Aiuto resta disponibile solo se lo richiedi tu toccandolo.</p>
+      <p>La lezione è completata solo con tutto giusto: gli esercizi e le domande sbagliati al primo colpo tornano nel ripasso finale, finché sono giusti.</p>
+      <p>Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.</p>
+      <p class="muted">Nessun limite di tempo. Premi Continua quando sei pronto.</p>`;
     },
     ready: () => true
   },
   {
-    exercise: true, test: true, exerciseId: "test-1",
-    hint: "La forma è: nome a sinistra, segno =, valore a destra. print serve a mostrare, non a collegare.",
+    stage: 6, exercise: true, test: true, exerciseId: "test-1",
+    hint: "La forma è: nome a sinistra, segno =, valore a destra. La parola per mostrare serve a mostrare, non a salvare in memoria.",
     render() {
       return `<h2>Test · Domanda 1 di 5</h2>
-      <p>Quale riga collega il nome <code>punti</code> al valore 15?</p>
+      <p>Quale riga salva in memoria il valore 15 con il nome <code>punti</code>?</p>
       <div class="options">
         <button type="button" class="option" data-opt="right">punti = 15</button>
         <button type="button" class="option" data-opt="wrong1">15 = punti</button>
         <button type="button" class="option" data-opt="wrong2">print(punti)</button>
       </div>`;
     },
-    mount() { mountOptions("test-1", "Test finale 1: creare una variabile", {
-      right: "<b>Giusto!</b> Nome a sinistra, segno =, valore a destra: punti = 15.",
-      wrong1: "<b>Non ancora.</b> Il nome va a sinistra dell'uguale, il valore a destra, nome a sinistra e valore a destra nella memoria del computer.",
-      wrong2: "<b>Non ancora.</b> print mostra un valore, ma qui il nome punti non esiste ancora: prima va collegato a un valore con =."
+    mount() { mountOptions("test-1", "Test finale 1: salvare un valore in memoria", {
+      right: "<b>Giusto!</b> Nome a sinistra, segno =, valore a destra: il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo.",
+      wrong1: "<b>Non ancora.</b> Il nome va a sinistra del segno =, il valore a destra.",
+      wrong2: "<b>Non ancora.</b> Quella riga mostra un valore, ma qui il nome punti non c'è ancora in memoria: prima va salvato con il segno =."
     }); },
     ready: () => stepDone
   },
   {
-    exercise: true, test: true, exerciseId: "test-2",
+    stage: 6, exercise: true, test: true, exerciseId: "test-2",
     hint: "Per mostrare un valore si usa print, con il nome tra parentesi e senza virgolette.",
     render() {
       return `<h2>Test · Domanda 2 di 5</h2>
-      <p>Il nome <code>punti</code> è collegato al valore 15. Scrivi tu la riga per <b>mostrare quel valore</b>.</p>
+      <p>In memoria punti è collegato al valore 15. Scrivi tu la riga per <b>mostrare quel valore</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -1193,8 +1371,8 @@ print(eta)</pre>
     ready: () => stepDone
   },
   {
-    exercise: true, test: true, exerciseId: "test-3",
-    hint: "Confronta il nome dentro print con il nome nella memoria: devono essere identici, lettera per lettera.",
+    stage: 6, exercise: true, test: true, exerciseId: "test-3",
+    hint: "Confronta il nome da cercare in memoria con il nome salvato: devono essere identici, lettera per lettera.",
     render() {
       return `<h2>Test · Domanda 3 di 5</h2>
       <p>Questo programma si blocca. Tocca la riga con l'errore.</p>
@@ -1205,19 +1383,21 @@ print(eta)</pre>
       </div>`;
     },
     mount() { mountOptions("test-3", "Test finale 3: trovare l'errore nel nome", {
-      right: "<b>Trovato!</b> Nella memoria il nome è punti, ma il programma cerca puntii, che non c'è nella memoria del computer.",
-      wrong1: "<b>Questa riga va bene:</b> collega il nome punti al valore 15. Guarda il nome usato in print.",
-      wrong2: "<b>Questa riga va bene:</b> aggiorna punti aggiungendo 5. L'errore è nel nome dentro print."
+      right: "<b>Trovato!</b> In memoria il nome è punti, ma il programma cerca puntii, che non c'è in memoria.",
+      wrong1: "<b>Questa riga va bene:</b> salva 15 in memoria con il nome punti. Guarda il nome da cercare.",
+      wrong2: "<b>Questa riga va bene:</b> aggiorna punti aggiungendo 5. L'errore è nel nome da cercare."
     }); },
     ready: () => stepDone
   },
   {
-    exercise: true, test: true, exerciseId: "test-4",
-    hint: "Segui le righe in ordine: y parte da 4, poi y = y + 1 collega y al nuovo valore prima della stampa.",
+    stage: 6, exercise: true, test: true, exerciseId: "test-4",
+    hint: "Segui le righe in ordine: prima in memoria c'è 4, poi il valore viene aggiornato prima di essere mostrato.",
     render() {
       return `<h2>Test · Domanda 4 di 5</h2>
       <p>Cosa mostra il computer?</p>
-      <pre class="code">y = 4\ny = y + 1\nprint(y)</pre>
+      <pre class="code">y = 4
+y = y + 1
+print(y)</pre>
       <div class="options">
         <button type="button" class="option" data-opt="wrong1">4</button>
         <button type="button" class="option" data-opt="right">5</button>
@@ -1225,18 +1405,18 @@ print(eta)</pre>
       </div>`;
     },
     mount() { mountOptions("test-4", "Test finale 4: prevedere il risultato", {
-      right: "<b>Esatto!</b> y parte da 4, y = y + 1 lo porta a 5, print mostra 5.",
-      wrong1: "<b>Non ancora.</b> Il 4 è il valore iniziale, ma la seconda riga lo aggiorna prima della stampa.",
-      wrong2: "<b>Non ancora.</b> y = y + 1 non collega y a 1: prende il valore attuale (4), aggiunge 1 e collega y al risultato (5)."
+      right: "<b>Esatto!</b> Prima in memoria y vale 4, poi viene aggiornato a 5 e mostrato: 5.",
+      wrong1: "<b>Non ancora.</b> Il 4 è il valore iniziale, ma la seconda riga lo aggiorna prima che venga mostrato.",
+      wrong2: "<b>Non ancora.</b> La seconda riga prende il valore attuale (4), aggiunge 1 e salva il risultato (5) con lo stesso nome."
     }); },
     ready: () => stepDone
   },
   {
-    exercise: true, test: true, exerciseId: "test-5",
-    hint: "Nome a sinistra dell'uguale, valore a destra: eta, =, 41.",
+    stage: 6, exercise: true, test: true, exerciseId: "test-5",
+    hint: "Nome a sinistra del segno =, valore a destra: eta, =, 41.",
     render() {
       return `<h2>Test · Domanda 5 di 5</h2>
-      <p>Scrivi tu la riga per collegare il nome <code>eta</code> al valore <b>41</b>.</p>
+      <p>Scrivi tu la riga per salvare in memoria il valore <b>41</b> con il nome <code>eta</code>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -1244,13 +1424,12 @@ print(eta)</pre>
     ready: () => stepDone
   }
 ];
-
 let testAnswers = {};
 let finalReview = null;        // {queue:[id...], pos:n} durante il ripasso finale
 let reviewWrongCurrent = false;
 function saveResume() {
   if (singleExercise) return;
-  state.resume = { v: 3, step, answered, testAnswers,
+  state.resume = { v: 4, step, answered, testAnswers,
     finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
   saveState();
 }
@@ -1525,6 +1704,51 @@ function validateFreePrint(raw) {
     : "<b>Giusto!</b> Il computer mostrerebbe: <b>" + escapeHtml(shown) + "</b>." +
       (isWordEta ? " Nota: con le virgolette mostri la parola eta, non il valore collegato al nome eta (quello sarebbe 30, con print(eta) senza virgolette). Sono entrambi codice corretto: mostrano solo cose diverse." : " Diverso dall'esempio va benissimo: l'importante è che sia corretto, e lo è.") };
 }
+
+function validateWriteSameName(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("scrivi la riga per mostrare il valore di eta, con il nome identico e senza virgolette.",
+    "write the line that shows the value of eta, with the identical name and no quotes.");
+  const res = runMiniPython(raw, { eta: 30 });
+  if (res.error) return codeErrorFeedback(res);
+  const usesEta = /\beta\b/.test(normalizeQuotes(raw).replace(/"[^"]*"|'[^']*'/g, ""));
+  if (hasPrint(raw) && usesEta && res.output[res.output.length - 1] === "30")
+    return { ok: true, html: en
+      ? "<b>Correct!</b> You used the identical name, so the computer found the value in memory and showed 30. Equivalent correct forms are always accepted."
+      : "<b>Giusto!</b> Hai usato il nome identico, così il computer ha ritrovato il valore in memoria e ha mostrato 30. Le forme equivalenti corrette sono sempre accettate." };
+  return { ok: false, html: en
+    ? "<b>Your code is correct</b>, but here the exercise asks you to show the value saved with the name eta (30), using the identical name and no quotes around it.<br><b>Try again:</b> write that line and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui l'esercizio chiede di mostrare il valore salvato con il nome eta (30), usando il nome identico e senza virgolette intorno al nome.<br><b>Riprova:</b> scrivi quella riga e premi di nuovo Verifica." };
+}
+function validateWriteUpdate(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("scrivi la riga per aumentare punti partendo dal suo valore attuale, per esempio punti = punti + 10.",
+    "write the line that increases punti starting from its current value, for example punti = punti + 10.");
+  const res = runMiniPython(raw, { punti: 0 });
+  if (res.error) return codeErrorFeedback(res);
+  const usesPunti = /\bpunti\b/.test(normalizeQuotes(raw).split("=").slice(1).join("="));
+  if (assignedNames(raw).includes("punti") && usesPunti && typeof res.env.punti === "number" && res.env.punti > 0)
+    return { ok: true, html: en
+      ? "<b>Correct!</b> You started from the current value in memory and saved the new value with the same name: punti is now <b>" + displayValue(res.env.punti) + "</b>. A different number is fine: what matters is that it is correct."
+      : "<b>Giusto!</b> Sei partito dal valore attuale in memoria e hai salvato il nuovo valore con lo stesso nome: ora punti vale <b>" + displayValue(res.env.punti) + "</b>. Un numero diverso va benissimo: l'importante è che sia corretto." };
+  return { ok: false, html: en
+    ? "<b>Your code is correct</b>, but here the exercise asks you to increase punti starting from its current value in memory, for example punti = punti + 10.<br><b>Try again:</b> write a line like that and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui l'esercizio chiede di aumentare punti partendo dal suo valore attuale in memoria, per esempio punti = punti + 10.<br><b>Riprova:</b> scrivi una riga così e premi di nuovo Verifica." };
+}
+function validateWriteReplace(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("scrivi la riga per sostituire il valore di x con uno nuovo, per esempio x = 8.",
+    "write the line that replaces the value of x with a new one, for example x = 8.");
+  const res = runMiniPython(raw, { x: 5 });
+  if (res.error) return codeErrorFeedback(res);
+  if (assignedNames(raw).includes("x") && res.env.x !== 5)
+    return { ok: true, html: en
+      ? "<b>Correct!</b> In memory, for the name x, the old value is gone and the new value is <b>" + displayValue(res.env.x) + "</b>: one value at a time, the last one saved. A different number is fine."
+      : "<b>Giusto!</b> In memoria, per il nome x, il vecchio valore è sparito e il nuovo valore è <b>" + displayValue(res.env.x) + "</b>: un solo valore alla volta, l'ultimo salvato. Un numero diverso va benissimo." };
+  return { ok: false, html: en
+    ? "<b>Your code is correct</b>, but here the exercise asks you to replace the value of x (now 5) with a new, different value, using the same name x, for example x = 8.<br><b>Try again:</b> write a line like that and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui l'esercizio chiede di sostituire il valore di x (ora 5) con un valore nuovo e diverso, usando lo stesso nome x, per esempio x = 8.<br><b>Riprova:</b> scrivi una riga così e premi di nuovo Verifica." };
+}
 // Test: richiesta specifica, ma ogni forma equivalente corretta è accettata
 // (spazi, virgolette diritte/curve/singole, calcoli con lo stesso valore).
 // Codice corretto ma diverso dalla richiesta: si riconosce che è corretto.
@@ -1645,11 +1869,15 @@ function renderStep() {
     : STEPS[step].kind === "spiegazione" ? "Spiegazione"
     : STEPS[step].kind === "simulazione" ? "Simulazione"
     : inTest ? "Test finale" : "Esercizio";
+  const stageIdx = STEPS[step].stage !== undefined ? STEPS[step].stage : stageIndexForStep(step);
   $("stepLabel").textContent = finalReview
     ? kindLabel + " · " + (finalReview.pos + 1) + " di " + finalReview.queue.length + " da rifare"
-    : kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
-  // Nel test niente cuori; Tutor e Aiuto restano, solo se richiesti (toccati).
-  $("tutorFab").hidden = false;
+    : "Tappa " + (stageIdx + 1) + ": " + LESSON_STAGES[stageIdx].name + " · " + kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
+  // Nel test finale il Tutor è nascosto (anche il pannello se aperto).
+  // L'Aiuto resta disponibile solo se richiesto.
+  $("tutorFab").hidden = !!inTest;
+  if (inTest) $("tutorPanel").hidden = true;
+  if (!finalReview && !singleExercise) markStagesBefore(step);
   const skip = $("skipBtn");
   skip.hidden = STEPS[step].skipTo === undefined || !!finalReview;
   skip.textContent = STEPS[step].skipLabel || (STEPS[step].kind === "spiegazione"
@@ -1684,18 +1912,20 @@ function startLesson() {
 }
 function restartLesson() {
   state.resume = null;
+  state.stagesDone = [];
   saveState();
   startLesson();
 }
 
 function finishLesson() {
-  const total = 6;
-  const lessonIds = ["completa-codice","scrivi-codice","scrivi-print","trova-errore","riordina","prevedi-risultato"];
+  const lessonIds = ["completa-codice","scrivi-codice","scegli-print","scrivi-print","trova-errore","scrivi-nome-identico","riordina","scrivi-aggiorna","prevedi-risultato","scrivi-sostituisci"];
+  const total = lessonIds.length;
   const firstTry = lessonIds.filter(id => answered[id]).length;
   const testScore = Object.values(testAnswers).filter(Boolean).length;
   state.completed = true;
   state.best = Math.max(state.best, firstTry);
   state.resume = null;
+  state.stagesDone = LESSON_STAGES.map((_, i) => i);
   finalReview = null;
   saveState();
   $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total +
