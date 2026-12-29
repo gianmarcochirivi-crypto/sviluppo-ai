@@ -59,7 +59,7 @@ pre.code .blank{background:#3d4841;color:var(--accent);padding:1px 14px;border-r
 .var-value{font-size:52px;font-weight:800;line-height:1.15}
 .var-label{color:var(--muted);font-size:13px}
 .stepper{display:flex;gap:12px;align-items:center}
-.stepper button{width:56px;height:56px;border-radius:50%;border:2px solid var(--dark);background:var(--paper);font-size:26px;font-weight:800;cursor:pointer}
+.stepper button{width:72px;height:72px;touch-action:manipulation;border-radius:50%;border:2px solid var(--dark);background:var(--paper);font-size:26px;font-weight:800;cursor:pointer}
 .stepper button:active{background:var(--accent)}
 .options{display:grid;gap:11px;margin:18px 0}
 .option{text-align:left;background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:15px 17px;font:inherit;font-size:16px;cursor:pointer}
@@ -87,3 +87,7 @@ pre.code .blank{background:#3d4841;color:var(--accent);padding:1px 14px;border-r
 .tutor-answer{background:var(--ok);border:1px solid var(--ok-line);border-radius:12px;padding:14px 16px}
 footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px}
 @media(min-width:700px){main{padding-top:34px}}
+
+.stepper-label{color:var(--muted);font-size:13px;font-weight:700}
+#etaRange{width:min(300px,92%);height:44px;accent-color:var(--accent-dark);cursor:pointer}
+.var-box{cursor:pointer;touch-action:manipulation}

@@ -86,20 +86,24 @@ const STEPS = [
         <div class="var-label">tocca i pulsanti per cambiare il valore</div>
       </div>
       <div class="stepper">
-        <button type="button" id="etaMinus" aria-label="Diminuisci">−</button>
-        <button type="button" id="etaPlus" aria-label="Aumenta">+</button>
-      </div></div>
+        <button type="button" id="etaMinus" aria-label="Diminuisci il valore">−</button>
+        <span class="stepper-label">tocca per cambiare</span>
+        <button type="button" id="etaPlus" aria-label="Aumenta il valore">+</button>
+      </div>
+      <input type="range" id="etaRange" min="0" max="100" value="${eta}" aria-label="Scegli il valore di eta">
+      </div>
       <pre class="code" id="etaCode">eta = ${eta}\nprint(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small><span id="etaOut">${eta}</span></div>
       <p class="muted">Quando hai provato, premi Continua.</p>`;
     },
     mount() {
       const update = d => {
-        eta = Math.max(0, Math.min(120, eta + d));
+        eta = Math.max(0, Math.min(100, eta + d));
         touched = true;
         $("etaValue").textContent = eta;
         $("etaCode").textContent = "eta = " + eta + "\nprint(eta)";
         $("etaOut").textContent = eta;
+        $("etaRange").value = eta;
         const box = $("varBox");
         box.classList.add("pop");
         setTimeout(() => box.classList.remove("pop"), 190);
@@ -107,6 +111,11 @@ const STEPS = [
       };
       $("etaPlus").addEventListener("click", () => update(1));
       $("etaMinus").addEventListener("click", () => update(-1));
+      $("varBox").addEventListener("click", () => update(1));
+      $("etaRange").addEventListener("input", e => {
+        const target = Number(e.target.value);
+        if (target !== eta) update(target - eta);
+      });
     },
     ready: () => touched
   },
