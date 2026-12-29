@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni di 5 minuti, esercizi interattivi, correzione immediata.">
+<meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni senza limite di tempo, esercizi interattivi, correzione immediata.">
 <title>Sviluppo AI — Impara facendo</title>
-<link rel="stylesheet" href="styles.css?v=10">
+<link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
 <header class="topbar">
   <span class="brand"><span class="brand-mark">AI</span> Sviluppo AI</span>
   <span class="level-tag">Livello 1 · Basi</span>
+  <button id="soundToggle" class="sound-btn" type="button" aria-label="Audio attivo: tocca per togliere l'audio">🔊</button>
 </header>
 
 <main>
@@ -18,7 +19,8 @@
   <section id="screen-home" class="screen">
     <p class="eyebrow">APP DI STUDIO · SOLO PER TE</p>
     <h1>Impara a sviluppare AI, <em>facendo</em>.</h1>
-    <p class="lead">Lezioni di 5 minuti, un concetto alla volta. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.</p>
+    <p class="lead">Nessun limite di tempo: un concetto alla volta, con calma. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.</p>
+    <p class="level-rule">🔒 <b>Regola dei livelli:</b> si passa al livello successivo solo con il <b>100% del test di livello</b>. Finché non lo superi tutto, i livelli successivi restano chiusi.</p>
 
     <div class="stats-row">
       <span class="stat-chip" title="Punti esperienza">⭐ <b id="xpCount">0</b> XP</span>
@@ -35,14 +37,15 @@
     <h2>Il percorso</h2>
     <ol class="path">
       <li class="path-item current"><span class="path-dot">1</span><div><b>Basi di Python e matematica</b><small>Prima lezione pronta da provare</small></div></li>
-      <li class="path-item locked"><span class="path-dot">2</span><div><b>Machine learning</b><small>Arriva dopo il tuo ok sulla prima lezione</small></div></li>
-      <li class="path-item locked"><span class="path-dot">3</span><div><b>Deep learning</b><small>Reti neurali, passo passo</small></div></li>
-      <li class="path-item locked"><span class="path-dot">4</span><div><b>LLM e prompt</b><small>Modelli linguistici e come usarli bene</small></div></li>
-      <li class="path-item locked"><span class="path-dot">5</span><div><b>RAG e agenti</b><small>AI che usa documenti e strumenti</small></div></li>
-      <li class="path-item locked"><span class="path-dot">6</span><div><b>Pubblicazione di un progetto</b><small>Il tuo sistema AI completo, online</small></div></li>
+      <li class="path-item locked"><span class="path-dot">2</span><div><b>Machine learning</b><small>Chiuso: si apre solo con il 100% del test del Livello 1</small></div></li>
+      <li class="path-item locked"><span class="path-dot">3</span><div><b>Deep learning</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
+      <li class="path-item locked"><span class="path-dot">4</span><div><b>LLM e prompt</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
+      <li class="path-item locked"><span class="path-dot">5</span><div><b>RAG e agenti</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
+      <li class="path-item locked"><span class="path-dot">6</span><div><b>Pubblicazione di un progetto</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
     </ol>
 
-    <button id="startLesson" class="btn primary big" type="button">Inizia la lezione 1 · 5 minuti</button>
+    <button id="startLesson" class="btn primary big" type="button">Inizia la lezione 1</button>
+    <button id="restartLesson" class="btn ghost big" type="button" hidden>Ricomincia da capo</button>
     <p class="muted center">Lezione 1: <b>Le variabili — scatole con un nome</b></p>
 
     <div id="reviewBox" class="review-box" hidden>
@@ -57,7 +60,6 @@
     <div class="lesson-top">
       <button id="exitLesson" class="text-btn" type="button">← Esci</button>
       <span id="stepLabel" class="muted">Passo 1</span>
-      <span id="hearts" class="hearts" hidden aria-label="Cuori del test"></span>
     </div>
     <div class="progress-track"><div id="stepBar" class="progress-fill"></div></div>
     <div id="stepContent"></div>
@@ -100,6 +102,6 @@
 </div>
 
 <footer>Progressi salvati su questo telefono · Nessun costo</footer>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

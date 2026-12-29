@@ -38,8 +38,9 @@ function loadState() {
     const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
     return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0,
              xp: raw.xp || 0, streak: raw.streak || 0, lastDay: raw.lastDay || null,
-             dailyXp: raw.dailyXp || 0, dailyDay: raw.dailyDay || null };
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null }; }
+             dailyXp: raw.dailyXp || 0, dailyDay: raw.dailyDay || null,
+             soundOn: raw.soundOn !== false, resume: raw.resume || null };
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 function todayKey(offsetDays) {
@@ -58,6 +59,7 @@ function addXp(points) {
 }
 let audioCtx = null;
 function playTone(freq, ms) {
+  if (!state.soundOn) return;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -83,14 +85,14 @@ function renderHome() {
   $("mascotBubble").textContent = state.completed
     ? "Lezione 1 fatta! Torna domani per tenere viva la serie 🔥"
     : "Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.";
-  $("progressPercent").textContent = state.completed ? "Lezione 1 ✓" : "Inizio";
-  $("progressBar").style.width = state.completed ? "12%" : "0%";
+  $("progressPercent").textContent = state.completed ? "Lezione 1 · 100%" : "Inizio";
+  $("progressBar").style.width = state.completed ? "100%" : "0%";
   $("progressText").textContent = state.completed
-    ? "Hai completato la prima lezione. Il Livello 1 è appena iniziato: il resto arriva dopo il tuo ok."
-    : "Nessuna lezione completata, per ora. La prima dura 5 minuti.";
-  $("startLesson").textContent = state.completed
-    ? "Rifai la lezione 1 · 5 minuti"
-    : "Inizia la lezione 1 · 5 minuti";
+    ? "Lezione 1 completata al 100%, ripasso finale incluso. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
+    : "Nessuna lezione completata, per ora. Nessun limite di tempo: vai con calma.";
+  $("startLesson").textContent = state.resume ? "Riprendi la lezione"
+    : state.completed ? "Rifai la lezione 1" : "Inizia la lezione 1";
+  $("restartLesson").hidden = !state.resume;
   const errors = Object.entries(state.errors);
   $("reviewBox").hidden = errors.length === 0;
   $("reviewList").innerHTML = errors.map(([id, label]) =>
@@ -115,16 +117,22 @@ function recordAnswer(id, label, correctFirstTry) {
   // Conta solo il primo tentativo di questa sessione: se sbagli e poi
   // correggi, l'esercizio resta in «Da ripassare» finché non lo rifai
   // giusto al primo colpo in una nuova sessione.
+  if (finalReview && answered[id] !== undefined) {
+    // Ripasso finale: se sbagli anche qui, l'esercizio torna in coda.
+    if (!correctFirstTry) { reviewWrongCurrent = true; state.errors[id] = label; }
+    else if (!reviewWrongCurrent) delete state.errors[id];
+    saveState(); saveResume();
+    return;
+  }
   if (answered[id] !== undefined) return;
   answered[id] = correctFirstTry;
   if (id.startsWith("test-")) {
     testAnswers[id] = correctFirstTry;
     if (correctFirstTry) addXp(20);
-    else loseHeart();
   } else if (correctFirstTry) addXp(10);
   if (correctFirstTry) delete state.errors[id];
   else state.errors[id] = label;
-  saveState();
+  saveState(); saveResume();
 }
 
 // ---------- Passi della lezione ----------
@@ -638,16 +646,30 @@ const STEPS = [
 ];
 
 let testAnswers = {};
-let hearts = 3;
-function renderHearts() {
-  const el = $("hearts");
-  const inTest = STEPS[step] && (STEPS[step].test || STEPS[step].kind === "test-intro");
-  el.hidden = !inTest;
-  el.textContent = "❤️".repeat(hearts) + "🤍".repeat(3 - hearts);
+let finalReview = null;        // {queue:[id...], pos:n} durante il ripasso finale
+let reviewWrongCurrent = false;
+function saveResume() {
+  if (singleExercise) return;
+  state.resume = { step, answered, testAnswers,
+    finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
+  saveState();
 }
-function loseHeart() {
-  hearts = Math.max(0, hearts - 1);
-  renderHearts();
+function mountSymbolKeys() {
+  const input = $("codeInput");
+  if (!input) return;
+  const bar = document.createElement("div");
+  bar.className = "symbol-keys";
+  bar.innerHTML = ["=", "(", ")", '"'].map(sym =>
+    '<button type="button" class="symbol-key" data-sym="' + sym + '">' + sym + "</button>").join("");
+  input.insertAdjacentElement("afterend", bar);
+  bar.querySelectorAll("[data-sym]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      if (input.disabled) return;
+      const at = input.selectionStart ?? input.value.length;
+      input.value = input.value.slice(0, at) + btn.dataset.sym + input.value.slice(input.selectionEnd ?? at);
+      input.focus();
+      input.setSelectionRange(at + 1, at + 1);
+    }));
 }
 function mountPractice(practice) {
   const [question, options, correct, explain] = practice;
@@ -739,37 +761,63 @@ function refreshNext() {
     next.disabled = false;
   } else {
     next.textContent = singleExercise ? "Torna alla home"
-      : step === STEPS.length - 1 ? "Finisci la lezione" : "Continua";
+      : finalReview ? (finalReview.pos === finalReview.queue.length - 1 && !reviewWrongCurrent
+          ? "Finisci la lezione" : "Continua")
+      : step === STEPS.length - 1 ? "Continua" : "Continua";
     next.disabled = !s.ready();
   }
-  $("hintBtn").hidden = !(s.exercise && !stepDone && !s.test);
+  $("hintBtn").hidden = !(s.exercise && !stepDone && !s.test && !finalReview);
 }
 
 function renderStep() {
   stepDone = false;
   clearFeedback();
-  const kindLabel = STEPS[step].kind === "spiegazione" ? "Spiegazione"
+  const inTest = STEPS[step].test || STEPS[step].kind === "test-intro";
+  const kindLabel = finalReview ? "Ripasso finale"
+    : STEPS[step].kind === "spiegazione" ? "Spiegazione"
     : STEPS[step].kind === "simulazione" ? "Simulazione"
-    : STEPS[step].test || STEPS[step].kind === "test-intro" ? "Test finale" : "Esercizio";
-  $("stepLabel").textContent = kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
-  renderHearts();
+    : inTest ? "Test finale" : "Esercizio";
+  $("stepLabel").textContent = finalReview
+    ? kindLabel + " · " + (finalReview.pos + 1) + " di " + finalReview.queue.length + " da rifare"
+    : kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
+  // Nel test niente Tutor (e niente Aiuto, già gestito in refreshNext).
+  $("tutorFab").hidden = !!inTest;
+  if (inTest) $("tutorPanel").hidden = true;
   const skip = $("skipBtn");
-  skip.hidden = !STEPS[step].kind;
+  skip.hidden = STEPS[step].skipTo === undefined || !!finalReview;
   skip.textContent = STEPS[step].kind === "spiegazione"
     ? "Ho già capito, salta spiegazione e simulazione →"
     : "Ho già capito, salta la simulazione →";
-  $("stepBar").style.width = ((step + 1) / STEPS.length * 100) + "%";
+  $("stepBar").style.width = (finalReview
+    ? (finalReview.pos / finalReview.queue.length * 100)
+    : ((step + 1) / STEPS.length * 100)) + "%";
   $("stepContent").innerHTML = STEPS[step].render();
   if (STEPS[step].mount) STEPS[step].mount();
   if (STEPS[step].practice) mountPractice(STEPS[step].practice);
+  mountSymbolKeys();
   refreshNext();
+  saveResume();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function startLesson() {
-  step = 0; answered = {}; testAnswers = {}; hearts = 3; touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
+  touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
+  if (state.resume) {
+    step = state.resume.step;
+    answered = state.resume.answered || {};
+    testAnswers = state.resume.testAnswers || {};
+    finalReview = state.resume.finalReview || null;
+  } else {
+    step = 0; answered = {}; testAnswers = {}; finalReview = null;
+  }
+  reviewWrongCurrent = false;
   show("lesson");
   renderStep();
+}
+function restartLesson() {
+  state.resume = null;
+  saveState();
+  startLesson();
 }
 
 function finishLesson() {
@@ -779,12 +827,12 @@ function finishLesson() {
   const testScore = Object.values(testAnswers).filter(Boolean).length;
   state.completed = true;
   state.best = Math.max(state.best, firstTry);
+  state.resume = null;
+  finalReview = null;
   saveState();
   $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total +
     ". Test finale: " + testScore + " su 5." +
-    (Object.keys(state.errors).length
-      ? " Quelli sbagliati sono finiti in «Da ripassare» nella home: rifai la lezione per toglierli."
-      : " Nessun errore da ripassare.");
+    " Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti. Lezione completata al 100%.";
   show("done");
   launchConfetti();
 }
@@ -823,8 +871,34 @@ $("nextBtn").addEventListener("click", () => {
     show("home");
     return;
   }
+  if (finalReview) {
+    if (reviewWrongCurrent) finalReview.queue.push(finalReview.queue[finalReview.pos]);
+    finalReview.pos++;
+    reviewWrongCurrent = false;
+    if (finalReview.pos < finalReview.queue.length) {
+      step = STEPS.findIndex(st => st.exerciseId === finalReview.queue[finalReview.pos]);
+      order = shuffledOrder();
+      renderStep();
+    } else finishLesson();
+    return;
+  }
   if (step < STEPS.length - 1) { step++; renderStep(); }
-  else finishLesson();
+  else {
+    // Fine test: tornano, mescolati, tutti gli esercizi e le domande
+    // sbagliati al primo colpo, finché sono giusti.
+    const wrong = Object.keys(answered).filter(id => !answered[id]);
+    for (let i = wrong.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [wrong[i], wrong[j]] = [wrong[j], wrong[i]];
+    }
+    if (wrong.length === 0) { finishLesson(); return; }
+    finalReview = { queue: wrong, pos: 0 };
+    reviewWrongCurrent = false;
+    step = STEPS.findIndex(st => st.exerciseId === wrong[0]);
+    order = shuffledOrder();
+    renderStep();
+    feedback("hint", "🔁 <b>Ripasso finale:</b> tornano, mescolati, gli esercizi e le domande sbagliati al primo colpo (" + wrong.length + "). Se ne sbagli uno anche qui, torna in coda. La lezione è completata al 100% solo quando sono tutti giusti.");
+  }
 });
 $("skipBtn").addEventListener("click", () => {
   const target = STEPS[step].skipTo;
@@ -843,9 +917,10 @@ function startReview(id) {
   renderStep();
 }
 $("startLesson").addEventListener("click", startLesson);
+$("restartLesson").addEventListener("click", restartLesson);
 $("redoLesson").addEventListener("click", startLesson);
-$("exitLesson").addEventListener("click", () => { renderHome(); show("home"); });
-$("backHome").addEventListener("click", () => { renderHome(); show("home"); });
+$("exitLesson").addEventListener("click", () => { saveResume(); $("tutorFab").hidden = false; renderHome(); show("home"); });
+$("backHome").addEventListener("click", () => { $("tutorFab").hidden = false; renderHome(); show("home"); });
 
 // ---------- Tutor guidato ----------
 const TUTOR_QA = [
@@ -869,4 +944,18 @@ document.querySelectorAll("[data-tutor]").forEach(btn =>
 $("tutorFab").addEventListener("click", () => { $("tutorPanel").hidden = false; });
 $("tutorClose").addEventListener("click", () => { $("tutorPanel").hidden = true; });
 
+function renderSoundToggle() {
+  const b = $("soundToggle");
+  b.textContent = state.soundOn ? "🔊" : "🔇";
+  b.setAttribute("aria-label", state.soundOn
+    ? "Audio attivo: tocca per togliere l'audio"
+    : "Audio tolto: tocca per rimettere l'audio");
+}
+$("soundToggle").addEventListener("click", () => {
+  state.soundOn = !state.soundOn;
+  saveState();
+  renderSoundToggle();
+  if (state.soundOn) playTone(880, 140);
+});
+renderSoundToggle();
 renderHome();

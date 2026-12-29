@@ -1,8 +1,8 @@
 # Sviluppo AI — app di studio
 
-App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facendo**, non solo leggendo: lezioni di 5 minuti, un concetto alla volta, esercizi interattivi con correzione immediata che spiega il perché.
+App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facendo**, non solo leggendo: lezioni senza limite di tempo, un concetto alla volta, esercizi interattivi con correzione immediata che spiega il perché.
 
-**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=10
+**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=11
 
 ## Per chi è
 
@@ -21,7 +21,7 @@ App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facend
 
 ## Come si impara
 
-- Lezioni di 5 minuti, un concetto alla volta, con schemi da toccare.
+- Lezioni senza limite di tempo, un concetto alla volta, con schemi da toccare.
 - Esercizi interattivi: completare codice, riordinare passaggi, trovare errori, provare prompt.
 - Correzione immediata che spiega il perché, con un aiuto prima della soluzione.
 - Tutor sempre disponibile (in questa prima versione è guidato e gratuito; il tutor AI vero si valuta insieme).
