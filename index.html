@@ -5,18 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni senza limite di tempo, esercizi interattivi, correzione immediata.">
 <title>Sviluppo AI — Impara facendo</title>
-<link rel="stylesheet" href="styles.css?v=15">
+<link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
 <header class="topbar">
   <span class="brand"><span class="brand-mark">AI</span> Sviluppo AI</span>
   <span class="level-tag">Livello 1 · Basi</span>
+  <button id="langToggle" class="sound-btn" type="button" aria-label="Cambia lingua / Change language">EN</button>
   <button id="soundToggle" class="sound-btn" type="button" aria-label="Audio attivo: tocca per togliere l'audio">🔊</button>
 </header>
 
 <main>
+  <!-- Selezione lingua: prima schermata, finché la lingua non è scelta -->
+  <section id="screen-lang" class="screen lang-screen" hidden>
+    <p class="eyebrow">🌍 LINGUA / LANGUAGE</p>
+    <h1>Scegli la lingua<br><em>Choose your language</em></h1>
+    <p class="lead">Tutta l'app sarà nella lingua che scegli. Potrai cambiarla quando vuoi dal tasto in alto.<br> The whole app will be in the language you choose. You can change it any time with the button at the top.</p>
+    <button id="chooseIt" class="btn primary big lang-choice" type="button">🇮🇹 Italiano</button>
+    <button id="chooseEn" class="btn primary big lang-choice" type="button">🇬🇧 English</button>
+  </section>
+
   <!-- Schermata iniziale -->
-  <section id="screen-home" class="screen">
+  <section id="screen-home" class="screen" hidden>
     <p class="eyebrow">APP DI STUDIO · SOLO PER TE</p>
     <h1>Impara a sviluppare AI, <em>facendo</em>.</h1>
     <p class="lead">Ha la priorità il livello di apprendimento, non il tempo per apprendere: un concetto alla volta, con calma, finché è capito davvero. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.</p>
@@ -93,7 +103,7 @@
 </main>
 
 <!-- Tutor -->
-<button id="tutorFab" class="tutor-fab" type="button" aria-label="Apri il tutor">🎓 Tutor</button>
+<button id="tutorFab" class="tutor-fab" hidden type="button" aria-label="Apri il tutor">🎓 Tutor</button>
 <div id="tutorPanel" class="tutor-panel" hidden>
   <div class="tutor-head"><b>Il tuo tutor</b><button id="tutorClose" class="text-btn" type="button">✕</button></div>
   <p class="muted">In questa prima lezione il tutor è guidato: tocchi una domanda e ti rispondo subito, gratis. Un tutor AI vero che risponde a qualsiasi domanda si può aggiungere dopo: prima valutiamo insieme costi e vantaggi, come hai scelto tu.</p>
@@ -102,6 +112,6 @@
 </div>
 
 <footer>Progressi salvati su questo telefono · Nessun costo</footer>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facendo**, non solo leggendo: lezioni senza limite di tempo: ha la priorità il livello di apprendimento, non il tempo per apprendere, un concetto alla volta, esercizi interattivi con correzione immediata che spiega il perché.
 
-**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=15
+**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=16
 
 ## Per chi è
 
@@ -39,3 +39,5 @@ App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facend
 - `styles.css` — design semplice e chiaro, pensato per il telefono.
 - `app.js` — passi della lezione, esercizi, correzione, ripasso errori, progressi.
 - `SPECIFICHE.md` — specifica completa e regole di lavoro per chi sviluppa (persone o AI).
+
+- Prima schermata di selezione lingua (Italiano / English): scelta ricordata, cambiabile dal tasto IT/EN in alto, app interamente tradotta nella lingua scelta (il codice Python resta uguale).
