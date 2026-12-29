@@ -192,7 +192,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 .lesson-actions .primary{font-size:18px;padding:17px 20px}
 .feedback{bottom:92px}
 
-/* Correzioni schermo da telefono (?v=28): niente elementi galleggianti
+/* Correzioni schermo da telefono (?v=29): niente elementi galleggianti
    sopra i contenuti, pannello sopra Continua, Esci su una riga. */
 html,body{overflow-x:hidden}
 .topbar{flex-wrap:wrap;gap:8px}
@@ -208,3 +208,7 @@ html,body{overflow-x:hidden}
 .lesson-actions{position:static;bottom:auto;margin-top:18px;margin-bottom:0;padding:0;background:none}
 .option.correct{background:var(--ok);border-color:var(--ok-line);box-shadow:0 3px 0 var(--ok-line);opacity:1;font-weight:700}
 .option.wrong{background:var(--ko);border-color:#ff4b4b;box-shadow:0 3px 0 #ff4b4b;opacity:1}
+
+/* Residui prova telefono (?v=29): nel test cieco la scelta è neutra. */
+.options.blind-test .option.selected,
+.option.blind-selected{background:#eef1f4;border-color:#7a8794;box-shadow:0 3px 0 #7a8794;opacity:1;font-weight:700}

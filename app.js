@@ -79,7 +79,9 @@ function loadState() {
              topicSeen: raw.topicSeen && typeof raw.topicSeen === "object" ? raw.topicSeen : {},
              scheduledDone: raw.scheduledDone && typeof raw.scheduledDone === "object" ? raw.scheduledDone : {},
              scheduledReviewsDone: raw.scheduledReviewsDone || 0,
-             testPerfect: !!raw.testPerfect, miniDone: !!raw.miniDone };
+             testPerfect: !!raw.testPerfect, miniDone: !!raw.miniDone,
+             lastTestFirstTryScore: typeof raw.lastTestFirstTryScore === "number" ? raw.lastTestFirstTryScore : null,
+             lastLessonAfterReview: typeof raw.lastLessonAfterReview === "boolean" ? raw.lastLessonAfterReview : null };
     // Migrazione ripasso programmato: tappe già fatte senza data salvata
     // partono da oggi, così non diventano subito dovute e non si perde niente.
     if (!Object.keys(st.topicSeen).length && (st.stagesDone.length || st.completed)) {
@@ -88,7 +90,7 @@ function loadState() {
       if (st.completed) st.miniDone = true;
     }
     return st;
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false }; }
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // ---------- Lingua / Language (italiano / English) ----------
@@ -245,7 +247,7 @@ const I18N_EN = [
 ["mostrare quel valore", "show that value"],
 ["Confronta il nome da cercare in memoria con il nome salvato: devono essere identici, lettera per lettera.", "Compare the name to look up in memory with the saved name: they must be identical, letter by letter."],
 ["In memoria il nome è punti, ma il programma cerca puntii, che non c'è in memoria.", "In memory the name is punti, but the program looks up puntii, which is not in memory."],
-["salva 15 in memoria con il nome punti. Guarda il nome da cercare.", "it saves 15 in memory with the name punti. Look at the name to look up."],
+["salva 10 in memoria con il nome punti. Guarda il nome da cercare.", "it saves 10 in memory with the name punti. Look at the name to look up."],
 ["aggiorna punti aggiungendo 5. L'errore è nel nome da cercare.", "it updates punti by adding 5. The error is in the name to look up."],
 ["Segui le righe in ordine: prima in memoria c'è 4, poi il valore viene aggiornato prima di essere mostrato.", "Follow the lines in order: first in memory there is 4, then the value is updated before being shown."],
 ["Prima in memoria y vale 4, poi viene aggiornato a 5 e mostrato: 5.", "First in memory y is 4, then it is updated to 5 and shown: 5."],
@@ -307,8 +309,12 @@ const I18N_EN = [
 ["Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.", "Hi! Understanding well is what counts, not rushing: take all the time you need."],
 ["Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.", "Hi! Understanding well is what counts, not rushing: take all the time you need."],
 ["Lezione 1 fatta al 100%! Conta il livello di apprendimento, non il tempo 🔥", "Lesson 1 done at 100%! Your level of learning is what counts, not time 🔥"],
+["Lezione 1 completata al 100% dopo il ripasso finale. Conta il livello di apprendimento, non il tempo 🔥", "Lesson 1 completed at 100% after the final review. Your level of learning is what counts, not time 🔥"],
+["Lezione 1 fatta al 100% al primo colpo! Conta il livello di apprendimento, non il tempo 🔥", "Lesson 1 done at 100% on the first try! Your level of learning is what counts, not time 🔥"],
 ["Il tuo progresso", "Your progress"],
 ["Lezione 1 completata al 100%, ripasso finale incluso. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%.", "Lesson 1 completed at 100%, final review included. Level 1 has just begun: the following levels stay locked until you pass the level test at 100%."],
+["Lezione 1 completata al 100% dopo il ripasso finale, non al primo colpo: gli errori del primo tentativo sono stati rifatti giusti. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%.", "Lesson 1 completed at 100% after the final review, not on the first try: the mistakes from the first attempt have been redone correctly. Level 1 has just begun: the following levels stay locked until you pass the level test at 100%."],
+["Lezione 1 completata al 100% al primo colpo, senza ripasso finale. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%.", "Lesson 1 completed at 100% on the first try, with no final review. Level 1 has just begun: the following levels stay locked until you pass the level test at 100%."],
 ["Nessuna lezione completata, per ora. Nessun limite di tempo: vai con calma.", "No lesson completed yet. No time limit: take it easy."],
 ["Nessuna lezione completata, per ora.", "No lesson completed yet."],
 ["Inizio", "Start"],
@@ -508,6 +514,9 @@ const I18N_EN = [
 ["Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti.", "Final review completed: all the exercises and questions you got wrong have been redone correctly."],
 ["Nessun errore al primo colpo: nessun ripasso necessario.", "No mistakes on the first try: no review needed."],
 ["Lezione completata al 100%.", "Lesson 100% complete."],
+[". Test di fine livello al primo colpo:", ". End-of-level test on the first try:"],
+["Lezione completata al 100% dopo il ripasso finale, non al primo colpo.", "Lesson completed at 100% after the final review, not on the first try."],
+["Lezione completata al 100% al primo colpo.", "Lesson completed at 100% on the first try."],
 ["Finisci la lezione", "Finish the lesson"],
 ["Torna alla home", "Back to home"],
 ["Ripasso finale", "Final review"],
@@ -1012,6 +1021,10 @@ function renderHome() {
   const inProgress = !!state.resume;
   $("mascotBubble").textContent = inProgress
     ? "Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta."
+    : state.completed && state.lastLessonAfterReview === true
+    ? "Lezione 1 completata al 100% dopo il ripasso finale. Conta il livello di apprendimento, non il tempo 🔥"
+    : state.completed && state.lastLessonAfterReview === false
+    ? "Lezione 1 fatta al 100% al primo colpo! Conta il livello di apprendimento, non il tempo 🔥"
     : state.completed
     ? "Lezione 1 fatta al 100%! Conta il livello di apprendimento, non il tempo 🔥"
     : "Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.";
@@ -1022,6 +1035,10 @@ function renderHome() {
     : state.completed ? "100%" : "0%";
   $("progressText").textContent = inProgress
     ? "Lezione in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso."
+    : state.completed && state.lastLessonAfterReview === true
+    ? "Lezione 1 completata al 100% dopo il ripasso finale, non al primo colpo: gli errori del primo tentativo sono stati rifatti giusti. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
+    : state.completed && state.lastLessonAfterReview === false
+    ? "Lezione 1 completata al 100% al primo colpo, senza ripasso finale. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
     : state.completed
     ? "Lezione 1 completata al 100%, ripasso finale incluso. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
     : "Nessuna lezione completata, per ora. Nessun limite di tempo: vai con calma.";
@@ -1621,15 +1638,18 @@ print(x)</pre>
     render() {
       return `<h2>Test · Domanda 3 di 5</h2>
       <p>Questo programma si blocca. Tocca la riga con l'errore.</p>
+      <pre class="code">punti = 10
+punti = punti + 5
+print(puntii)</pre>
       <div class="options">
-        <button type="button" class="option" data-opt="wrong1"><code>punti = 15</code></button>
+        <button type="button" class="option" data-opt="wrong1"><code>punti = 10</code></button>
         <button type="button" class="option" data-opt="right"><code>print(puntii)</code></button>
         <button type="button" class="option" data-opt="wrong2"><code>punti = punti + 5</code></button>
       </div>`;
     },
     mount() { mountOptions("test-3", "Test finale 3: trovare l'errore nel nome", {
       right: "<b>Trovato!</b> In memoria il nome è punti, ma il programma cerca puntii, che non c'è in memoria.",
-      wrong1: "<b>Questa riga va bene:</b> salva 15 in memoria con il nome punti. Guarda il nome da cercare.",
+      wrong1: "<b>Questa riga va bene:</b> salva 10 in memoria con il nome punti. Guarda il nome da cercare.",
       wrong2: "<b>Questa riga va bene:</b> aggiorna punti aggiungendo 5. L'errore è nel nome da cercare."
     }); },
     ready: () => stepDone
@@ -2161,7 +2181,10 @@ function mountWriteCode(id, label, validator) {
 }
 function mountOptions(id, label, messages) {
   const opts = document.querySelector(".options");
-  if (opts) shuffleChildren(opts);
+  if (opts) {
+    shuffleChildren(opts);
+    if (isBlindTest()) opts.classList.add("blind-test");
+  }
   document.querySelectorAll(".option").forEach(btn => {
     btn.addEventListener("click", () => {
       if (stepDone) return;
@@ -2184,6 +2207,11 @@ function mountOptions(id, label, messages) {
       if (rightBtn) rightBtn.classList.add("correct");
       const blank = document.querySelector(".blank");
       if (blank && rightBtn) blank.textContent = rightBtn.textContent.trim();
+    } else {
+      // Test cieco: la scelta resta neutra, senza verde/rosso che
+      // possa sembrare una correzione prima della fine del test.
+      btn.classList.remove("selected");
+      btn.classList.add("blind-selected");
     }
     document.querySelectorAll(".option").forEach(b => b.disabled = true);
     solutionPanel(correct,
@@ -2298,14 +2326,25 @@ function restartLesson() {
   startLesson();
 }
 
+const TEST_IDS = ["test-1", "test-2", "test-3", "test-4", "test-5"];
+function testPerfectFirstTryFrom(answers) {
+  return TEST_IDS.every(id => !!answers && answers[id] === true);
+}
 function finishLesson() {
   const lessonIds = ["completa-codice","componi-codice","scrivi-codice","scegli-print","componi-print","scrivi-print","trova-errore","componi-nome-identico","scrivi-nome-identico","riordina","componi-aggiorna","scrivi-aggiorna","prevedi-risultato","componi-sostituisci","scrivi-sostituisci","mini-progetto"];
   const total = lessonIds.length;
   const firstTry = lessonIds.filter(id => answered[id]).length;
-  const testScore = Object.values(testAnswers).filter(Boolean).length;
+  const testScore = TEST_IDS.filter(id => testAnswers[id] === true).length;
+  const testPerfectFirstTry = testPerfectFirstTryFrom(testAnswers);
+  const completedAfterReview = !(firstTry === total && testPerfectFirstTry);
   state.completed = true;
   state.miniDone = true;
-  if (testScore === 5) state.testPerfect = true;
+  // Il traguardo si assegna solo con 5/5 al primo colpo in questa run:
+  // rifare giusta una domanda nel ripasso non lo fa guadagnare. Un
+  // traguardo già guadagnato in una run precedente resta nei progressi.
+  if (testPerfectFirstTry) state.testPerfect = true;
+  state.lastTestFirstTryScore = testScore;
+  state.lastLessonAfterReview = completedAfterReview;
   LESSON_STAGES.forEach((_, i) => { if (!state.topicSeen[i]) state.topicSeen[i] = todayKey(); });
   state.best = Math.max(state.best, firstTry);
   state.resume = null;
@@ -2313,11 +2352,12 @@ function finishLesson() {
   finalReview = null;
   saveState();
   $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total +
-    ". Test di fine livello: " + testScore + " su 5." +
-    (Object.values(answered).some(v => !v)
-      ? " Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti."
-      : " Nessun errore al primo colpo: nessun ripasso necessario.") +
-    " Lezione completata al 100%.";
+    ". Test di fine livello al primo colpo: " + testScore + " su 5." +
+    (completedAfterReview
+      ? " Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti." +
+        " Lezione completata al 100% dopo il ripasso finale, non al primo colpo."
+      : " Nessun errore al primo colpo: nessun ripasso necessario." +
+        " Lezione completata al 100% al primo colpo.");
   show("done");
   launchConfetti();
 }
