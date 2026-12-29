@@ -43,6 +43,14 @@ function loadState() {
       raw.resume.step += 4;
       raw.resume.v = 2;
     }
+    // Migrazione v3: primo esercizio ora di scrittura (scrivi-codice),
+    // completa-codice spostato dopo come rinforzo. Rimappa i passi 6-9
+    // di una ripresa vecchia sullo stesso contenuto.
+    if (raw.resume && raw.resume.v === 2 && typeof raw.resume.step === "number") {
+      const remap = { 6: 9, 7: 7, 8: 8, 9: 6 };
+      if (remap[raw.resume.step] !== undefined) raw.resume.step = remap[raw.resume.step];
+      raw.resume.v = 3;
+    }
     return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0,
              xp: raw.xp || 0, streak: raw.streak || 0, lastDay: raw.lastDay || null,
              dailyXp: raw.dailyXp || 0, dailyDay: raw.dailyDay || null,
@@ -56,6 +64,40 @@ function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // feedback, etichette, punteggi, mascotte) quando la lingua scelta è English.
 // Il codice Python (eta, punti, print...) non viene mai tradotto.
 const I18N_EN = [
+["come salvi un contatto in rubrica.", "like saving a contact in your address book."],
+["Scegli tra le opzioni qui sotto.", "Choose from the options below."],
+["Primo esercizio: scrivi tu il codice", "First exercise: write the code yourself"],
+["Ora scrivi tu, con la tastiera: collega il nome", "Now you write it, with the keyboard: link the name"],
+["al valore", "to the value"],
+["Scrivi la riga qui sotto — nome a sinistra, segno =, valore a destra — poi premi", "Write the line below — name on the left, = sign, value on the right — then press"],
+["Sotto il campo trovi i tasti simbolo", "Below the field you will find the symbol keys"],
+["per aiutarti.", "to help you."],
+["Rinforzo: riconoscere il pezzo giusto", "Reinforcement: recognising the right piece"],
+["Hai già scritto tu la riga", "You have already written the line"],
+["Ora un piccolo rinforzo, diverso:", "Now a small reinforcement, a different kind:"],
+["non devi scrivere", "you do not have to write"],
+["devi", "you have to"],
+["scegliere", "choose"],
+["il pezzo giusto tra le opzioni, toccandolo.", "the right piece from the options, by tapping it."],
+["Serve a fissare la forma della riga:", "It helps fix the shape of the line in your mind:"],
+["nome a sinistra, segno =, valore a destra", "name on the left, = sign, value on the right"],
+["Come in rubrica: nome del contatto, poi il numero collegato.", "Like in your address book: contact name first, then the linked number."],
+["Se una riga è incompleta, per esempio", "If a line is incomplete, for example"],
+["a destra dell'uguale manca il valore.", "the value is missing to the right of the equals sign."],
+["Nell'esercizio dopo la simulazione toccherai tu l'opzione giusta per completarla.", "In the exercise after the simulation, you will tap the right option to complete it."],
+["Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio di scelta.", "If it is already clear, skip the explanation and simulation and go to the choosing exercise."],
+["Prova veloce: in eta = 30, cosa c'è a destra del segno =?", "Quick check: in eta = 30, what is to the right of the = sign?"],
+["Il valore: 30", "The value: 30"],
+["Il nome: eta", "The name: eta"],
+["Il comando print", "The print command"],
+["A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Come in rubrica: nome del contatto a sinistra, numero a destra.", "To the right of the = sign is the value, 30. To the left is the name, eta. Like in your address book: contact name on the left, number on the right."],
+["Simulazione: i pezzi della riga, uno alla volta", "Simulation: the pieces of the line, one at a time"],
+["Qui guardi soltanto: nell'esercizio dopo sceglierai tu il pezzo mancante, toccandolo.", "Here you only watch: in the next exercise you will choose the missing piece yourself, by tapping it."],
+["Rinforzo: scegli il pezzo mancante", "Reinforcement: choose the missing piece"],
+["Qui non scrivi:", "Here you do not write:"],
+["tocca l'opzione giusta", "tap the right option"],
+["Cosa manca a destra dell'uguale? Scegli tra le opzioni qui sotto.", "What is missing to the right of the equals sign? Choose from the options below."],
+["Tocca l'opzione che è un numero: a destra dell'uguale va il valore collegato al nome eta.", "Tap the option that is a number: to the right of the equals sign goes the value linked to the name eta."],
 ["App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni senza limite di tempo, esercizi interattivi, correzione immediata.", "App for learning AI development, from the basics to the advanced level. You learn by doing: lessons with no time limit, interactive exercises, instant feedback."],
 ["Sviluppo AI — Impara facendo", "AI Development — Learn by doing"],
 ["Ha la priorità il livello di apprendimento, non il tempo per apprendere: un concetto alla volta, con calma, finché è capito davvero. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.", "What matters is your level of learning, not how fast you learn: one concept at a time, calmly, until you truly understand it. You tap, try, make mistakes, and understand why. We start from zero: no experience needed."],
@@ -255,6 +297,9 @@ const I18N_EN = [
 ["con dentro il numero", "with the number"],
 ["Forma giusta: eta a sinistra dell'uguale, 41 a destra.", "Right form: eta to the left of the equals sign, 41 to the right."],
 ["Test finale 5: scrivere eta = 41", "Final test 5: write eta = 41"],
+["Ora tocca a te: qui sotto puoi scrivere codice vero. Premi Esegui e guarda cosa mostra il computer. Poi cambia la parola tra virgolette, per esempio scrivi il tuo nome, e premi di nuovo Esegui.", "Now it is your turn: below you can write real code. Press Run and see what the computer shows. Then change the word in quotes, for example write your name, and press Run again."],
+["Prova tu: premi Esegui. Poi cambia il numero 30 con la tua età vera e premi di nuovo Esegui: il computer esegue le righe dall'alto in basso, una alla volta.", "Try it: press Run. Then change the number 30 to your real age and press Run again: the computer runs the lines top to bottom, one at a time."],
+["Prova tu: cambia il valore 30, premi Esegui e guarda il risultato. Se vuoi, aggiungi una riga nuova, per esempio punti = 0 e poi print(punti). Qui puoi sbagliare senza perdere niente: non conta nel punteggio.", "Try it: change the value 30, press Run and look at the result. If you like, add a new line, for example punti = 0 and then print(punti). Here you can make mistakes and lose nothing: it does not count towards the score."],
 ["✏️ Esercizio di prova", "✏️ Practice exercise"],
 ["È solo una prova: non conta nel punteggio. Puoi anche saltarla e premere Continua.", "It is only practice: it does not count towards the score. You can also skip it and press Continue."],
 ["Giusto!", "Correct!"],
@@ -520,7 +565,7 @@ function applyTranslations(root) {
   const walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
       const p = node.parentElement;
-      if (!p || p.closest("script, style, code, pre, #screen-lang")) return NodeFilter.FILTER_REJECT;
+      if (!p || p.closest("script, style, code, pre, textarea, .playground-result, #screen-lang")) return NodeFilter.FILTER_REJECT;
       return node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
     }
   });
@@ -663,6 +708,7 @@ const STEPS = [
   },
   {
     kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
+    playground: { code: 'print("Ciao")', invite: "Ora tocca a te: qui sotto puoi scrivere codice vero. Premi Esegui e guarda cosa mostra il computer. Poi cambia la parola tra virgolette, per esempio scrivi il tuo nome, e premi di nuovo Esegui." },
     practice: ["Prova veloce: cos'è Python?", ["Una lingua per scrivere istruzioni per il computer", "Un animale che programma da solo", "Un'app di messaggi"], 0, "Python è una lingua: noi scriviamo le istruzioni in Python e il computer le esegue. In questa lezione lo provi qui dentro l'app, non devi scaricare niente."],
     render() {
       return `<h2>Cos'è Python?</h2>
@@ -678,6 +724,7 @@ const STEPS = [
   },
   {
     kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
+    playground: { code: "eta = 30\nprint(eta)", invite: "Prova tu: premi Esegui. Poi cambia il numero 30 con la tua età vera e premi di nuovo Esegui: il computer esegue le righe dall'alto in basso, una alla volta." },
     practice: ["Prova veloce: come si legge il codice?", ["Dall'alto in basso, una riga alla volta", "Dal basso in alto", "Si legge solo l'ultima riga"], 0, "Il codice si legge dall'alto in basso, una riga alla volta: è l'ordine in cui il computer esegue le istruzioni."],
     render() {
       return `<h2>Cos'è il codice?</h2>
@@ -722,6 +769,7 @@ print(eta)</pre>
   },
   {
     kind: "spiegazione", skipTo: 6,
+    playground: { code: "eta = 30\nprint(eta)", invite: "Prova tu: cambia il valore 30, premi Esegui e guarda il risultato. Se vuoi, aggiungi una riga nuova, per esempio punti = 0 e poi print(punti). Qui puoi sbagliare senza perdere niente: non conta nel punteggio." },
     practice: ["Prova veloce: in eta = 30, qual è il nome e qual è il valore?", ["Nome: eta · Valore: 30", "Nome: 30 · Valore: eta", "Nome: print · Valore: 30"], 0, "A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Come in rubrica: nome del contatto a sinistra, numero a destra."],
     render() {
       return `<h2>Una variabile è un nome collegato a un valore</h2>
@@ -788,76 +836,11 @@ print(eta)</pre>
   },
   {
     exercise: true,
-    exerciseId: "completa-codice",
-    hint: "A destra dell'uguale va il valore collegato al nome eta: un numero. Quale opzione è un numero?",
-    render() {
-      return `<h2>Completa il codice</h2>
-      <p>Vuoi collegare il nome <code>eta</code> al valore 30, come salvi un contatto in rubrica. Cosa manca a destra dell'uguale?</p>
-      <pre class="code">eta = <span class="blank">?</span></pre>
-      <div class="options">
-        <button type="button" class="option" data-opt="wrong1">eta</button>
-        <button type="button" class="option" data-opt="right">30</button>
-        <button type="button" class="option" data-opt="wrong2">print</button>
-      </div>`;
-    },
-    mount() { mountOptions("completa-codice", "Completare il codice: eta = 30", {
-      right: "<b>Giusto!</b> <code>eta = 30</code> collega il nome eta al valore 30: da ora il computer ricorda che eta vale 30.",
-      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: è come un contatto senza numero. A destra serve un valore vero: il numero 30.",
-      wrong2: "<b>Non ancora.</b> <code>print</code> è il comando per mostrare sullo schermo, non è un valore. A destra dell'uguale serve il valore: il numero 30."
-    }); },
-    ready: () => stepDone
-  },
-  {
-    kind: "spiegazione", skipTo: 9,
-    practice: ["Prova veloce: quale riga collega il nome eta al valore 30?", ["eta = 30", "30 = eta", "eta print 30"], 0, "La forma è: nome a sinistra, segno =, valore a destra. Come in rubrica: prima il nome del contatto, poi il suo numero."],
-    render() {
-      return `<h2>Spiegazione: scrivere il codice tu</h2>
-      <p>Finora hai toccato opzioni già pronte. Ora scrivi tu una riga di codice vera, con la tastiera.</p>
-      <p>La riga è sempre la stessa forma: <b>nome a sinistra, segno =, valore a destra</b>. Come in rubrica: nome del contatto, poi il numero collegato.</p>
-      <pre class="code">eta = 30</pre>
-      <p>Gli spazi intorno al segno <code>=</code> non contano: <code>eta=30</code> e <code>eta = 30</code> vanno bene uguale. Conta invece scrivere il nome giusto e il valore giusto.</p>
-      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
-    },
-    ready: () => true
-  },
-  {
-    kind: "simulazione", skipTo: 9,
-    render() {
-      return `<h2>Simulazione: il codice si scrive da solo</h2>
-      <p>Guarda la riga comporsi pezzo per pezzo: premi <b>Passo successivo</b>.</p>
-      <div class="demo-stage">
-        <pre class="code" id="demoWrite">_</pre>
-        <p class="muted" id="demoWriteLabel">Premi Passo successivo per iniziare.</p>
-        <p><button type="button" class="btn primary" id="demoWriteNext">Passo successivo →</button></p>
-      </div>`;
-    },
-    mount() {
-      const parts = [
-        ["eta", "Prima il nome: eta, come il nome di un contatto in rubrica"],
-        ["eta =", "Poi il segno = : collega questo nome a un valore"],
-        ["eta = 30", "Infine il valore: 30. Riga completa: eta è collegato a 30!"]
-      ];
-      let i = 0;
-      $("demoWriteNext").addEventListener("click", () => {
-        if (i >= parts.length) return;
-        $("demoWrite").textContent = parts[i][0];
-        $("demoWriteLabel").textContent = parts[i][1];
-        i++;
-        if (i >= parts.length) {
-          $("demoWriteNext").textContent = "✓ Fatto";
-          $("demoWriteNext").disabled = true;
-        }
-      });
-    },
-    ready: () => true
-  },
-  {
-    exercise: true,
     exerciseId: "scrivi-codice",
     hint: "Scrivi tre pezzi in fila: il nome eta, il segno =, il numero 30. Gli spazi non contano.",
     render() {
-      return `<h2>Scrivi tu il codice</h2>
-      <p>Collega il nome <code>eta</code> al valore <b>30</b>, come salvi un contatto in rubrica. Scrivi la riga qui sotto, poi premi <b>Verifica</b>.</p>
+      return `<h2>Primo esercizio: scrivi tu il codice</h2>
+      <p>Ora scrivi tu, con la tastiera: collega il nome <code>eta</code> al valore <b>30</b>, come salvi un contatto in rubrica. Scrivi la riga qui sotto — nome a sinistra, segno =, valore a destra — poi premi <b>Verifica</b>. Sotto il campo trovi i tasti simbolo = ( ) " per aiutarti.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -888,6 +871,71 @@ print(eta)</pre>
       $("codeCheck").addEventListener("click", check);
       input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
     },
+    ready: () => stepDone
+  },
+  {
+    kind: "spiegazione", skipTo: 9,
+    practice: ["Prova veloce: in eta = 30, cosa c'è a destra del segno =?", ["Il valore: 30", "Il nome: eta", "Il comando print"], 0, "A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Come in rubrica: nome del contatto a sinistra, numero a destra."],
+    render() {
+      return `<h2>Rinforzo: riconoscere il pezzo giusto</h2>
+      <p>Hai già scritto tu la riga <code>eta = 30</code>. Ora un piccolo rinforzo, diverso: <b>non devi scrivere</b>, devi <b>scegliere</b> il pezzo giusto tra le opzioni, toccandolo.</p>
+      <p>Serve a fissare la forma della riga: <b>nome a sinistra, segno =, valore a destra</b>. Come in rubrica: nome del contatto, poi il numero collegato.</p>
+      <pre class="code">eta = 30</pre>
+      <p>Se una riga è incompleta, per esempio <code>eta = ?</code>, a destra dell'uguale manca il valore. Nell'esercizio dopo la simulazione toccherai tu l'opzione giusta per completarla.</p>
+      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio di scelta.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "simulazione", skipTo: 9,
+    render() {
+      return `<h2>Simulazione: i pezzi della riga, uno alla volta</h2>
+      <p>Guarda la riga comporsi pezzo per pezzo: premi <b>Passo successivo</b>. Qui guardi soltanto: nell'esercizio dopo sceglierai tu il pezzo mancante, toccandolo.</p>
+      <div class="demo-stage">
+        <pre class="code" id="demoWrite">_</pre>
+        <p class="muted" id="demoWriteLabel">Premi Passo successivo per iniziare.</p>
+        <p><button type="button" class="btn primary" id="demoWriteNext">Passo successivo →</button></p>
+      </div>`;
+    },
+    mount() {
+      const parts = [
+        ["eta", "Prima il nome: eta, come il nome di un contatto in rubrica"],
+        ["eta =", "Poi il segno = : collega questo nome a un valore"],
+        ["eta = 30", "Infine il valore: 30. Riga completa: eta è collegato a 30!"]
+      ];
+      let i = 0;
+      $("demoWriteNext").addEventListener("click", () => {
+        if (i >= parts.length) return;
+        $("demoWrite").textContent = parts[i][0];
+        $("demoWriteLabel").textContent = parts[i][1];
+        i++;
+        if (i >= parts.length) {
+          $("demoWriteNext").textContent = "✓ Fatto";
+          $("demoWriteNext").disabled = true;
+        }
+      });
+    },
+    ready: () => true
+  },
+  {
+    exercise: true,
+    exerciseId: "completa-codice",
+    hint: "Tocca l'opzione che è un numero: a destra dell'uguale va il valore collegato al nome eta.",
+    render() {
+      return `<h2>Rinforzo: scegli il pezzo mancante</h2>
+      <p>Qui non scrivi: <b>tocca l'opzione giusta</b>. Vuoi collegare il nome <code>eta</code> al valore 30, come salvi un contatto in rubrica. Cosa manca a destra dell'uguale? Scegli tra le opzioni qui sotto.</p>
+      <pre class="code">eta = <span class="blank">?</span></pre>
+      <div class="options">
+        <button type="button" class="option" data-opt="wrong1">eta</button>
+        <button type="button" class="option" data-opt="right">30</button>
+        <button type="button" class="option" data-opt="wrong2">print</button>
+      </div>`;
+    },
+    mount() { mountOptions("completa-codice", "Completare il codice: eta = 30", {
+      right: "<b>Giusto!</b> <code>eta = 30</code> collega il nome eta al valore 30: da ora il computer ricorda che eta vale 30.",
+      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: è come un contatto senza numero. A destra serve un valore vero: il numero 30.",
+      wrong2: "<b>Non ancora.</b> <code>print</code> è il comando per mostrare sullo schermo, non è un valore. A destra dell'uguale serve il valore: il numero 30."
+    }); },
     ready: () => stepDone
   },
   {
@@ -1134,8 +1182,8 @@ print(eta)</pre>
       wrong2: "<b>Non ancora.</b> <code>x = 8</code> non aggiunge 8 al vecchio valore: lo sostituisce. Per aggiungere si scrive <code>x = x + 8</code>, lo vedrai presto."
     }); },
     ready: () => stepDone
-  }
-  ,{
+  },
+  {
     kind: "test-intro",
     render() {
       return `<h2>Test finale della lezione</h2>
@@ -1235,7 +1283,6 @@ print(eta)</pre>
         : "Forma giusta: eta a sinistra dell'uguale, 41 a destra."); },
     ready: () => stepDone
   }
-
 ];
 
 let testAnswers = {};
@@ -1243,7 +1290,7 @@ let finalReview = null;        // {queue:[id...], pos:n} durante il ripasso fina
 let reviewWrongCurrent = false;
 function saveResume() {
   if (singleExercise) return;
-  state.resume = { v: 2, step, answered, testAnswers,
+  state.resume = { v: 3, step, answered, testAnswers,
     finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
   saveState();
 }
@@ -1264,6 +1311,149 @@ function mountSymbolKeys() {
       input.setSelectionRange(at + 1, at + 1);
     }));
 }
+
+// ---------- Mini interprete Python sicuro (niente eval) ----------
+// Supporta solo: nome = numero, nome = "testo", nome = nome + 10,
+// print(nome), print("testo"), print(numero). Riga per riga, in ordine.
+// BEGIN runMiniPython
+function runMiniPython(source) {
+  const env = {};
+  const output = [];
+  const lines = String(source).split("\n");
+  const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+  const NUM = /^-?\d+(\.\d+)?$/;
+  function fmt(v) { return typeof v === "number" ? String(Math.round(v * 1e10) / 1e10) : String(v); }
+  function term(tok) {
+    tok = tok.trim();
+    if (NUM.test(tok)) return { value: Number(tok) };
+    const q = tok.match(/^"([^"]*)"$/) || tok.match(/^'([^']*)'$/);
+    if (q) return { value: q[1] };
+    if (tok.startsWith('"') || tok.startsWith("'")) return { error: "missingQuotes" };
+    if (NAME.test(tok)) {
+      if (tok in env) return { value: env[tok] };
+      return { error: "unknownName", name: tok };
+    }
+    if (/^[A-Za-z_][A-Za-z0-9_ ]*$/.test(tok)) return { error: "missingQuotes", name: tok };
+    return { error: "badLine" };
+  }
+  function expr(src) {
+    // Somme e differenze di termini semplici: punti + 10, eta + 1, "Ciao " + nome
+    const parts = [];
+    let cur = "", quote = null;
+    for (const ch of src) {
+      if (quote) { cur += ch; if (ch === quote) quote = null; }
+      else if (ch === '"' || ch === "'") { quote = ch; cur += ch; }
+      else if (ch === "+" || ch === "-") { parts.push(cur); parts.push(ch); cur = ""; }
+      else cur += ch;
+    }
+    if (quote) return { error: "missingQuotes" };
+    parts.push(cur);
+    let acc = term(parts[0]);
+    if (acc.error) return acc;
+    acc = acc.value;
+    for (let i = 1; i < parts.length; i += 2) {
+      const op = parts[i], rhs = term(parts[i + 1] || "");
+      if (rhs.error) return rhs;
+      if (typeof acc === "string" || typeof rhs.value === "string") {
+        if (op === "+" && typeof acc === "string" && typeof rhs.value === "string") acc = acc + rhs.value;
+        else return { error: "typeError" };
+      } else acc = op === "+" ? acc + rhs.value : acc - rhs.value;
+    }
+    return { value: acc };
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith("#")) continue;
+    const fail = (code2, name) => ({ output, error: { line: i + 1, code: code2, name } });
+    if (/^print\b/.test(line)) {
+      const m = line.match(/^print\s*\((.*)\)\s*$/);
+      if (!m) return fail("missingParens");
+      if (!m[1].trim()) return fail("missingValue");
+      const r = expr(m[1]);
+      if (r.error) return fail(r.error, r.name);
+      output.push(fmt(r.value));
+      continue;
+    }
+    const assign = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.*)$/);
+    if (assign) {
+      if (assign[1] === "print") return fail("badLine");
+      if (!assign[2].trim()) return fail("missingValue");
+      const r = expr(assign[2]);
+      if (r.error) return fail(r.error, r.name);
+      env[assign[1]] = r.value;
+      continue;
+    }
+    if (/^[A-Za-z_][A-Za-z0-9_]*(\s+\S+)?$/.test(line) && !line.includes("=")) return fail("missingEquals");
+    if (line.includes("=")) return fail("badLine");
+    return fail("badLine");
+  }
+  return { output, error: null };
+}
+// END runMiniPython
+function playgroundErrorText(err) {
+  const en = state.lang === "en";
+  const line = en ? "Line " + err.line + ": " : "Riga " + err.line + ": ";
+  const msgs = en ? {
+    unknownName: "the name «" + err.name + "» does not exist yet: it is like a contact that was never saved in your address book. First link it to a value, for example " + err.name + " = 30. If instead you meant the word itself, put it in quotes: \"" + err.name + "\".",
+    missingEquals: "the = sign is missing. To link a name to a value you write: name, =, value. For example: eta = 30.",
+    missingQuotes: "words (text) go in quotes. For example: nome = \"Marco\" or print(\"Ciao\"). Without quotes the computer looks for a name, like a contact in your address book.",
+    missingParens: "print needs brackets: print(eta) or print(\"Ciao\"). The thing to show goes inside the brackets.",
+    missingValue: "a value is missing. After = goes the value to link, for example eta = 30; inside print(...) goes what to show.",
+    typeError: "you cannot add a number and a word together. Numbers add to numbers, words join to words (both in quotes).",
+    badLine: "I cannot run this line yet. For now I understand lines like: eta = 30, nome = \"Marco\", punti = punti + 10, print(eta), print(\"Ciao\")."
+  } : {
+    unknownName: "il nome «" + err.name + "» non esiste ancora: è come un contatto mai salvato in rubrica. Prima collegalo a un valore, per esempio " + err.name + " = 30. Se invece volevi proprio la parola, mettila tra virgolette: \"" + err.name + "\".",
+    missingEquals: "manca il segno =. Per collegare un nome a un valore si scrive: nome, =, valore. Per esempio: eta = 30.",
+    missingQuotes: "le parole (il testo) vanno tra virgolette. Per esempio: nome = \"Marco\" oppure print(\"Ciao\"). Senza virgolette il computer cerca un nome, come un contatto in rubrica.",
+    missingParens: "print vuole le parentesi: print(eta) oppure print(\"Ciao\"). Dentro le parentesi va la cosa da mostrare.",
+    missingValue: "manca un valore. Dopo l'= va il valore da collegare, per esempio eta = 30; dentro print(...) va la cosa da mostrare.",
+    typeError: "non puoi sommare un numero e una parola. I numeri si sommano ai numeri, le parole si uniscono alle parole (entrambe tra virgolette).",
+    badLine: "questa riga non riesco ancora a eseguirla. Per ora capisco righe come: eta = 30, nome = \"Marco\", punti = punti + 10, print(eta), print(\"Ciao\")."
+  };
+  return line + (msgs[err.code] || msgs.badLine);
+}
+function mountPlayground(cfg) {
+  const en = state.lang === "en";
+  const wrap = document.createElement("div");
+  wrap.className = "playground";
+  wrap.innerHTML =
+    "<h3>⌨️ " + (en ? "Try writing it yourself" : "Prova a scrivere tu") + "</h3>" +
+    "<p>" + cfg.invite + "</p>" +
+    '<textarea class="playground-code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
+      (en ? "Write your code here" : "Scrivi qui il tuo codice") + '"></textarea>' +
+    '<div class="symbol-keys">' + ["=", "(", ")", '"'].map(sym =>
+      '<button type="button" class="symbol-key" data-sym="' + sym + '">' + sym + "</button>").join("") + "</div>" +
+    '<p><button type="button" class="btn primary playground-run">▶ ' + (en ? "Run" : "Esegui") + "</button></p>" +
+    '<div class="output playground-out" aria-live="polite"><small>' +
+      (en ? "THE COMPUTER SHOWS:" : "IL COMPUTER MOSTRA:") + '</small><span class="playground-result">' +
+      (en ? "— press Run —" : "— premi Esegui —") + "</span></div>" +
+    '<p class="muted">' + (en
+      ? "Free practice: it does not count towards the score and does not block Continue. You can also ignore it."
+      : "Prova libera: non conta nel punteggio e non blocca il Continua. Puoi anche ignorarla.") + "</p>";
+  $("stepContent").appendChild(wrap);
+  const area = wrap.querySelector(".playground-code");
+  area.value = cfg.code;
+  wrap.querySelectorAll("[data-sym]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const at = area.selectionStart ?? area.value.length;
+      area.value = area.value.slice(0, at) + btn.dataset.sym + area.value.slice(area.selectionEnd ?? at);
+      area.focus();
+      area.setSelectionRange(at + 1, at + 1);
+    }));
+  wrap.querySelector(".playground-run").addEventListener("click", () => {
+    const res = runMiniPython(area.value);
+    const out = wrap.querySelector(".playground-result");
+    const lines = res.output.slice();
+    if (res.error) lines.push("⚠️ " + playgroundErrorText(res.error));
+    if (!lines.length) lines.push(en
+      ? "— nothing to show: add a print(...) line —"
+      : "— niente da mostrare: aggiungi una riga print(...) —");
+    out.textContent = lines.join("\n");
+    wrap.querySelector(".playground-out").classList.toggle("has-error", !!res.error);
+    playTone(res.error ? 220 : 880, res.error ? 180 : 140);
+  });
+}
+
 function mountPractice(practice) {
   const [question, options, correct, explain] = practice;
   const wrap = document.createElement("div");
@@ -1385,6 +1575,7 @@ function renderStep() {
     : ((step + 1) / STEPS.length * 100)) + "%";
   $("stepContent").innerHTML = STEPS[step].render();
   if (STEPS[step].mount) STEPS[step].mount();
+  if (STEPS[step].playground) mountPlayground(STEPS[step].playground);
   if (STEPS[step].practice) mountPractice(STEPS[step].practice);
   mountSymbolKeys();
   refreshNext();

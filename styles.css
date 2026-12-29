@@ -137,3 +137,11 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 
 .lang-screen{text-align:center;padding-top:34px}
 .lang-choice{display:block;width:100%;margin:14px 0;font-size:20px;padding:18px}
+
+.playground{background:var(--paper);border:2px solid var(--accent);border-radius:16px;padding:18px;margin-top:24px}
+.playground h3{font-size:17px;margin-top:0}
+.playground-code{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;line-height:1.5;padding:14px;border:2px solid var(--dark);border-radius:14px;background:#10201a;color:#d8ffd0;resize:vertical}
+.playground-code:focus{outline:3px solid var(--accent);outline-offset:1px}
+.playground-out{white-space:pre-line;text-align:left}
+.playground-out.has-error{border-color:#ff4b4b;background:#ffdfe0}
+.playground-result{display:block;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-line;word-break:break-word}
