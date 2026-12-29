@@ -254,6 +254,79 @@ const STEPS = [
   {
     kind: "spiegazione", skipTo: 8,
     render() {
+      return `<h2>Spiegazione: mostrare il contenuto</h2>
+      <p>Creare la scatola non basta: per vedere cosa c'è dentro usi <code>print()</code> con il nome della scatola tra parentesi.</p>
+      <pre class="code">eta = 30\nprint(eta)</pre>
+      <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
+      <p>Attenzione alla differenza: <code>print(eta)</code> mostra il valore dentro la scatola (30), mentre <code>print("eta")</code> con le virgolette mostrerebbe la parola eta. Le virgolette significano testo letterale.</p>
+      <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "simulazione", skipTo: 8,
+    render() {
+      return `<h2>Simulazione: con e senza virgolette</h2>
+      <p>Premi i due pulsanti e guarda la differenza nel risultato.</p>
+      <div class="demo-stage">
+        <pre class="code">eta = 30</pre>
+        <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoPrintOut">— scegli cosa eseguire —</span></div>
+        <p><button type="button" class="btn ghost" id="demoPrintVar">▶ print(eta)</button>
+        <button type="button" class="btn ghost" id="demoPrintText">▶ print("eta")</button></p>
+      </div>`;
+    },
+    mount() {
+      $("demoPrintVar").addEventListener("click", () => {
+        $("demoPrintOut").textContent = "30  (il valore dentro la scatola)";
+      });
+      $("demoPrintText").addEventListener("click", () => {
+        $("demoPrintOut").textContent = "eta  (la parola, perché ci sono le virgolette)";
+      });
+    },
+    ready: () => true
+  },
+  {
+    exercise: true,
+    exerciseId: "scrivi-print",
+    hint: "Scrivi print, poi tra parentesi il nome della scatola: eta, senza virgolette.",
+    render() {
+      return `<h2>Scrivi tu il codice</h2>
+      <p>La scatola <code>eta</code> contiene già 30. Scrivi la riga per <b>mostrare il suo contenuto</b>, poi premi <b>Verifica</b>.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
+      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+    },
+    mount() {
+      const input = $("codeInput");
+      const check = () => {
+        if (stepDone) return;
+        const raw = input.value.trim();
+        const compact = raw.replace(/\s+/g, "").replace(/;$/, "");
+        if (compact === "print(eta)") {
+          recordAnswer("scrivi-print", "Scrivere il codice: print(eta)", true);
+          stepDone = true;
+          input.disabled = true;
+          $("codeCheck").disabled = true;
+          feedback("ok", "<b>Giusto!</b> <code>print(eta)</code> mostra il valore dentro la scatola: il computer mostrerebbe 30.");
+        } else {
+          recordAnswer("scrivi-print", "Scrivere il codice: print(eta)", false);
+          let why;
+          if (!raw) why = "Non hai scritto niente: serve il comando per mostrare, con il nome della scatola tra parentesi.";
+          else if (compact.includes('"') || compact.includes("'")) why = "Hai usato le virgolette: così il computer mostra la parola, non il valore. Il nome della scatola va senza virgolette.";
+          else if (!compact.startsWith("print")) why = "Per mostrare qualcosa si usa <code>print</code>, con il nome della scatola tra parentesi.";
+          else if (!compact.includes("(") || !compact.includes(")")) why = "Mancano le parentesi: il nome della scatola va tra parentesi, subito dopo print.";
+          else why = "Tra parentesi deve esserci esattamente il nome della scatola: <code>eta</code>.";
+          feedback("ko", "<b>Non ancora.</b> " + why + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
+        }
+        refreshNext();
+      };
+      $("codeCheck").addEventListener("click", check);
+      input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+    },
+    ready: () => stepDone
+  },
+  {
+    kind: "spiegazione", skipTo: 11,
+    render() {
       return `<h2>Spiegazione: il nome deve essere identico</h2>
       <p>Quando crei una scatola, il computer registra il suo nome esatto. Quando poi la cerchi, deve trovare <b>lo stesso nome, lettera per lettera</b>.</p>
       <pre class="code">eta = 30\nprint(eta)</pre>
@@ -264,7 +337,7 @@ const STEPS = [
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 8,
+    kind: "simulazione", skipTo: 11,
     render() {
       return `<h2>Simulazione: cosa succede con un nome sbagliato</h2>
       <p>Guarda la simulazione: premi <b>Esegui</b> e osserva cosa fa il computer quando il nome è scritto male. Poi correggi e riesegui.</p>
@@ -310,7 +383,7 @@ const STEPS = [
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 11,
+    kind: "spiegazione", skipTo: 14,
     render() {
       return `<h2>Spiegazione: aggiornare un valore</h2>
       <p>Spesso vuoi partire dal valore che c'è già nella scatola e modificarlo. In Python si scrive così:</p>
@@ -322,7 +395,7 @@ const STEPS = [
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 11,
+    kind: "simulazione", skipTo: 14,
     render() {
       return `<h2>Simulazione: i punti che crescono</h2>
       <p>Premi <b>Aggiungi 10 punti</b> qualche volta e guarda la scatola, il codice e il risultato muoversi insieme.</p>
@@ -357,7 +430,7 @@ const STEPS = [
     verifyLabel: "Verifica"
   },
   {
-    kind: "spiegazione", skipTo: 14,
+    kind: "spiegazione", skipTo: 17,
     render() {
       return `<h2>Spiegazione: un solo valore alla volta</h2>
       <p>Una scatola contiene <b>un solo valore alla volta</b>: l'ultimo che ci hai messo. Se ci metti un nuovo valore, il vecchio sparisce, non si somma.</p>
@@ -368,7 +441,7 @@ const STEPS = [
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 14,
+    kind: "simulazione", skipTo: 17,
     render() {
       return `<h2>Simulazione: il valore viene sostituito</h2>
       <p>Premi <b>Passo successivo</b> e guarda la scatola x mentre il programma esegue una riga alla volta.</p>
@@ -499,7 +572,7 @@ function startLesson() {
 }
 
 function finishLesson() {
-  const total = 5;
+  const total = 6;
   const firstTry = Object.values(answered).filter(Boolean).length;
   state.completed = true;
   state.best = Math.max(state.best, firstTry);
