@@ -83,8 +83,8 @@ function renderHome() {
   $("streakCount").textContent = state.streak;
   $("dailyCount").textContent = (state.dailyDay === todayKey() ? state.dailyXp : 0) + "/50";
   $("mascotBubble").textContent = state.completed
-    ? "Lezione 1 fatta! Torna domani per tenere viva la serie 🔥"
-    : "Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.";
+    ? "Lezione 1 fatta al 100%! Conta il livello di apprendimento, non il tempo 🔥"
+    : "Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.";
   $("progressPercent").textContent = state.completed ? "Lezione 1 · 100%" : "Inizio";
   $("progressBar").style.width = state.completed ? "100%" : "0%";
   $("progressText").textContent = state.completed

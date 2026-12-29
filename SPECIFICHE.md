@@ -42,7 +42,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Regole aggiunte il 29 dicembre 2026 (seconda tornata)
 
-- Nessun limite di tempo: mai scrivere durate delle lezioni (niente «5 minuti») in app, README o specifiche, anche per le lezioni future.
+- PRINCIPIO: ha la priorità il livello di apprendimento, non il tempo per apprendere (Gianmarco, 29 dicembre 2026). Nessun limite di tempo e nessuna fretta: si va avanti solo quando il concetto è capito davvero. Mai scrivere durate delle lezioni (niente «5 minuti») in app, README o specifiche, anche per le lezioni future; niente messaggi che spingono a fare in fretta o a finire entro un tempo.
 - A fine lezione tornano, mescolati, tutti gli esercizi e le domande del test sbagliati al primo colpo, finché sono giusti (se sbagliati anche nel ripasso finale, tornano in coda). Solo allora la lezione è completata al 100%.
 - Nel test finale: niente cuori. Tutor e Aiuto restano disponibili, ma solo se richiesti (toccati da Gianmarco): non compaiono da soli.
 - Il punto in cui si è arrivati si salva sempre, anche durante il ripasso finale. In home: «Riprendi la lezione» e «Ricomincia da capo».
