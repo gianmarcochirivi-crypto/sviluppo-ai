@@ -30,7 +30,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Regole di lavoro
 
-1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=26`, in testo copiabile).
+1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=27`, in testo copiabile).
 2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
 3. Una lezione alla volta, nessun limite di tempo (mai scrivere durate tipo «5 minuti», in nessuna lezione, anche futura), un concetto solo. Prima di ogni esercizio: una spiegazione semplice e una simulazione guidata da guardare/toccare, entrambe saltabili con «Ho già capito, salta» se è già tutto chiaro (richiesta di Gianmarco del 29 dicembre 2026). Mai teoria lunga.
 4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare. Una parte degli esercizi deve essere a risposta aperta (scrivere codice o risposte libere, accettando spazi diversi), non solo a scelta tra opzioni. Ogni spiegazione ha un suo esercizio di prova veloce (non conta nel punteggio) e ogni lezione finisce con un test finale senza aiuti, con punteggio separato (richieste di Gianmarco del 29 dicembre 2026).
@@ -70,3 +70,17 @@ Queste regole prevalgono sulle scelte precedenti in conflitto (in particolare: p
 3. **Variabili senza metafore**: nessuna metafora della scatola in tutta l'app (anche Tutor e inglese); già rimossa anche la rubrica, non reintrodurla. Spiegazione semplice con le parole di Gianmarco: «Il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo».
 4. **Lezione divisa in tappe**, una per argomento, mostrate in home con nome e stato (da fare/in corso/fatta), salvataggio a ogni passo e dopo ogni tappa, senza limiti di tempo. Niente ripetizioni: ogni concetto spiegato una volta bene. La lezione è completata solo con tutto giusto (ripasso finale obbligatorio).
 5. **Tutor nascosto durante il test finale** (anche il pannello se aperto). L'Aiuto nel test resta disponibile solo se richiesto.
+
+## Regole prevalenti aggiunte il 29 dicembre 2026 (quarta tornata)
+
+Queste istruzioni complete di Gianmarco prevalgono in caso di conflitto con le tornate precedenti.
+
+- **Obiettivo**: app per chi parte da zero, metodo Duolingo senza copiarne nome, mascotte o grafica.
+- **Percorso**: livelli, unità e tappe su una strada a cerchi; tappe successive chiuse con lucchetto finché la precedente non è fatta. Ogni unità ha un obiettivo pratico in una frase e una piccola guida da rileggere. Nessun limite di tempo. Salvataggio dopo ogni passo, si può riprendere.
+- **Ordine di ogni argomento**: 1 spiegazione semplicissima, una sola idea per schermata; 2 simulazione da guardare; 3 scegli la risposta; 4 componi la riga con pezzi pronti; 5 scrivi da solo; 6 mini-progetto a fine unità.
+- **Spiegazioni**: niente codice o parole tecniche prima di averli spiegati; niente metafora scatola (né rubrica); variabili: «Il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo»; frasi brevi, niente ripetizioni; spiegazioni e simulazioni saltabili.
+- **Schermata esercizio**: in alto uscita e barra di avanzamento; al centro un solo esercizio; in basso pulsante grande «Verifica», spento finché non si risponde (scelta: finché non si seleziona; scrittura: finché il campo è vuoto; composizione: finché i pezzi sono incompleti); poi pannello verde/rosso con soluzione, perché e «Continua». Gli esercizi sbagliati tornano alla fine.
+- **Verifica e livello**: lezione completata solo con tutti gli esercizi giusti; test di fine livello senza aiuti, senza Tutor, senza cuori; si passa solo con il 100%; si rifanno solo le domande sbagliate, mescolate.
+- **Ripasso**: sezione «Da ripassare» con errori rifacibili uno alla volta; argomenti già visti riproposti dopo 1, 3 e 7 giorni, mescolati ai nuovi, in home come ripasso di oggi.
+- **Motivazione**: serie di giorni con un salvataggio per un giorno saltato (streak freeze: un giorno saltato non azzera la serie, il salvataggio si ricarica dopo 7 giorni dall'uso), XP, obiettivo giornaliero, traguardi; suoni brevi con tasto di spegnimento; niente energia, limiti, gemme o classifiche.
+- **Lavoro**: applicato alla Lezione 1, nessuna nuova lezione, progressi salvati non cancellati (migrazioni di stato e ripresa).

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni senza limite di tempo, esercizi interattivi, correzione immediata.">
 <title>Sviluppo AI — Impara facendo</title>
-<link rel="stylesheet" href="styles.css?v=26">
+<link rel="stylesheet" href="styles.css?v=27">
 </head>
 <body>
 <header class="topbar">
@@ -36,6 +36,7 @@
       <span class="stat-chip" title="Punti esperienza">⭐ <b id="xpCount">0</b> XP</span>
       <span class="stat-chip" title="Giorni di studio di fila">🔥 <b id="streakCount">0</b> <span id="streakLabel">giorni</span></span>
       <span class="stat-chip" title="Obiettivo di oggi">🎯 <b id="dailyCount">0/50</b> XP oggi</span>
+      <span class="stat-chip" title="Salvataggio della serie">🛡️ <b id="freezeCount">1</b> salvataggio serie</span>
     </div>
     <div class="mascot-row"><span class="mascot" aria-hidden="true">🤖</span><p class="mascot-bubble" id="mascotBubble">Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.</p></div>
     <div class="progress-card">
@@ -44,9 +45,39 @@
       <p id="progressText" class="muted">Nessuna lezione completata, per ora.</p>
     </div>
 
-    <h2>Le tappe della Lezione 1</h2>
-    <p class="muted">Una tappa per argomento, senza limiti di tempo. Il punto si salva dopo ogni tappa: puoi fermarti e riprendere.</p>
-    <ol id="stageList" class="stage-list"></ol>
+    <div class="unit-card">
+      <p class="eyebrow">LIVELLO 1 · UNITÀ 1</p>
+      <h2>Obiettivo dell'unità</h2>
+      <p><b>Salvare nome ed età in memoria e mostrarli con un piccolo programma.</b></p>
+      <button id="guideToggle" class="btn ghost" type="button">📖 Guida da rileggere</button>
+      <div id="guidePanel" class="guide-panel" hidden>
+        <h3>Guida breve</h3>
+        <ul>
+          <li>Un <b>programma</b> è una lista di istruzioni eseguite in ordine, una riga alla volta.</li>
+          <li><b>Python</b> è la lingua con cui scrivi le istruzioni. Il <b>codice</b> sono le istruzioni scritte, riga per riga.</li>
+          <li>Un <b>valore</b> è un dato da ricordare. Il valore viene messo in memoria, e così il computer lo salva. Il <b>nome</b> serve per ritrovarlo.</li>
+          <li>Il segno <b>=</b> collega un nome a un valore: nome a sinistra, valore a destra. Solo dopo questa spiegazione, ecco un esempio: <code>eta = 30</code>.</li>
+          <li><b>Print</b> vuol dire mostra sullo schermo. Senza virgolette cerca il nome in memoria; con le virgolette mostra la parola così com'è. Esempio già spiegato: <code>print(eta)</code>.</li>
+          <li>Il nome deve essere identico, lettera per lettera. Per ogni nome c'è un solo valore alla volta: il nuovo sostituisce il vecchio.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>La strada della Lezione 1</h2>
+    <p class="muted">Una tappa per argomento, senza limiti di tempo. Le tappe successive sono chiuse finché non finisci quella prima. Il punto si salva dopo ogni passo: puoi fermarti e riprendere.</p>
+    <ol id="stageList" class="stage-list road"></ol>
+
+    <div id="scheduledPanel" class="review-panel scheduled-panel" hidden>
+      <h3>🔁 Ripasso di oggi</h3>
+      <p class="muted">Argomenti già visti da ripassare dopo 1, 3 e 7 giorni, mescolati. Tocca un argomento e rifai un esercizio.</p>
+      <ul id="scheduledList"></ul>
+    </div>
+
+    <div class="achievements-card">
+      <h2>🏆 Traguardi</h2>
+      <ul id="achievementList" class="achievement-list"></ul>
+      <p class="muted">Serie di giorni: se salti un giorno, il salvataggio 🛡️ protegge la serie una volta. Poi si ricarica dopo 7 giorni.</p>
+    </div>
 
     <h2>Il percorso</h2>
     <ol class="path">
@@ -116,6 +147,6 @@
 </div>
 
 <footer>Progressi salvati su questo telefono · Nessun costo</footer>
-<script src="app.js?v=26"></script>
+<script src="app.js?v=27"></script>
 </body>
 </html>

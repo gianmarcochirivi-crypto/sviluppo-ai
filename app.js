@@ -10,6 +10,9 @@ let touched = false;    // interazione obbligatoria del passo 2
 let eta = 30;
 let order = shuffledOrder();
 let singleExercise = null;  // id esercizio in ripasso singolo, o null
+let canVerify = false;      // pulsante Verifica in basso attivo
+let currentVerify = null;   // verifica dell'esercizio corrente
+let selectedOption = null;  // opzione scelta, prima di premere Verifica
 
 function shuffledOrder() {
   // Permutazione casuale delle 3 righe, mai già in ordine.
@@ -59,12 +62,33 @@ function loadState() {
       if (remap4[raw.resume.step] !== undefined) raw.resume.step = remap4[raw.resume.step];
       raw.resume.v = 4;
     }
-    return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0,
+    // Migrazione v5: aggiunto «componi la riga» in ogni argomento e
+    // mini-progetto prima del test. Rimappa la ripresa sullo stesso contenuto.
+    if (raw.resume && raw.resume.v === 4 && typeof raw.resume.step === "number") {
+      const remap5 = {0:0,1:1,2:2,3:3,4:4,5:5,6:7,7:8,8:9,9:10,10:12,11:13,12:14,13:15,14:17,15:18,16:19,17:20,18:22,19:23,20:24,21:25,22:27,23:29,24:30,25:31,26:32,27:33,28:34};
+      if (remap5[raw.resume.step] !== undefined) raw.resume.step = remap5[raw.resume.step];
+      raw.resume.v = 5;
+    }
+    const st = { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0,
              xp: raw.xp || 0, streak: raw.streak || 0, lastDay: raw.lastDay || null,
              dailyXp: raw.dailyXp || 0, dailyDay: raw.dailyDay || null,
              soundOn: raw.soundOn !== false, resume: raw.resume || null, stagesDone: Array.isArray(raw.stagesDone) ? raw.stagesDone : [],
-             lang: (raw.lang === "it" || raw.lang === "en") ? raw.lang : null };
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null }; }
+             lang: (raw.lang === "it" || raw.lang === "en") ? raw.lang : null,
+             freezeAvailable: typeof raw.freezeAvailable === "number" ? raw.freezeAvailable : 1,
+             freezeUsedDay: raw.freezeUsedDay || null,
+             topicSeen: raw.topicSeen && typeof raw.topicSeen === "object" ? raw.topicSeen : {},
+             scheduledDone: raw.scheduledDone && typeof raw.scheduledDone === "object" ? raw.scheduledDone : {},
+             scheduledReviewsDone: raw.scheduledReviewsDone || 0,
+             testPerfect: !!raw.testPerfect, miniDone: !!raw.miniDone };
+    // Migrazione ripasso programmato: tappe già fatte senza data salvata
+    // partono da oggi, così non diventano subito dovute e non si perde niente.
+    if (!Object.keys(st.topicSeen).length && (st.stagesDone.length || st.completed)) {
+      const seenDay = st.lastDay || todayKey();
+      (st.completed ? [0,1,2,3,4,5,6] : st.stagesDone).forEach(i => { st.topicSeen[i] = seenDay; });
+      if (st.completed) st.miniDone = true;
+    }
+    return st;
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // ---------- Lingua / Language (italiano / English) ----------
@@ -208,7 +232,7 @@ const I18N_EN = [
 ["Scrivi x, il segno =, e un nuovo valore diverso da 5: per esempio x = 8. Anche un altro numero va bene, se è corretto.", "Write x, the = sign, and a new value different from 5: for example x = 8. Another number is fine too, if it is correct."],
 ["Scrivere il codice: sostituire il valore di x", "Write the code: replace the value of x"],
 ["Ultima tappa:", "Last stage:"],
-["su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test il Tutor è nascosto; l'Aiuto resta disponibile solo se lo richiedi tu toccandolo.", "on everything you have seen. It is the real check, like a small exam. During the test the Tutor is hidden; Help stays available only if you ask for it by tapping."],
+["su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test non ci sono aiuti: niente Tutor, niente Aiuto, niente cuori.", "on everything you have seen. It is the real check, like a small exam. During the test the Tutor is hidden; Help stays available only if you ask for it by tapping."],
 ["La lezione è completata solo con tutto giusto: gli esercizi e le domande sbagliati al primo colpo tornano nel ripasso finale, finché sono giusti.", "The lesson is completed only with everything correct: the exercises and questions you got wrong on the first try come back in the final review, until they are correct."],
 ["Nessun limite di tempo. Premi Continua quando sei pronto.", "No time limit. Press Continue when you are ready."],
 ["Quale riga salva in memoria il valore 15 con il nome", "Which line saves the value 15 in memory with the name"],
@@ -730,7 +754,63 @@ const I18N_EN = [
 ["Scrivere il codice: mostrare qualcosa con print", "Write the code: show something with print"],
 ["Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore, per esempio eta = 40 + 1 invece di eta = 41. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.", "Correct equivalent forms are always accepted: different spacing, straight, curly or single quotes, and calculations that give the same value, for example eta = 40 + 1 instead of eta = 41. A correct form is never marked wrong just because it is different from the expected one."],
 
-];
+["salvataggio serie", "streak saver"],
+["Salvataggio della serie", "Streak saver"],
+["LIVELLO 1 · UNITÀ 1", "LEVEL 1 · UNIT 1"],
+["Obiettivo dell'unità", "Unit goal"],
+["Salvare nome ed età in memoria e mostrarli con un piccolo programma.", "Save a name and an age in memory and show them with a small program."],
+["📖 Guida da rileggere", "📖 Guide to re-read"],
+["Guida breve", "Short guide"],
+["Un programma è una lista di istruzioni eseguite in ordine, una riga alla volta.", "A program is a list of instructions run in order, one line at a time."],
+["Python è la lingua con cui scrivi le istruzioni. Il codice sono le istruzioni scritte, riga per riga.", "Python is the language you write instructions in. Code is the written instructions, line by line."],
+["Un valore è un dato da ricordare. Il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo.", "A value is a piece of data to remember. The value is put in memory, and that is how the computer saves it. The name is used to find it again."],
+["Il segno = collega un nome a un valore: nome a sinistra, valore a destra. Solo dopo questa spiegazione, ecco un esempio:", "The = sign links a name to a value: name on the left, value on the right. Only after this explanation, here is an example:"],
+["Print vuol dire mostra sullo schermo. Senza virgolette cerca il nome in memoria; con le virgolette mostra la parola così com'è. Esempio già spiegato:", "Print means show on the screen. Without quotes it looks for the name in memory; with quotes it shows the word as it is. Example already explained:"],
+["Il nome deve essere identico, lettera per lettera. Per ogni nome c'è un solo valore alla volta: il nuovo sostituisce il vecchio.", "The name must be identical, letter by letter. For each name there is only one value at a time: the new one replaces the old one."],
+["La strada della Lezione 1", "The Lesson 1 road"],
+["Una tappa per argomento, senza limiti di tempo. Le tappe successive sono chiuse finché non finisci quella prima. Il punto si salva dopo ogni passo: puoi fermarti e riprendere.", "One stage per topic, with no time limit. The next stages stay locked until you finish the one before. Your place is saved after every step: you can stop and resume."],
+["chiusa 🔒", "locked 🔒"],
+["🔁 Ripasso di oggi", "🔁 Today's review"],
+["Argomenti già visti da ripassare dopo 1, 3 e 7 giorni, mescolati. Tocca un argomento e rifai un esercizio.", "Topics you have already seen, to review after 1, 3 and 7 days, mixed together. Tap a topic and redo an exercise."],
+["Ripassa →", "Review →"],
+["🏆 Traguardi", "🏆 Achievements"],
+["Serie di giorni: se salti un giorno, il salvataggio 🛡️ protegge la serie una volta. Poi si ricarica dopo 7 giorni.", "Day streak: if you skip a day, the saver 🛡️ protects your streak once. Then it recharges after 7 days."],
+["Prima lezione completata", "First lesson completed"],
+["Mini-progetto completato", "Mini-project completed"],
+["Test di livello al 100% al primo colpo", "Level test at 100% on the first try"],
+["Serie di 3 giorni", "3-day streak"],
+["Primo ripasso programmato fatto", "First scheduled review done"],
+["raggiunto", "reached"],
+["da raggiungere", "to reach"],
+["Mini-progetto", "Mini-project"],
+["Test di fine livello", "End-of-level test"],
+["Componi la riga", "Build the line"],
+["Componi la riga con i pezzi pronti", "Build the line with the ready-made pieces"],
+["Tocca i pezzi in ordine. Tocca un pezzo già messo per toglierlo.", "Tap the pieces in order. Tap a placed piece to remove it."],
+["Ora componi tu la riga che salva in memoria il valore 30 con il nome eta. Tocca i pezzi pronti nell’ordine giusto, poi premi", "Now build the line that saves the value 30 in memory with the name eta. Tap the ready-made pieces in the right order, then press"],
+["Componi la riga che mostra il valore salvato in memoria con il nome eta. Tocca i pezzi pronti nell’ordine giusto, poi premi", "Build the line that shows the value saved in memory with the name eta. Tap the ready-made pieces in the right order, then press"],
+["In memoria il nome è eta. Componi la riga che mostra il suo valore usando il nome identico. Tocca i pezzi pronti nell’ordine giusto, poi premi", "In memory the name is eta. Build the line that shows its value using the identical name. Tap the ready-made pieces in the right order, then press"],
+["Componi la riga che aumenta punti di 10 partendo dal valore attuale. Tocca i pezzi pronti nell’ordine giusto: un pezzo si usa due volte. Poi premi", "Build the line that increases punti by 10 starting from the current value. Tap the ready-made pieces in the right order: one piece is used twice. Then press"],
+["In memoria x vale 5. Componi la riga che sostituisce quel valore con 8, usando lo stesso nome. Tocca i pezzi pronti nell’ordine giusto, poi premi", "In memory x is 5. Build the line that replaces that value with 8, using the same name. Tap the ready-made pieces in the right order, then press"],
+["in basso.", "at the bottom."],
+["Ordine: prima il nome, poi il segno =, poi il valore.", "Order: first the name, then the = sign, then the value."],
+["Prima la parola per mostrare, poi parentesi aperta, nome senza virgolette, parentesi chiusa.", "First the word for showing, then open bracket, name without quotes, close bracket."],
+["Il nome deve essere identico a quello salvato in memoria: eta, senza lettere in più.", "The name must be identical to the one saved in memory: eta, with no extra letters."],
+["Nome, segno =, nome di nuovo, più, numero da aggiungere.", "Name, = sign, name again, plus, number to add."],
+["Stesso nome x, segno =, nuovo valore 8. Il vecchio valore 5 non va rimesso.", "Same name x, = sign, new value 8. Do not put the old value 5 back."],
+["Mini-progetto: presentati", "Mini-project: introduce yourself"],
+["Obiettivo pratico: scrivi un piccolo programma che", "Practical goal: write a small program that"],
+["salva in memoria il tuo nome e la tua età, poi li mostra", "saves your name and your age in memory, then shows them"],
+["Puoi scrivere nomi e valori diversi dall'esempio: l'importante è che funzioni. Servono una parola tra virgolette, un numero, e print per mostrarli entrambi. Poi premi", "You can write different names and values from the example: what matters is that it works. You need a word in quotes, a number, and print to show both. Then press"],
+["Esempio già scritto: nome ed età", "Ready-made example: name and age"],
+["Esempio già scritto: punti", "Ready-made example: points"],
+["Scrivi qui il tuo mini-progetto", "Write your mini-project here"],
+["Tre righe: salva il nome tra virgolette, salva l'età come numero, poi mostra nome ed età con print. Puoi usare nomi e valori diversi dall'esempio.", "Three lines: save the name in quotes, save the age as a number, then show name and age with print. You can use different names and values from the example."],
+["Test di fine livello:", "End-of-level test:"],
+["Durante il test non ci sono aiuti: niente Tutor, niente Aiuto, niente cuori.", "During the test there is no help: no Tutor, no Help, no hearts."],
+["Test finale:", "End-of-level test:"],
+["Verifica", "Check"],
+ ];
 const I18N_PATTERNS = [
   [/Tappa (\d+):/g, "Stage $1:"],
   [/· Passo (\d+) di (\d+)/g, "· Step $1 of $2"],
@@ -791,12 +871,33 @@ function todayKey(offsetDays) {
   const d = new Date(); d.setDate(d.getDate() + (offsetDays || 0));
   return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 }
+function daysBetweenKeys(a, b) {
+  if (!a || !b) return null;
+  const pa = a.split("-").map(Number), pb = b.split("-").map(Number);
+  return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+}
+function rechargeFreeze() {
+  // Regola semplice: il salvataggio della serie si ricarica dopo 7 giorni dall'uso.
+  if (state.freezeAvailable < 1 && state.freezeUsedDay &&
+      daysBetweenKeys(state.freezeUsedDay, todayKey()) >= 7) {
+    state.freezeAvailable = 1;
+    saveState();
+  }
+}
 function addXp(points) {
+  rechargeFreeze();
   state.xp += points;
   if (state.dailyDay !== todayKey()) { state.dailyDay = todayKey(); state.dailyXp = 0; }
   state.dailyXp += points;
   if (state.lastDay !== todayKey()) {
-    state.streak = state.lastDay === todayKey(-1) ? state.streak + 1 : 1;
+    const gap = daysBetweenKeys(state.lastDay, todayKey());
+    if (gap === 1) state.streak += 1;
+    else if (gap === 2 && state.freezeAvailable > 0) {
+      // Un giorno saltato: il salvataggio protegge la serie una volta.
+      state.freezeAvailable -= 1;
+      state.freezeUsedDay = todayKey();
+      state.streak += 1;
+    } else state.streak = 1;
     state.lastDay = todayKey();
   }
   saveState();
@@ -833,9 +934,10 @@ function renderStages() {
   const current = currentStageIndex();
   list.innerHTML = LESSON_STAGES.map((stage, i) => {
     const done = state.stagesDone.includes(i) || i < current || current >= LESSON_STAGES.length;
-    const status = done ? "fatta ✓" : i === current ? "in corso" : "da fare";
-    return '<li class="stage-item' + (done ? " done" : i === current ? " current" : "") + '">' +
-      '<span class="stage-dot">' + (done ? "✓" : i + 1) + '</span><div><b>Tappa ' + (i + 1) + ": " +
+    const locked = !done && i > current;
+    const status = done ? "fatta ✓" : i === current ? "in corso" : "chiusa 🔒";
+    return '<li class="stage-item road-item' + (done ? " done" : i === current ? " current" : " locked") + '">' +
+      '<span class="stage-dot road-circle" aria-hidden="true">' + (done ? "✓" : locked ? "🔒" : i + 1) + '</span><div><b>Tappa ' + (i + 1) + ": " +
       stage.name + '</b><small>' + status + '</small></div></li>';
   }).join("");
 }
@@ -844,14 +946,65 @@ function markStagesBefore(stepIndex) {
   let changed = false;
   for (let i = 0; i < current; i++) {
     if (!state.stagesDone.includes(i)) { state.stagesDone.push(i); changed = true; }
+    if (!state.topicSeen[i]) { state.topicSeen[i] = todayKey(); changed = true; }
   }
   if (changed) saveState();
+}
+// Ripasso programmato: argomenti visti riproposti dopo 1, 3 e 7 giorni.
+const REVIEW_INTERVALS = [1, 3, 7];
+const STAGE_REVIEW_EXERCISE = ["completa-codice","scrivi-codice","scrivi-print","trova-errore","riordina","prevedi-risultato","mini-progetto"];
+function scheduledDue(today) {
+  const due = [];
+  Object.entries(state.topicSeen || {}).forEach(([stage, seenDay]) => {
+    const diff = daysBetweenKeys(seenDay, today || todayKey());
+    if (diff === null) return;
+    const doneList = (state.scheduledDone || {})[stage] || [];
+    const interval = REVIEW_INTERVALS.find(d => diff >= d && !doneList.includes(d));
+    if (interval && STAGE_REVIEW_EXERCISE[Number(stage)])
+      due.push({ stage: Number(stage), interval, seenDay });
+  });
+  // Mescolati, in modo stabile dentro la stessa giornata.
+  const seed = (today || todayKey()).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  return due.sort((a, b) => ((a.stage * 31 + seed) % 7) - ((b.stage * 31 + seed) % 7));
+}
+let scheduledReview = null;
+function renderScheduled() {
+  const panel = $("scheduledPanel");
+  if (!panel) return;
+  const due = scheduledDue();
+  panel.hidden = due.length === 0;
+  $("scheduledList").innerHTML = due.map(d =>
+    '<li><button type="button" class="review-item" data-scheduled="' + d.stage + '" data-interval="' + d.interval + '">' +
+    LESSON_STAGES[d.stage].name + ' <span>Ripassa →</span></button></li>').join("");
+  document.querySelectorAll("[data-scheduled]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      scheduledReview = { stage: Number(btn.dataset.scheduled), interval: Number(btn.dataset.interval) };
+      startReview(STAGE_REVIEW_EXERCISE[scheduledReview.stage]);
+    }));
+}
+function renderAchievements() {
+  const list = $("achievementList");
+  if (!list) return;
+  const items = [
+    ["Prima lezione completata", state.completed],
+    ["Mini-progetto completato", state.miniDone],
+    ["Test di livello al 100% al primo colpo", state.testPerfect],
+    ["Serie di 3 giorni", state.streak >= 3],
+    ["100 XP", state.xp >= 100],
+    ["500 XP", state.xp >= 500],
+    ["Primo ripasso programmato fatto", state.scheduledReviewsDone >= 1]
+  ];
+  list.innerHTML = items.map(([label, done]) =>
+    '<li class="' + (done ? "done" : "todo") + '">' + (done ? "🏆" : "○") + " " + label +
+    ' <small>' + (done ? "raggiunto" : "da raggiungere") + "</small></li>").join("");
 }
 function renderHome() {
   $("xpCount").textContent = state.xp;
   $("streakCount").textContent = state.streak;
   $("streakLabel").textContent = state.streak === 1 ? "giorno" : "giorni";
   $("dailyCount").textContent = (state.dailyDay === todayKey() ? state.dailyXp : 0) + "/50";
+  rechargeFreeze();
+  $("freezeCount").textContent = state.freezeAvailable;
   const inProgress = !!state.resume;
   $("mascotBubble").textContent = inProgress
     ? "Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta."
@@ -872,13 +1025,15 @@ function renderHome() {
     : state.completed ? "Rifai la lezione 1" : "Inizia la lezione 1";
   $("restartLesson").hidden = !state.resume;
   renderStages();
+  renderScheduled();
+  renderAchievements();
   const errors = Object.entries(state.errors);
   $("reviewPanel").hidden = errors.length === 0;
   $("reviewList").innerHTML = errors.map(([id, label]) =>
     '<li><button type="button" class="review-item" data-review="' + id + '">' + label +
     ' <span>Rifai questo esercizio →</span></button></li>').join("");
   document.querySelectorAll("[data-review]").forEach(btn =>
-    btn.addEventListener("click", () => startReview(btn.dataset.review)));
+    btn.addEventListener("click", () => { scheduledReview = null; startReview(btn.dataset.review); }));
 }
 
 function feedback(kind, html) {
@@ -918,11 +1073,12 @@ function recordAnswer(id, label, correctFirstTry) {
 const LESSON_STAGES = [
   { name: "Le parole di partenza", start: 0 },
   { name: "Nome e valore in memoria", start: 3 },
-  { name: "Mostrare con print e le virgolette", start: 7 },
-  { name: "Il nome deve essere identico", start: 11 },
-  { name: "Aggiornare un valore", start: 15 },
-  { name: "Un solo valore alla volta", start: 19 },
-  { name: "Test finale", start: 23 }
+  { name: "Mostrare con print e le virgolette", start: 8 },
+  { name: "Il nome deve essere identico", start: 13 },
+  { name: "Aggiornare un valore", start: 18 },
+  { name: "Un solo valore alla volta", start: 23 },
+  { name: "Mini-progetto", start: 28 },
+  { name: "Test di fine livello", start: 29 }
 ];
 function stageIndexForStep(i) {
   let idx = 0;
@@ -1045,19 +1201,31 @@ const STEPS = [
     ready: () => stepDone
   },
   {
+    stage: 1, exercise: true, compose: true, exerciseId: "componi-codice",
+    hint: "Ordine: prima il nome, poi il segno =, poi il valore.",
+    solution: "eta = 30",
+    render() {
+      return `<h2>Componi la riga con i pezzi pronti</h2>
+      <p>Ora componi tu la riga che salva in memoria il valore 30 con il nome eta. Tocca i pezzi pronti nell’ordine giusto, poi premi <b>Verifica</b> in basso.</p>
+      <div class="compose-answer" id="composeAnswer" aria-live="polite"><span class="muted">Tocca i pezzi in ordine. Tocca un pezzo già messo per toglierlo.</span></div>
+      <div class="compose-pieces" id="composePieces"></div>`;
+    },
+    mount() { mountCompose("componi-codice", "Componi la riga con i pezzi pronti", ["eta","=","30","print"], ["eta","=","30"], "<b>Giusto!</b> Nome, segno =, valore: il valore viene messo in memoria, e così il computer lo salva. Il nome serve per ritrovarlo."); },
+    ready: () => stepDone
+  },
+  {
     stage: 1, exercise: true, exerciseId: "scrivi-codice",
     hint: "Scrivi tre pezzi in fila: un nome scelto da te, il segno =, un valore. Gli spazi non contano e puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
     render() {
       return `<h2>Ora scrivi tu il codice</h2>
-      <p>Scrivi tu una riga che collega un nome a un valore, così il valore viene messo in memoria e il computer lo salva. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>eta = 30</code> oppure <code>punti = 0</code>. Nome a sinistra, segno =, valore a destra. Poi premi <b>Verifica</b>.</p>
-      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
-      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+      <p>Scrivi tu una riga che collega un nome a un valore, così il valore viene messo in memoria e il computer lo salva. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>eta = 30</code> oppure <code>punti = 0</code>. Nome a sinistra, segno =, valore a destra. Poi premi <b>Verifica</b> in basso.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">`;
     },
     mount() { mountWriteCode("scrivi-codice", "Scrivere il codice: collegare un nome a un valore", validateFreeAssignment); },
     ready: () => stepDone
   },
   {
-    stage: 2, kind: "spiegazione", skipTo: 9,
+    stage: 2, kind: "spiegazione", skipTo: 10,
     playground: { code: "eta = 30\nprint(eta)", invite: "Ora che print e virgolette sono stati spiegati, prova tu: premi Esegui, poi cambia il numero o la parola e premi di nuovo Esegui. Qui puoi sbagliare senza perdere niente." },
     practice: ["Prova veloce: eta è collegato a 30. Cosa mostra la riga per mostrare il valore di eta, senza virgolette?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette il computer cerca eta in memoria e mostra il suo valore: 30. Con le virgolette mostrerebbe la parola eta."],
     render() {
@@ -1073,7 +1241,7 @@ print(eta)</pre>
     ready: () => true
   },
   {
-    stage: 2, kind: "simulazione", skipTo: 9,
+    stage: 2, kind: "simulazione", skipTo: 10,
     render() {
       return `<h2>Simulazione: con e senza virgolette</h2>
       <p>Guarda la differenza: premi i due pulsanti e osserva il risultato.</p>
@@ -1114,19 +1282,31 @@ print(eta)</pre>
     ready: () => stepDone
   },
   {
+    stage: 2, exercise: true, compose: true, exerciseId: "componi-print",
+    hint: "Prima la parola per mostrare, poi parentesi aperta, nome senza virgolette, parentesi chiusa.",
+    solution: "print(eta)",
+    render() {
+      return `<h2>Componi la riga con i pezzi pronti</h2>
+      <p>Componi la riga che mostra il valore salvato in memoria con il nome eta. Tocca i pezzi pronti nell’ordine giusto, poi premi <b>Verifica</b> in basso.</p>
+      <div class="compose-answer" id="composeAnswer" aria-live="polite"><span class="muted">Tocca i pezzi in ordine. Tocca un pezzo già messo per toglierlo.</span></div>
+      <div class="compose-pieces" id="composePieces"></div>`;
+    },
+    mount() { mountCompose("componi-print", "Componi la riga con i pezzi pronti", ["print","(","eta",")",'"eta"'], ["print","(","eta",")"], "<b>Giusto!</b> Senza virgolette il computer cerca eta in memoria e mostra il suo valore: 30."); },
+    ready: () => stepDone
+  },
+  {
     stage: 2, exercise: true, exerciseId: "scrivi-print",
     hint: "Scrivi print, poi tra parentesi la cosa da mostrare: un nome senza virgolette, una parola tra virgolette, oppure un numero. Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
     render() {
       return `<h2>Ora scrivi tu il codice</h2>
-      <p>In memoria eta è già collegato a 30. Scrivi tu una riga che mostra qualcosa sullo schermo. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>print(eta)</code> oppure <code>print("Ciao")</code>. Poi premi <b>Verifica</b>.</p>
-      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
-      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+      <p>In memoria eta è già collegato a 30. Scrivi tu una riga che mostra qualcosa sullo schermo. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>print(eta)</code> oppure <code>print("Ciao")</code>. Poi premi <b>Verifica</b> in basso.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">`;
     },
     mount() { mountWriteCode("scrivi-print", "Scrivere il codice: mostrare qualcosa con print", validateFreePrint); },
     ready: () => stepDone
   },
   {
-    stage: 3, kind: "spiegazione", skipTo: 13,
+    stage: 3, kind: "spiegazione", skipTo: 15,
     practice: ["Prova veloce: in memoria il nome è punti. Cosa succede se cerchi punto, senza la s finale?", ["Errore: quel nome non c'è in memoria", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico, lettera per lettera. Punto e punti sono due nomi diversi: punto non c'è in memoria, quindi errore."],
     render() {
       return `<h2>Tappa: il nome deve essere identico</h2>
@@ -1141,7 +1321,7 @@ print(eta)</pre>
     ready: () => true
   },
   {
-    stage: 3, kind: "simulazione", skipTo: 13,
+    stage: 3, kind: "simulazione", skipTo: 15,
     render() {
       return `<h2>Simulazione: un nome sbagliato</h2>
       <p>Guarda cosa succede: premi <b>Esegui</b>, poi correggi il nome e riesegui.</p>
@@ -1187,19 +1367,31 @@ print(etaa)</pre>
     ready: () => stepDone
   },
   {
+    stage: 3, exercise: true, compose: true, exerciseId: "componi-nome-identico",
+    hint: "Il nome deve essere identico a quello salvato in memoria: eta, senza lettere in più.",
+    solution: "print(eta)",
+    render() {
+      return `<h2>Componi la riga con i pezzi pronti</h2>
+      <p>In memoria il nome è eta. Componi la riga che mostra il suo valore usando il nome identico. Tocca i pezzi pronti nell’ordine giusto, poi premi <b>Verifica</b> in basso.</p>
+      <div class="compose-answer" id="composeAnswer" aria-live="polite"><span class="muted">Tocca i pezzi in ordine. Tocca un pezzo già messo per toglierlo.</span></div>
+      <div class="compose-pieces" id="composePieces"></div>`;
+    },
+    mount() { mountCompose("componi-nome-identico", "Componi la riga con i pezzi pronti", ["print","(","eta",")","etaa"], ["print","(","eta",")"], "<b>Giusto!</b> Nome identico, lettera per lettera: il computer ritrova il valore in memoria e lo mostra."); },
+    ready: () => stepDone
+  },
+  {
     stage: 3, exercise: true, exerciseId: "scrivi-nome-identico",
     hint: "Scrivi print con il nome identico a quello salvato in memoria: eta, senza virgolette e senza lettere in più.",
     render() {
       return `<h2>Ora scrivi tu il codice</h2>
-      <p>In memoria eta è collegato a 30. Scrivi tu la riga per mostrare quel valore, usando il nome <b>identico</b>. Forme equivalenti corrette vanno bene: per esempio spazi diversi tra le parentesi. Poi premi <b>Verifica</b>.</p>
-      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
-      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+      <p>In memoria eta è collegato a 30. Scrivi tu la riga per mostrare quel valore, usando il nome <b>identico</b>. Forme equivalenti corrette vanno bene: per esempio spazi diversi tra le parentesi. Poi premi <b>Verifica</b> in basso.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">`;
     },
     mount() { mountWriteCode("scrivi-nome-identico", "Scrivere il codice: mostrare eta con il nome identico", validateWriteSameName); },
     ready: () => stepDone
   },
   {
-    stage: 4, kind: "spiegazione", skipTo: 17,
+    stage: 4, kind: "spiegazione", skipTo: 20,
     practice: ["Prova veloce: punti vale 0 e poi aggiungi 10 partendo dal valore attuale. Quanto vale punti?", ["10", "0", "20"], 0, "Prendi il valore attuale salvato in memoria (0), aggiungi 10 e salva il nuovo valore con lo stesso nome: 10."],
     render() {
       return `<h2>Tappa: aggiornare un valore</h2>
@@ -1212,7 +1404,7 @@ print(etaa)</pre>
     ready: () => true
   },
   {
-    stage: 4, kind: "simulazione", skipTo: 17,
+    stage: 4, kind: "simulazione", skipTo: 20,
     render() {
       return `<h2>Simulazione: i punti che crescono</h2>
       <p>Guarda: premi <b>Aggiungi 10 punti</b> e osserva il valore salvato in memoria crescere.</p>
@@ -1235,14 +1427,27 @@ print(punti)</pre>
     ready: () => true
   },
   {
-    stage: 4, exercise: true, exerciseId: "riordina", verifyLabel: "Verifica",
+    stage: 4, exercise: true, exerciseId: "riordina",
     hint: "Prima salvi punti a 0, poi aggiungi 10, solo alla fine mostri il risultato.",
     render() {
       return `<h2>Scegli l'ordine giusto</h2>
-      <p>Qui non scrivi codice nuovo: <b>metti le righe nell'ordine giusto</b> con le frecce ↑, poi premi <b>Verifica</b>.</p>
+      <p>Qui non scrivi codice nuovo: <b>metti le righe nell'ordine giusto</b> con le frecce ↑, poi premi <b>Verifica</b> in basso.</p>
       <div class="order-list" id="orderList"></div>`;
     },
     mount() { renderOrder(); },
+    ready: () => stepDone
+  },
+  {
+    stage: 4, exercise: true, compose: true, exerciseId: "componi-aggiorna",
+    hint: "Nome, segno =, nome di nuovo, più, numero da aggiungere.",
+    solution: "punti = punti + 10",
+    render() {
+      return `<h2>Componi la riga con i pezzi pronti</h2>
+      <p>Componi la riga che aumenta punti di 10 partendo dal valore attuale. Tocca i pezzi pronti nell’ordine giusto: un pezzo si usa due volte. Poi premi <b>Verifica</b> in basso.</p>
+      <div class="compose-answer" id="composeAnswer" aria-live="polite"><span class="muted">Tocca i pezzi in ordine. Tocca un pezzo già messo per toglierlo.</span></div>
+      <div class="compose-pieces" id="composePieces"></div>`;
+    },
+    mount() { mountCompose("componi-aggiorna", "Componi la riga con i pezzi pronti", ["punti","=","punti","+","10","print"], ["punti","=","punti","+","10"], "<b>Giusto!</b> A destra prendi il valore attuale e aggiungi 10; il segno = salva il nuovo valore in memoria con lo stesso nome."); },
     ready: () => stepDone
   },
   {
@@ -1250,15 +1455,14 @@ print(punti)</pre>
     hint: "Scrivi punti, il segno =, poi punti + un numero: per esempio punti = punti + 10. Anche un numero diverso da 10 va bene, se è corretto.",
     render() {
       return `<h2>Ora scrivi tu il codice</h2>
-      <p>In memoria punti vale 0. Scrivi tu la riga per <b>aumentare punti partendo dal suo valore attuale</b>. Puoi aggiungere un numero diverso dall'esempio: l'importante è che sia corretto. Per esempio <code>punti = punti + 10</code>. Poi premi <b>Verifica</b>.</p>
-      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
-      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+      <p>In memoria punti vale 0. Scrivi tu la riga per <b>aumentare punti partendo dal suo valore attuale</b>. Puoi aggiungere un numero diverso dall'esempio: l'importante è che sia corretto. Per esempio <code>punti = punti + 10</code>. Poi premi <b>Verifica</b> in basso.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">`;
     },
     mount() { mountWriteCode("scrivi-aggiorna", "Scrivere il codice: aggiornare punti dal valore attuale", validateWriteUpdate); },
     ready: () => stepDone
   },
   {
-    stage: 5, kind: "spiegazione", skipTo: 21,
+    stage: 5, kind: "spiegazione", skipTo: 25,
     practice: ["Prova veloce: un nome prima vale 2, poi gli colleghi 9 senza sommare. Qual è il valore in memoria?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: in memoria, per quel nome, resta un solo valore alla volta, l'ultimo salvato: 9."],
     render() {
       return `<h2>Tappa: un solo valore alla volta</h2>
@@ -1272,7 +1476,7 @@ print(x)</pre>
     ready: () => true
   },
   {
-    stage: 5, kind: "simulazione", skipTo: 21,
+    stage: 5, kind: "simulazione", skipTo: 25,
     render() {
       return `<h2>Simulazione: il valore viene sostituito</h2>
       <p>Guarda: premi <b>Passo successivo</b> e osserva il valore in memoria, una riga alla volta.</p>
@@ -1328,22 +1532,51 @@ print(x)</pre>
     ready: () => stepDone
   },
   {
+    stage: 5, exercise: true, compose: true, exerciseId: "componi-sostituisci",
+    hint: "Stesso nome x, segno =, nuovo valore 8. Il vecchio valore 5 non va rimesso.",
+    solution: "x = 8",
+    render() {
+      return `<h2>Componi la riga con i pezzi pronti</h2>
+      <p>In memoria x vale 5. Componi la riga che sostituisce quel valore con 8, usando lo stesso nome. Tocca i pezzi pronti nell’ordine giusto, poi premi <b>Verifica</b> in basso.</p>
+      <div class="compose-answer" id="composeAnswer" aria-live="polite"><span class="muted">Tocca i pezzi in ordine. Tocca un pezzo già messo per toglierlo.</span></div>
+      <div class="compose-pieces" id="composePieces"></div>`;
+    },
+    mount() { mountCompose("componi-sostituisci", "Componi la riga con i pezzi pronti", ["x","=","8","5"], ["x","=","8"], "<b>Giusto!</b> Stesso nome, nuovo valore: in memoria il nuovo valore sostituisce il vecchio. Un solo valore alla volta."); },
+    ready: () => stepDone
+  },
+  {
     stage: 5, exercise: true, exerciseId: "scrivi-sostituisci",
     hint: "Scrivi x, il segno =, e un nuovo valore diverso da 5: per esempio x = 8. Anche un altro numero va bene, se è corretto.",
     render() {
       return `<h2>Ora scrivi tu il codice</h2>
-      <p>In memoria x vale 5. Scrivi tu la riga per <b>sostituire quel valore con uno nuovo</b>, usando lo stesso nome x. Puoi scegliere un numero diverso dall'esempio: l'importante è che sia corretto e diverso da 5. Per esempio <code>x = 8</code>. Poi premi <b>Verifica</b>.</p>
-      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
-      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+      <p>In memoria x vale 5. Scrivi tu la riga per <b>sostituire quel valore con uno nuovo</b>, usando lo stesso nome x. Puoi scegliere un numero diverso dall'esempio: l'importante è che sia corretto e diverso da 5. Per esempio <code>x = 8</code>. Poi premi <b>Verifica</b> in basso.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">`;
     },
     mount() { mountWriteCode("scrivi-sostituisci", "Scrivere il codice: sostituire il valore di x", validateWriteReplace); },
     ready: () => stepDone
   },
   {
-    stage: 6, kind: "test-intro",
+    stage: 6, exercise: true, miniProject: true, exerciseId: "mini-progetto",
+    hint: "Tre righe: salva il nome tra virgolette, salva l'età come numero, poi mostra nome ed età con print. Puoi usare nomi e valori diversi dall'esempio.",
+    solution: 'nome = "Gianmarco" · eta = 30 · print(nome) · print(eta)',
     render() {
-      return `<h2>Test finale della lezione</h2>
-      <p>Ultima tappa: <b>5 domande</b> su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test il Tutor è nascosto; l'Aiuto resta disponibile solo se lo richiedi tu toccandolo.</p>
+      return `<h2>Mini-progetto: presentati</h2>
+      <p>Obiettivo pratico: scrivi un piccolo programma che <b>salva in memoria il tuo nome e la tua età, poi li mostra</b>.</p>
+      <p>Puoi scrivere nomi e valori diversi dall'esempio: l'importante è che funzioni. Servono una parola tra virgolette, un numero, e print per mostrarli entrambi. Poi premi <b>Verifica</b> in basso.</p>
+      <div class="example-buttons">
+        <button type="button" class="example-btn" data-project-example="0">Esempio già scritto: nome ed età</button>
+        <button type="button" class="example-btn" data-project-example="1">Esempio già scritto: punti</button>
+      </div>
+      <textarea id="projectInput" class="playground-code" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Scrivi qui il tuo mini-progetto"></textarea>`;
+    },
+    mount() { mountMiniProject(); },
+    ready: () => stepDone
+  },
+  {
+    stage: 7, kind: "test-intro",
+    render() {
+      return `<h2>Test di fine livello</h2>
+      <p>Test di fine livello: <b>5 domande</b> su tutto quello che hai visto. È la verifica vera, come un piccolo esame. Durante il test non ci sono aiuti: niente Tutor, niente Aiuto, niente cuori.</p>
       <p>La lezione è completata solo con tutto giusto: gli esercizi e le domande sbagliati al primo colpo tornano nel ripasso finale, finché sono giusti.</p>
       <p>Forme equivalenti corrette sono sempre accettate: spazi diversi, virgolette diritte, curve o singole, e calcoli che danno lo stesso valore. Una forma corretta non viene mai segnata sbagliata solo perché è diversa da quella prevista.</p>
       <p class="muted">Nessun limite di tempo. Premi Continua quando sei pronto.</p>`;
@@ -1351,8 +1584,7 @@ print(x)</pre>
     ready: () => true
   },
   {
-    stage: 6, exercise: true, test: true, exerciseId: "test-1",
-    hint: "La forma è: nome a sinistra, segno =, valore a destra. La parola per mostrare serve a mostrare, non a salvare in memoria.",
+    stage: 7, exercise: true, test: true, exerciseId: "test-1",
     render() {
       return `<h2>Test · Domanda 1 di 5</h2>
       <p>Quale riga salva in memoria il valore 15 con il nome <code>punti</code>?</p>
@@ -1370,20 +1602,17 @@ print(x)</pre>
     ready: () => stepDone
   },
   {
-    stage: 6, exercise: true, test: true, exerciseId: "test-2",
-    hint: "Per mostrare un valore si usa print, con il nome tra parentesi e senza virgolette.",
+    stage: 7, exercise: true, test: true, exerciseId: "test-2",
     render() {
       return `<h2>Test · Domanda 2 di 5</h2>
       <p>In memoria punti è collegato al valore 15. Scrivi tu la riga per <b>mostrare quel valore</b>.</p>
-      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
-      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">`;
     },
     mount() { mountWriteCode("test-2", "Test finale 2: scrivere print(punti)", validateTestPrint); },
     ready: () => stepDone
   },
   {
-    stage: 6, exercise: true, test: true, exerciseId: "test-3",
-    hint: "Confronta il nome da cercare in memoria con il nome salvato: devono essere identici, lettera per lettera.",
+    stage: 7, exercise: true, test: true, exerciseId: "test-3",
     render() {
       return `<h2>Test · Domanda 3 di 5</h2>
       <p>Questo programma si blocca. Tocca la riga con l'errore.</p>
@@ -1401,8 +1630,7 @@ print(x)</pre>
     ready: () => stepDone
   },
   {
-    stage: 6, exercise: true, test: true, exerciseId: "test-4",
-    hint: "Segui le righe in ordine: prima in memoria c'è 4, poi il valore viene aggiornato prima di essere mostrato.",
+    stage: 7, exercise: true, test: true, exerciseId: "test-4",
     render() {
       return `<h2>Test · Domanda 4 di 5</h2>
       <p>Cosa mostra il computer?</p>
@@ -1423,13 +1651,11 @@ print(y)</pre>
     ready: () => stepDone
   },
   {
-    stage: 6, exercise: true, test: true, exerciseId: "test-5",
-    hint: "Nome a sinistra del segno =, valore a destra: eta, =, 41.",
+    stage: 7, exercise: true, test: true, exerciseId: "test-5",
     render() {
       return `<h2>Test · Domanda 5 di 5</h2>
       <p>Scrivi tu la riga per salvare in memoria il valore <b>41</b> con il nome <code>eta</code>.</p>
-      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
-      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">`;
     },
     mount() { mountWriteCode("test-5", "Test finale 5: scrivere eta = 41", validateTestAssignment); },
     ready: () => stepDone
@@ -1440,12 +1666,12 @@ let finalReview = null;        // {queue:[id...], pos:n} durante il ripasso fina
 let reviewWrongCurrent = false;
 function saveResume() {
   if (singleExercise) return;
-  state.resume = { v: 4, step, answered, testAnswers,
+  state.resume = { v: 5, step, answered, testAnswers,
     finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
   saveState();
 }
 function mountSymbolKeys() {
-  const input = $("codeInput");
+  const input = $("codeInput") || $("projectInput");
   if (!input) return;
   const bar = document.createElement("div");
   bar.className = "symbol-keys";
@@ -1459,6 +1685,7 @@ function mountSymbolKeys() {
       input.value = input.value.slice(0, at) + btn.dataset.sym + input.value.slice(input.selectionEnd ?? at);
       input.focus();
       input.setSelectionRange(at + 1, at + 1);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
     }));
 }
 
@@ -1797,24 +2024,123 @@ function validateTestAssignment(raw) {
     ? "<b>Your code is correct</b>, but here the test asked for something specific: link the name eta to the value 41, for example eta = 41 (eta = 40 + 1 is fine too). In your line " + what + "<br><b>Try again:</b> write eta = 41 and press Check again."
     : "<b>Il codice è corretto</b>, ma qui il test chiedeva una cosa specifica: collegare il nome eta al valore 41, per esempio eta = 41 (va bene anche eta = 40 + 1). Nella tua riga " + what + "<br><b>Riprova:</b> scrivi eta = 41 e premi di nuovo Verifica." };
 }
+const SOLUTION_BY_ID = {
+  "scrivi-codice": "eta = 30", "scrivi-print": "print(eta)",
+  "scrivi-nome-identico": "print(eta)", "scrivi-aggiorna": "punti = punti + 10",
+  "scrivi-sostituisci": "x = 8", "test-2": "print(punti)", "test-5": "eta = 41",
+  "riordina": "punti = 0 · punti = punti + 10 · print(punti)"
+};
+function solutionPanel(ok, whyHtml, solution) {
+  const en = state.lang === "en";
+  feedback(ok ? "ok" : "ko",
+    (ok ? (en ? "✅ <b>Correct!</b> " : "✅ <b>Giusto!</b> ") : (en ? "❌ <b>Not yet.</b> " : "❌ <b>Non ancora.</b> ")) +
+    whyHtml.replace(/^<b>[^<]*<\/b>\s*/, "") +
+    (solution ? "<br><b>" + (en ? "Solution:" : "Soluzione:") + "</b> <code>" + escapeHtml(solution) + "</code>" : "") +
+    (!ok ? "<br>" + (en ? "This exercise will come back at the end, until it is right. Press <b>Continue</b>."
+                        : "Questo esercizio tornerà alla fine, finché è giusto. Premi <b>Continua</b>.") : ""));
+  playTone(ok ? 880 : 220, ok ? 160 : 180);
+}
+function validateMiniProject(raw) {
+  const en = state.lang === "en";
+  if (!raw.trim()) return emptyFeedback("scrivi il piccolo programma: salva nome ed età e mostrali.",
+    "write the small program: save a name and an age and show them.");
+  const res = runMiniPython(raw);
+  if (res.error) return codeErrorFeedback(res);
+  const values = Object.values(res.env);
+  const hasText = values.some(v => typeof v === "string" && v.trim());
+  const hasNumber = values.some(v => typeof v === "number");
+  const shownText = hasText && values.some(v => typeof v === "string" && res.output.includes(v));
+  const shownNumber = hasNumber && values.some(v => typeof v === "number" && res.output.includes(String(v)));
+  if (hasText && hasNumber && shownText && shownNumber)
+    return { ok: true, html: en
+      ? "It works! You saved a name and an age in memory and showed them: <b>" + escapeHtml(res.output.join(" · ")) + "</b>. Different names and values are fine: what matters is that it is correct."
+      : "Funziona! Hai salvato in memoria nome ed età e li hai mostrati: <b>" + escapeHtml(res.output.join(" · ")) + "</b>. Nomi e valori diversi vanno benissimo: l'importante è che sia corretto." };
+  return { ok: false, html: en
+    ? "<b>Your code runs</b>, but the mini-project asks for all of this: save a word in quotes (the name), save a number (the age), and show both with print. Check what is missing and press Check again."
+    : "<b>Il codice gira</b>, ma il mini-progetto chiede tutto questo: salva una parola tra virgolette (il nome), salva un numero (l'età) e mostrali entrambi con print. Controlla cosa manca e premi di nuovo Verifica." };
+}
+function mountMiniProject() {
+  const input = $("projectInput");
+  const examples = [
+    'nome = "Gianmarco"\neta = 30\nprint(nome)\nprint(eta)',
+    'nome = "Gianmarco"\npunti = 0\npunti = punti + 10\nprint(nome)\nprint(punti)'
+  ];
+  document.querySelectorAll("[data-project-example]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      input.value = examples[Number(btn.dataset.projectExample)];
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    }));
+  input.addEventListener("input", () => { canVerify = !!input.value.trim() && !stepDone; refreshNext(); });
+  currentVerify = () => {
+    const result = validateMiniProject(input.value.trim());
+    recordAnswer("mini-progetto", "Mini-progetto: salvare e mostrare nome ed età", result.ok);
+    if (result.ok) state.miniDone = true;
+    stepDone = true;
+    input.disabled = true;
+    solutionPanel(result.ok, result.html, STEPS[step].solution);
+    saveState(); refreshNext();
+  };
+}
+function mountCompose(id, label, pieces, correct, whyHtml) {
+  const answer = $("composeAnswer"), box = $("composePieces");
+  const chosen = [];
+  const shuffled = [...pieces];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  function draw() {
+    answer.innerHTML = chosen.length
+      ? chosen.map((piece, i) => '<button type="button" class="compose-chip chosen" data-remove="' + i + '">' + escapeHtml(piece) + "</button>").join("")
+      : '<span class="muted">Tocca i pezzi in ordine. Tocca un pezzo già messo per toglierlo.</span>';
+    box.innerHTML = shuffled.map((piece, i) =>
+      '<button type="button" class="compose-chip" data-piece="' + i + '"' +
+      (chosen.filter(c => c === piece).length >= pieces.filter(c => c === piece).length ? " disabled" : "") +
+      ">" + escapeHtml(piece) + "</button>").join("");
+    box.querySelectorAll("[data-piece]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        if (stepDone || chosen.length >= correct.length) return;
+        chosen.push(shuffled[Number(btn.dataset.piece)]);
+        draw();
+      }));
+    answer.querySelectorAll("[data-remove]").forEach(btn =>
+      btn.addEventListener("click", () => {
+        if (stepDone) return;
+        chosen.splice(Number(btn.dataset.remove), 1);
+        draw();
+      }));
+    canVerify = chosen.length === correct.length && !stepDone;
+    refreshNext();
+  }
+  currentVerify = () => {
+    const ok = chosen.join("\u0001") === correct.join("\u0001");
+    recordAnswer(id, label, ok);
+    stepDone = true;
+    solutionPanel(ok, ok ? whyHtml :
+      (state.lang === "en"
+        ? "The pieces in the right order make the line below. Read it slowly: each piece has its place."
+        : "I pezzi nell'ordine giusto formano la riga qui sotto. Leggila con calma: ogni pezzo ha il suo posto."),
+      STEPS[step].solution);
+    draw(); refreshNext();
+  };
+  draw();
+}
 function mountWriteCode(id, label, validator) {
   const input = $("codeInput");
-  const check = () => {
+  input.addEventListener("input", () => { canVerify = !!input.value.trim() && !stepDone; refreshNext(); });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter" && canVerify && currentVerify) currentVerify();
+  });
+  currentVerify = () => {
     if (stepDone) return;
     const result = validator(input.value.trim());
     recordAnswer(id, label, result.ok);
-    if (result.ok) {
-      stepDone = true;
-      input.disabled = true;
-      $("codeCheck").disabled = true;
-      feedback("ok", result.html);
-    } else {
-      feedback("ko", result.html);
-    }
+    stepDone = true;
+    input.disabled = true;
+    solutionPanel(result.ok, result.html, SOLUTION_BY_ID[id]);
     refreshNext();
   };
-  $("codeCheck").addEventListener("click", check);
-  input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
 }
 function mountOptions(id, label, messages) {
   const opts = document.querySelector(".options");
@@ -1822,27 +2148,45 @@ function mountOptions(id, label, messages) {
   document.querySelectorAll(".option").forEach(btn => {
     btn.addEventListener("click", () => {
       if (stepDone) return;
-      const correct = btn.dataset.opt === "right";
-      recordAnswer(id, label, correct);
-      playTone(correct ? 880 : 220, correct ? 160 : 180);
-      if (correct) {
-        btn.classList.add("correct");
-        const blank = document.querySelector(".blank");
-        if (blank) blank.textContent = btn.textContent.trim();
-        document.querySelectorAll(".option").forEach(b => b.disabled = true);
-        stepDone = true;
-        feedback("ok", messages.right + "<br>" + PRAISE[Math.floor(Math.random() * PRAISE.length)]);
-      } else {
-        btn.classList.add("wrong");
-        btn.disabled = true;
-        feedback("ko", messages[btn.dataset.opt] + "<br><b>Riprova:</b> tocca un'altra opzione.");
-      }
+      selectedOption = btn;
+      document.querySelectorAll(".option").forEach(b => b.classList.toggle("selected", b === btn));
+      canVerify = true;
       refreshNext();
     });
   });
+  currentVerify = () => {
+    if (stepDone || !selectedOption) return;
+    const btn = selectedOption;
+    const correct = btn.dataset.opt === "right";
+    recordAnswer(id, label, correct);
+    stepDone = true;
+    btn.classList.add(correct ? "correct" : "wrong");
+    const rightBtn = document.querySelector('.option[data-opt="right"]');
+    if (rightBtn) rightBtn.classList.add("correct");
+    const blank = document.querySelector(".blank");
+    if (blank && rightBtn) blank.textContent = rightBtn.textContent.trim();
+    document.querySelectorAll(".option").forEach(b => b.disabled = true);
+    solutionPanel(correct,
+      (correct ? messages.right : messages[btn.dataset.opt]) +
+      (correct ? "<br>" + PRAISE[Math.floor(Math.random() * PRAISE.length)] : ""),
+      rightBtn ? rightBtn.textContent.trim() : "");
+    refreshNext();
+  };
 }
 
 function renderOrder() {
+  canVerify = !stepDone;
+  currentVerify = () => {
+    if (stepDone) return;
+    const correct = order.join(",") === "0,1,2";
+    recordAnswer("riordina", "Riordinare i passaggi dei punti", correct);
+    stepDone = true;
+    solutionPanel(correct, correct
+      ? "Prima colleghi punti a 0, poi aggiungi 10: prendi il valore attuale, aggiungi 10 e salvi il nuovo valore in memoria con lo stesso nome. Alla fine mostri 10."
+      : "L'ordine giusto è: prima salvi punti a 0 in memoria, poi aggiungi 10 partendo dal valore attuale, solo alla fine mostri il risultato.",
+      SOLUTION_BY_ID["riordina"]);
+    refreshNext();
+  };
   $("orderList").innerHTML = order.map((lineIdx, pos) =>
     `<div class="order-item"><span class="num">${pos + 1}</span><span>${ORDER_LINES[lineIdx]}</span>` +
     (pos > 0 ? `<button type="button" data-up="${pos}" aria-label="Sposta su">↑</button>` : "") +
@@ -1859,33 +2203,39 @@ function renderOrder() {
 function refreshNext() {
   const s = STEPS[step];
   const next = $("nextBtn");
-  if (s.verifyLabel && !stepDone) {
-    next.textContent = s.verifyLabel;
-    next.disabled = false;
+  if (s.exercise && !stepDone) {
+    next.textContent = "Verifica";
+    next.disabled = !canVerify;
   } else {
     next.textContent = singleExercise ? "Torna alla home"
       : finalReview ? (finalReview.pos === finalReview.queue.length - 1 && !reviewWrongCurrent
           ? "Finisci la lezione" : "Continua")
-      : step === STEPS.length - 1 ? "Continua" : "Continua";
+      : "Continua";
     next.disabled = !s.ready();
   }
-  $("hintBtn").hidden = !(s.exercise && !stepDone && !finalReview);
+  // Test di fine livello: niente Aiuto, niente Tutor, niente cuori.
+  $("hintBtn").hidden = !(s.exercise && !stepDone && !finalReview && !s.test);
 }
 
 function renderStep() {
   stepDone = false;
+  canVerify = false;
+  currentVerify = null;
+  selectedOption = null;
   clearFeedback();
   const inTest = STEPS[step].test || STEPS[step].kind === "test-intro";
   const kindLabel = finalReview ? "Ripasso finale"
     : STEPS[step].kind === "spiegazione" ? "Spiegazione"
     : STEPS[step].kind === "simulazione" ? "Simulazione"
-    : inTest ? "Test finale" : "Esercizio";
+    : STEPS[step].compose ? "Componi la riga"
+    : STEPS[step].miniProject ? "Mini-progetto"
+    : inTest ? "Test di fine livello" : "Esercizio";
   const stageIdx = STEPS[step].stage !== undefined ? STEPS[step].stage : stageIndexForStep(step);
   $("stepLabel").textContent = finalReview
     ? kindLabel + " · " + (finalReview.pos + 1) + " di " + finalReview.queue.length + " da rifare"
     : "Tappa " + (stageIdx + 1) + ": " + LESSON_STAGES[stageIdx].name + " · " + kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
-  // Nel test finale il Tutor è nascosto (anche il pannello se aperto).
-  // L'Aiuto resta disponibile solo se richiesto.
+  // Test di fine livello: Tutor nascosto (anche il pannello se aperto),
+  // niente Aiuto e niente cuori.
   $("tutorFab").hidden = !!inTest;
   if (inTest) $("tutorPanel").hidden = true;
   if (!finalReview && !singleExercise) markStagesBefore(step);
@@ -1929,18 +2279,21 @@ function restartLesson() {
 }
 
 function finishLesson() {
-  const lessonIds = ["completa-codice","scrivi-codice","scegli-print","scrivi-print","trova-errore","scrivi-nome-identico","riordina","scrivi-aggiorna","prevedi-risultato","scrivi-sostituisci"];
+  const lessonIds = ["completa-codice","componi-codice","scrivi-codice","scegli-print","componi-print","scrivi-print","trova-errore","componi-nome-identico","scrivi-nome-identico","riordina","componi-aggiorna","scrivi-aggiorna","prevedi-risultato","componi-sostituisci","scrivi-sostituisci","mini-progetto"];
   const total = lessonIds.length;
   const firstTry = lessonIds.filter(id => answered[id]).length;
   const testScore = Object.values(testAnswers).filter(Boolean).length;
   state.completed = true;
+  state.miniDone = true;
+  if (testScore === 5) state.testPerfect = true;
+  LESSON_STAGES.forEach((_, i) => { if (!state.topicSeen[i]) state.topicSeen[i] = todayKey(); });
   state.best = Math.max(state.best, firstTry);
   state.resume = null;
   state.stagesDone = LESSON_STAGES.map((_, i) => i);
   finalReview = null;
   saveState();
   $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total +
-    ". Test finale: " + testScore + " su 5." +
+    ". Test di fine livello: " + testScore + " su 5." +
     (Object.values(answered).some(v => !v)
       ? " Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti."
       : " Nessun errore al primo colpo: nessun ripasso necessario.") +
@@ -1964,21 +2317,22 @@ function launchConfetti() {
 
 $("nextBtn").addEventListener("click", () => {
   const s = STEPS[step];
-  if (s.verifyLabel && !stepDone) {
-    const correct = order.join(",") === "0,1,2";
-    recordAnswer("riordina", "Riordinare i passaggi dei punti", correct);
-    if (correct) {
-      stepDone = true;
-      feedback("ok", "<b>Ordine giusto!</b> Prima colleghi punti a 0, poi aggiungi 10 (<code>punti = punti + 10</code> significa: prendi il valore attuale, aggiungi 10 e collega punti al nuovo valore), infine mostri 10.");
-    } else {
-      feedback("ko", "<b>Ordine non ancora giusto.</b> Pensa alla storia: il nome punti deve esistere prima di aggiungere punti, e il risultato si mostra alla fine. Sposta le righe e verifica di nuovo.");
-    }
-    refreshNext();
+  if (s.exercise && !stepDone) {
+    if (canVerify && currentVerify) currentVerify();
     return;
   }
   if (!s.ready()) return;
   if (singleExercise) {
     singleExercise = null;
+    if (scheduledReview) {
+      const key = String(scheduledReview.stage);
+      state.scheduledDone[key] = state.scheduledDone[key] || [];
+      if (!state.scheduledDone[key].includes(scheduledReview.interval))
+        state.scheduledDone[key].push(scheduledReview.interval);
+      state.scheduledReviewsDone += 1;
+      scheduledReview = null;
+      saveState();
+    }
     renderHome();
     show("home");
     return;
@@ -1998,7 +2352,8 @@ $("nextBtn").addEventListener("click", () => {
   else {
     // Fine test: tornano, mescolati, tutti gli esercizi e le domande
     // sbagliati al primo colpo, finché sono giusti.
-    const wrong = Object.keys(answered).filter(id => !answered[id]);
+    const allIds = STEPS.filter(st => st.exerciseId).map(st => st.exerciseId);
+    const wrong = allIds.filter(id => !answered[id]);
     for (let i = wrong.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [wrong[i], wrong[j]] = [wrong[j], wrong[i]];
@@ -2028,6 +2383,10 @@ function startReview(id) {
   show("lesson");
   renderStep();
 }
+$("guideToggle").addEventListener("click", () => {
+  const panel = $("guidePanel");
+  panel.hidden = !panel.hidden;
+});
 $("startLesson").addEventListener("click", startLesson);
 $("restartLesson").addEventListener("click", restartLesson);
 $("redoLesson").addEventListener("click", startLesson);
