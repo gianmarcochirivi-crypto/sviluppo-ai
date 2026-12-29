@@ -559,6 +559,7 @@ const STEPS = [
   },
   {
     exercise: true, test: true, exerciseId: "test-1",
+    hint: "La forma è: nome della scatola, segno =, valore. print serve a mostrare, non a creare.",
     render() {
       return `<h2>Test · Domanda 1 di 5</h2>
       <p>Quale riga crea la scatola <code>punti</code> con dentro il numero 15?</p>
@@ -577,6 +578,7 @@ const STEPS = [
   },
   {
     exercise: true, test: true, exerciseId: "test-2",
+    hint: "Il comando per mostrare è print, con il nome della scatola tra parentesi e senza virgolette.",
     render() {
       return `<h2>Test · Domanda 2 di 5</h2>
       <p>La scatola <code>punti</code> contiene 15. Scrivi tu la riga per <b>mostrare il suo contenuto</b>.</p>
@@ -592,6 +594,7 @@ const STEPS = [
   },
   {
     exercise: true, test: true, exerciseId: "test-3",
+    hint: "Confronta il nome dentro print con il nome della scatola creata: devono essere identici, lettera per lettera.",
     render() {
       return `<h2>Test · Domanda 3 di 5</h2>
       <p>Questo programma si blocca. Tocca la riga con l'errore.</p>
@@ -610,6 +613,7 @@ const STEPS = [
   },
   {
     exercise: true, test: true, exerciseId: "test-4",
+    hint: "Segui le righe in ordine: y parte da 4, poi y = y + 1 aggiorna la scatola prima della stampa.",
     render() {
       return `<h2>Test · Domanda 4 di 5</h2>
       <p>Cosa mostra il computer?</p>
@@ -629,6 +633,7 @@ const STEPS = [
   },
   {
     exercise: true, test: true, exerciseId: "test-5",
+    hint: "Nome della scatola a sinistra dell'uguale, numero a destra: eta, =, 41.",
     render() {
       return `<h2>Test · Domanda 5 di 5</h2>
       <p>Scrivi tu la riga per creare la scatola <code>eta</code> con dentro il numero <b>41</b>.</p>
@@ -766,7 +771,7 @@ function refreshNext() {
       : step === STEPS.length - 1 ? "Continua" : "Continua";
     next.disabled = !s.ready();
   }
-  $("hintBtn").hidden = !(s.exercise && !stepDone && !s.test && !finalReview);
+  $("hintBtn").hidden = !(s.exercise && !stepDone && !finalReview);
 }
 
 function renderStep() {
@@ -780,9 +785,8 @@ function renderStep() {
   $("stepLabel").textContent = finalReview
     ? kindLabel + " · " + (finalReview.pos + 1) + " di " + finalReview.queue.length + " da rifare"
     : kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
-  // Nel test niente Tutor (e niente Aiuto, già gestito in refreshNext).
-  $("tutorFab").hidden = !!inTest;
-  if (inTest) $("tutorPanel").hidden = true;
+  // Nel test niente cuori; Tutor e Aiuto restano, solo se richiesti (toccati).
+  $("tutorFab").hidden = false;
   const skip = $("skipBtn");
   skip.hidden = STEPS[step].skipTo === undefined || !!finalReview;
   skip.textContent = STEPS[step].kind === "spiegazione"
