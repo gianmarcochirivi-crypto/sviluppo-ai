@@ -64,6 +64,7 @@ const I18N_EN = [
 ["Obiettivo di oggi", "Today's goal"],
 ["XP oggi", "XP today"],
 ["giorni", "days"],
+["giorno", "day"],
 ["Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.", "Hi! Understanding well is what counts, not rushing: take all the time you need."],
 ["Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.", "Hi! Understanding well is what counts, not rushing: take all the time you need."],
 ["Lezione 1 fatta al 100%! Conta il livello di apprendimento, non il tempo 🔥", "Lesson 1 done at 100%! Your level of learning is what counts, not time 🔥"],
@@ -462,6 +463,7 @@ function show(screen) {
 function renderHome() {
   $("xpCount").textContent = state.xp;
   $("streakCount").textContent = state.streak;
+  $("streakLabel").textContent = state.streak === 1 ? "giorno" : "giorni";
   $("dailyCount").textContent = (state.dailyDay === todayKey() ? state.dailyXp : 0) + "/50";
   $("mascotBubble").textContent = state.completed
     ? "Lezione 1 fatta al 100%! Conta il livello di apprendimento, non il tempo 🔥"
