@@ -145,3 +145,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 .playground-out{white-space:pre-line;text-align:left}
 .playground-out.has-error{border-color:#ff4b4b;background:#ffdfe0}
 .playground-result{display:block;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-line;word-break:break-word}
+
+.example-buttons{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0 4px}
+.example-btn{flex:1 1 42%;font-size:16px;font-weight:600;padding:13px 10px;border:2px solid var(--accent);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--accent)}
+.example-btn:active{transform:translateY(2px);box-shadow:none}
+.example-hint{min-height:1.2em}

@@ -1412,6 +1412,13 @@ function playgroundErrorText(err) {
   };
   return line + (msgs[err.code] || msgs.badLine);
 }
+const PLAYGROUND_EXAMPLES = [
+  { it: "Mostra una parola", en: "Show a word", code: 'print("Ciao Gianmarco")' },
+  { it: "Nome e numero", en: "Name and number", code: "eta = 30\nprint(eta)" },
+  { it: "Nome e parola", en: "Name and word", code: 'nome = "Gianmarco"\nprint(nome)' },
+  { it: "Cambia valore", en: "Change the value", code: "eta = 30\neta = 41\nprint(eta)" },
+  { it: "Punti che aumentano", en: "Points going up", code: "punti = 0\npunti = punti + 10\nprint(punti)" }
+];
 function mountPlayground(cfg) {
   const en = state.lang === "en";
   const wrap = document.createElement("div");
@@ -1419,6 +1426,12 @@ function mountPlayground(cfg) {
   wrap.innerHTML =
     "<h3>⌨️ " + (en ? "Try writing it yourself" : "Prova a scrivere tu") + "</h3>" +
     "<p>" + cfg.invite + "</p>" +
+    "<p><b>" + (en ? "Ready-made code: tap an example and I write it for you."
+                   : "Codici già scritti: tocca un esempio e te lo scrivo io.") + "</b></p>" +
+    '<div class="example-buttons">' + PLAYGROUND_EXAMPLES.map((ex, i) =>
+      '<button type="button" class="example-btn" data-example="' + i + '">' +
+      (en ? ex.en : ex.it) + "</button>").join("") + "</div>" +
+    '<p class="muted example-hint"></p>' +
     '<textarea class="playground-code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
       (en ? "Write your code here" : "Scrivi qui il tuo codice") + '"></textarea>' +
     '<div class="symbol-keys">' + ["=", "(", ")", '"'].map(sym =>
@@ -1433,6 +1446,17 @@ function mountPlayground(cfg) {
   $("stepContent").appendChild(wrap);
   const area = wrap.querySelector(".playground-code");
   area.value = cfg.code;
+  wrap.querySelectorAll("[data-example]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      area.value = PLAYGROUND_EXAMPLES[Number(btn.dataset.example)].code;
+      const out = wrap.querySelector(".playground-result");
+      out.textContent = en ? "— press Run —" : "— premi Esegui —";
+      wrap.querySelector(".playground-out").classList.remove("has-error");
+      wrap.querySelector(".example-hint").textContent = en
+        ? "Done, I wrote it for you. Now press ▶ Run. Then change a number or a word and press Run again."
+        : "Fatto, te l'ho scritto io. Ora premi ▶ Esegui. Poi cambia un numero o una parola e premi di nuovo Esegui.";
+      area.focus();
+    }));
   wrap.querySelectorAll("[data-sym]").forEach(btn =>
     btn.addEventListener("click", () => {
       const at = area.selectionStart ?? area.value.length;
