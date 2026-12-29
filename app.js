@@ -81,6 +81,7 @@ function recordAnswer(id, label, correctFirstTry) {
   // giusto al primo colpo in una nuova sessione.
   if (answered[id] !== undefined) return;
   answered[id] = correctFirstTry;
+  if (id.startsWith("test-")) testAnswers[id] = correctFirstTry;
   if (correctFirstTry) delete state.errors[id];
   else state.errors[id] = label;
   saveState();
@@ -90,6 +91,7 @@ function recordAnswer(id, label, correctFirstTry) {
 const STEPS = [
   {
     kind: "spiegazione", skipTo: 2,
+    practice: ["Prova veloce: in eta = 30, qual è il nome della scatola?", ["eta", "30", "print"], 0, "Il nome è eta: è l'etichetta sulla scatola. 30 è il valore dentro."],
     render() {
       return `<h2>Una variabile è una scatola con un nome</h2>
       <p>Immagina una scatola. Sopra ci scrivi un nome, dentro ci metti un valore. In Python si scrive così:</p>
@@ -171,6 +173,7 @@ const STEPS = [
   },
   {
     kind: "spiegazione", skipTo: 5,
+    practice: ["Prova veloce: quale riga crea la scatola eta con dentro 30?", ["eta = 30", "30 = eta", "eta print 30"], 0, "La forma è: nome, segno =, valore. Il valore va a destra dell'uguale."],
     render() {
       return `<h2>Spiegazione: scrivere il codice tu</h2>
       <p>Finora hai toccato opzioni già pronte. Ora scrivi tu una riga di codice vera, con la tastiera.</p>
@@ -253,6 +256,7 @@ const STEPS = [
   },
   {
     kind: "spiegazione", skipTo: 8,
+    practice: ["Prova veloce: eta contiene 30. Cosa mostra print(eta)?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette, print mostra il valore dentro la scatola: 30."],
     render() {
       return `<h2>Spiegazione: mostrare il contenuto</h2>
       <p>Creare la scatola non basta: per vedere cosa c'è dentro usi <code>print()</code> con il nome della scatola tra parentesi.</p>
@@ -326,6 +330,7 @@ const STEPS = [
   },
   {
     kind: "spiegazione", skipTo: 11,
+    practice: ["Prova veloce: la scatola si chiama punti. Cosa succede con print(punto)?", ["Errore: la scatola punto non esiste", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico: punto e punti sono due scatole diverse per il computer."],
     render() {
       return `<h2>Spiegazione: il nome deve essere identico</h2>
       <p>Quando crei una scatola, il computer registra il suo nome esatto. Quando poi la cerchi, deve trovare <b>lo stesso nome, lettera per lettera</b>.</p>
@@ -384,6 +389,7 @@ const STEPS = [
   },
   {
     kind: "spiegazione", skipTo: 14,
+    practice: ["Prova veloce: punti vale 0, poi punti = punti + 10. Quanto vale punti?", ["10", "0", "20"], 0, "Prendi il valore attuale (0), aggiungi 10 e rimetti il risultato nella scatola: 10."],
     render() {
       return `<h2>Spiegazione: aggiornare un valore</h2>
       <p>Spesso vuoi partire dal valore che c'è già nella scatola e modificarlo. In Python si scrive così:</p>
@@ -431,6 +437,7 @@ const STEPS = [
   },
   {
     kind: "spiegazione", skipTo: 17,
+    practice: ["Prova veloce: x = 2, poi x = 9, poi print(x). Cosa mostra?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: nella scatola resta solo 9."],
     render() {
       return `<h2>Spiegazione: un solo valore alla volta</h2>
       <p>Una scatola contiene <b>un solo valore alla volta</b>: l'ultimo che ci hai messo. Se ci metti un nuovo valore, il vecchio sparisce, non si somma.</p>
@@ -492,8 +499,146 @@ const STEPS = [
     }); },
     ready: () => stepDone
   }
+  ,{
+    kind: "test-intro",
+    render() {
+      return `<h2>Test finale della lezione</h2>
+      <p>Ultimo passaggio: <b>5 domande</b> su tutto quello che hai visto. Qui non ci sono aiuti: è la verifica vera, come un piccolo esame.</p>
+      <p>Se sbagli, la correzione ti spiega il perché e l'esercizio finisce in «Da ripassare». Il punteggio del test è separato da quello degli esercizi.</p>
+      <p class="muted">Prenditi il tuo tempo. Premi Continua quando sei pronto.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    exercise: true, test: true, exerciseId: "test-1",
+    render() {
+      return `<h2>Test · Domanda 1 di 5</h2>
+      <p>Quale riga crea la scatola <code>punti</code> con dentro il numero 15?</p>
+      <div class="options">
+        <button type="button" class="option" data-opt="right">punti = 15</button>
+        <button type="button" class="option" data-opt="wrong1">15 = punti</button>
+        <button type="button" class="option" data-opt="wrong2">print(punti)</button>
+      </div>`;
+    },
+    mount() { mountOptions("test-1", "Test finale 1: creare una variabile", {
+      right: "<b>Giusto!</b> Nome della scatola, segno =, valore: punti = 15.",
+      wrong1: "<b>Non ancora.</b> Il nome della scatola va a sinistra dell'uguale, il valore a destra.",
+      wrong2: "<b>Non ancora.</b> print mostra il contenuto, ma qui la scatola non esiste ancora: prima va creata con =."
+    }); },
+    ready: () => stepDone
+  },
+  {
+    exercise: true, test: true, exerciseId: "test-2",
+    render() {
+      return `<h2>Test · Domanda 2 di 5</h2>
+      <p>La scatola <code>punti</code> contiene 15. Scrivi tu la riga per <b>mostrare il suo contenuto</b>.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
+      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+    },
+    mount() { mountWriteCode("test-2", "Test finale 2: scrivere print(punti)", "print(punti)",
+      "<b>Giusto!</b> print(punti) mostra il valore dentro la scatola: 15.",
+      raw => !raw ? "Non hai scritto niente: serve il comando per mostrare, con il nome della scatola tra parentesi."
+        : (raw.includes('"') || raw.includes("'")) ? "Con le virgolette mostreresti la parola punti, non il valore. Il nome va senza virgolette."
+        : "Serve print con il nome della scatola tra parentesi: print(punti)."); },
+    ready: () => stepDone
+  },
+  {
+    exercise: true, test: true, exerciseId: "test-3",
+    render() {
+      return `<h2>Test · Domanda 3 di 5</h2>
+      <p>Questo programma si blocca. Tocca la riga con l'errore.</p>
+      <div class="options">
+        <button type="button" class="option" data-opt="wrong1"><code>punti = 15</code></button>
+        <button type="button" class="option" data-opt="right"><code>print(puntii)</code></button>
+        <button type="button" class="option" data-opt="wrong2"><code>punti = punti + 5</code></button>
+      </div>`;
+    },
+    mount() { mountOptions("test-3", "Test finale 3: trovare l'errore nel nome", {
+      right: "<b>Trovato!</b> La scatola si chiama punti, ma il programma cerca puntii, che non esiste.",
+      wrong1: "<b>Questa riga va bene:</b> crea la scatola punti con dentro 15. Guarda il nome usato in print.",
+      wrong2: "<b>Questa riga va bene:</b> aggiorna punti aggiungendo 5. L'errore è nel nome dentro print."
+    }); },
+    ready: () => stepDone
+  },
+  {
+    exercise: true, test: true, exerciseId: "test-4",
+    render() {
+      return `<h2>Test · Domanda 4 di 5</h2>
+      <p>Cosa mostra il computer?</p>
+      <pre class="code">y = 4\ny = y + 1\nprint(y)</pre>
+      <div class="options">
+        <button type="button" class="option" data-opt="wrong1">4</button>
+        <button type="button" class="option" data-opt="right">5</button>
+        <button type="button" class="option" data-opt="wrong2">1</button>
+      </div>`;
+    },
+    mount() { mountOptions("test-4", "Test finale 4: prevedere il risultato", {
+      right: "<b>Esatto!</b> y parte da 4, y = y + 1 lo porta a 5, print mostra 5.",
+      wrong1: "<b>Non ancora.</b> Il 4 è il valore iniziale, ma la seconda riga lo aggiorna prima della stampa.",
+      wrong2: "<b>Non ancora.</b> y = y + 1 non mette 1 nella scatola: prende il valore attuale (4), aggiunge 1 e rimette il risultato (5)."
+    }); },
+    ready: () => stepDone
+  },
+  {
+    exercise: true, test: true, exerciseId: "test-5",
+    render() {
+      return `<h2>Test · Domanda 5 di 5</h2>
+      <p>Scrivi tu la riga per creare la scatola <code>eta</code> con dentro il numero <b>41</b>.</p>
+      <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
+      <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
+    },
+    mount() { mountWriteCode("test-5", "Test finale 5: scrivere eta = 41", "eta=41",
+      "<b>Giusto!</b> eta = 41: nome della scatola, segno =, valore.",
+      raw => !raw ? "Non hai scritto niente: nome della scatola, segno =, numero 41."
+        : !raw.includes("=") ? "Manca il segno =: è lui che mette il valore nella scatola."
+        : "Forma giusta: eta a sinistra dell'uguale, 41 a destra."); },
+    ready: () => stepDone
+  }
+
 ];
 
+let testAnswers = {};
+function mountPractice(practice) {
+  const [question, options, correct, explain] = practice;
+  const box = document.createElement("div");
+  box.className = "practice";
+  box.innerHTML = "<h3>✏️ Esercizio di prova</h3><p>" + question + "</p>" +
+    '<div class="options">' + options.map((o, i) =>
+      '<button type="button" class="option" data-practice="' + i + '">' + o + "</button>").join("") + "</div>" +
+    '<p class="muted">È solo una prova: non conta nel punteggio. Puoi anche saltarla e premere Continua.</p>';
+  $("stepContent").appendChild(box);
+  shuffleChildren(box.querySelector(".options"));
+  box.querySelectorAll("[data-practice]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const ok = Number(btn.dataset.practice) === correct;
+      btn.classList.add(ok ? "correct" : "wrong");
+      if (ok) box.querySelectorAll("[data-practice]").forEach(b => b.disabled = true);
+      else btn.disabled = true;
+      feedback(ok ? "ok" : "ko", (ok ? "<b>Giusto!</b> " : "<b>Non ancora.</b> ") + explain +
+        (ok ? "" : "<br><b>Riprova:</b> tocca un'altra opzione."));
+    }));
+}
+function mountWriteCode(id, label, expectedCompact, okHtml, whyFn) {
+  const input = $("codeInput");
+  const check = () => {
+    if (stepDone) return;
+    const raw = input.value.trim();
+    const compact = raw.replace(/\s+/g, "").replace(/;$/, "");
+    if (compact === expectedCompact) {
+      recordAnswer(id, label, true);
+      stepDone = true;
+      input.disabled = true;
+      $("codeCheck").disabled = true;
+      feedback("ok", okHtml);
+    } else {
+      recordAnswer(id, label, false);
+      feedback("ko", "<b>Non ancora.</b> " + whyFn(raw) + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
+    }
+    refreshNext();
+  };
+  $("codeCheck").addEventListener("click", check);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
+}
 function mountOptions(id, label, messages) {
   const box = document.querySelector(".options");
   if (box) shuffleChildren(box);
@@ -544,14 +689,15 @@ function refreshNext() {
       : step === STEPS.length - 1 ? "Finisci la lezione" : "Continua";
     next.disabled = !s.ready();
   }
-  $("hintBtn").hidden = !(s.exercise && !stepDone);
+  $("hintBtn").hidden = !(s.exercise && !stepDone && !s.test);
 }
 
 function renderStep() {
   stepDone = false;
   clearFeedback();
   const kindLabel = STEPS[step].kind === "spiegazione" ? "Spiegazione"
-    : STEPS[step].kind === "simulazione" ? "Simulazione" : "Esercizio";
+    : STEPS[step].kind === "simulazione" ? "Simulazione"
+    : STEPS[step].test || STEPS[step].kind === "test-intro" ? "Test finale" : "Esercizio";
   $("stepLabel").textContent = kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
   const skip = $("skipBtn");
   skip.hidden = !STEPS[step].kind;
@@ -561,23 +707,27 @@ function renderStep() {
   $("stepBar").style.width = ((step + 1) / STEPS.length * 100) + "%";
   $("stepContent").innerHTML = STEPS[step].render();
   if (STEPS[step].mount) STEPS[step].mount();
+  if (STEPS[step].practice) mountPractice(STEPS[step].practice);
   refreshNext();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function startLesson() {
-  step = 0; answered = {}; touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
+  step = 0; answered = {}; testAnswers = {}; touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
   show("lesson");
   renderStep();
 }
 
 function finishLesson() {
   const total = 6;
-  const firstTry = Object.values(answered).filter(Boolean).length;
+  const lessonIds = ["completa-codice","scrivi-codice","scrivi-print","trova-errore","riordina","prevedi-risultato"];
+  const firstTry = lessonIds.filter(id => answered[id]).length;
+  const testScore = Object.values(testAnswers).filter(Boolean).length;
   state.completed = true;
   state.best = Math.max(state.best, firstTry);
   saveState();
-  $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total + "." +
+  $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total +
+    ". Test finale: " + testScore + " su 5." +
     (Object.keys(state.errors).length
       ? " Quelli sbagliati sono finiti in «Da ripassare» nella home: rifai la lezione per toglierli."
       : " Nessun errore da ripassare.");

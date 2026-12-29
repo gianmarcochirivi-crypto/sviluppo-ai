@@ -103,3 +103,6 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 .review-item{width:100%;text-align:left;background:var(--paper);border:1px solid #ecd9ae;border-radius:12px;padding:13px 15px;font:inherit;cursor:pointer;margin:6px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
 .review-item span{color:var(--accent-dark);font-weight:700;font-size:13.5px;white-space:nowrap}
 .feedback{position:sticky;bottom:84px;z-index:6;box-shadow:0 10px 28px rgba(23,33,30,.18)}
+
+.practice{background:var(--soft);border:1px dashed #b9cba8;border-radius:16px;padding:18px;margin-top:24px}
+.practice h3{font-size:16px}
