@@ -501,6 +501,9 @@ const I18N_EN = [
 ["variabile", "variable"],
 ["Con ", "With "],
 ["Lezione 1 · 100%", "Lesson 1 · 100%"],
+["Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta.", "Lesson in progress: pick up where you left off, calmly. What matters is understanding well, not rushing."],
+["Lezione 1 · in corso", "Lesson 1 · in progress"],
+["Lezione in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso.", "Lesson in progress: your place is saved, pick up where you left off. It is complete only when everything is right, final review included."],
 ["eta (la parola, perché ci sono le virgolette)", "eta (the word, because of the quotes)"],
 ["Il segno ", "The "],
 ["Ho già capito, salta l'introduzione →", "I already get it, skip the introduction →"],
@@ -849,12 +852,20 @@ function renderHome() {
   $("streakCount").textContent = state.streak;
   $("streakLabel").textContent = state.streak === 1 ? "giorno" : "giorni";
   $("dailyCount").textContent = (state.dailyDay === todayKey() ? state.dailyXp : 0) + "/50";
-  $("mascotBubble").textContent = state.completed
+  const inProgress = !!state.resume;
+  $("mascotBubble").textContent = inProgress
+    ? "Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta."
+    : state.completed
     ? "Lezione 1 fatta al 100%! Conta il livello di apprendimento, non il tempo 🔥"
     : "Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.";
-  $("progressPercent").textContent = state.completed ? "Lezione 1 · 100%" : "Inizio";
-  $("progressBar").style.width = state.completed ? "100%" : "0%";
-  $("progressText").textContent = state.completed
+  $("progressPercent").textContent = inProgress ? "Lezione 1 · in corso"
+    : state.completed ? "Lezione 1 · 100%" : "Inizio";
+  $("progressBar").style.width = inProgress
+    ? Math.round((state.stagesDone || []).length / LESSON_STAGES.length * 100) + "%"
+    : state.completed ? "100%" : "0%";
+  $("progressText").textContent = inProgress
+    ? "Lezione in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso."
+    : state.completed
     ? "Lezione 1 completata al 100%, ripasso finale incluso. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
     : "Nessuna lezione completata, per ora. Nessun limite di tempo: vai con calma.";
   $("startLesson").textContent = state.resume ? "Riprendi la lezione"
