@@ -64,7 +64,7 @@ function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // feedback, etichette, punteggi, mascotte) quando la lingua scelta è English.
 // Il codice Python (eta, punti, print...) non viene mai tradotto.
 const I18N_EN = [
-["come salvi un contatto in rubrica.", "like saving a contact in your address book."],
+["così il computer lo ricorda nella sua memoria.", "so the computer remembers it in its memory."],
 ["Scegli tra le opzioni qui sotto.", "Choose from the options below."],
 ["Primo esercizio: scrivi tu il codice", "First exercise: write the code yourself"],
 ["Ora scrivi tu, con la tastiera: collega il nome", "Now you write it, with the keyboard: link the name"],
@@ -81,7 +81,7 @@ const I18N_EN = [
 ["il pezzo giusto tra le opzioni, toccandolo.", "the right piece from the options, by tapping it."],
 ["Serve a fissare la forma della riga:", "It helps fix the shape of the line in your mind:"],
 ["nome a sinistra, segno =, valore a destra", "name on the left, = sign, value on the right"],
-["Come in rubrica: nome del contatto, poi il numero collegato.", "Like in your address book: contact name first, then the linked number."],
+["Nella memoria del computer: nome, poi il valore collegato.", "In the computer's memory: name first, then the linked value."],
 ["Se una riga è incompleta, per esempio", "If a line is incomplete, for example"],
 ["a destra dell'uguale manca il valore.", "the value is missing to the right of the equals sign."],
 ["Nell'esercizio dopo la simulazione toccherai tu l'opzione giusta per completarla.", "In the exercise after the simulation, you will tap the right option to complete it."],
@@ -90,7 +90,7 @@ const I18N_EN = [
 ["Il valore: 30", "The value: 30"],
 ["Il nome: eta", "The name: eta"],
 ["Il comando print", "The print command"],
-["A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Come in rubrica: nome del contatto a sinistra, numero a destra.", "To the right of the = sign is the value, 30. To the left is the name, eta. Like in your address book: contact name on the left, number on the right."],
+["A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Nella memoria del computer: nome a sinistra, valore a destra.", "To the right of the = sign is the value, 30. To the left is the name, eta. In the computer's memory: name on the left, value on the right."],
 ["Simulazione: i pezzi della riga, uno alla volta", "Simulation: the pieces of the line, one at a time"],
 ["Qui guardi soltanto: nell'esercizio dopo sceglierai tu il pezzo mancante, toccandolo.", "Here you only watch: in the next exercise you will choose the missing piece yourself, by tapping it."],
 ["Rinforzo: scegli il pezzo mancante", "Reinforcement: choose the missing piece"],
@@ -170,6 +170,7 @@ const I18N_EN = [
 ["IL COMPUTER MOSTRA", "THE COMPUTER SHOWS"],
 ["Simulazione: cambia il valore", "Simulation: change the value"],
 ["Tocca", "Tap"],
+[" e ", " and "],
 ["tocca i pulsanti per cambiare il valore", "tap the buttons to change the value"],
 ["Diminuisci il valore", "Decrease the value"],
 ["Aumenta il valore", "Increase the value"],
@@ -338,10 +339,10 @@ const I18N_EN = [
 ["Il segno ", "The "],
 ["Ho già capito, salta l'introduzione →", "I already get it, skip the introduction →"],
 ["Le variabili — un nome collegato a un valore", "Variables — a name linked to a value"],
-["è un nome collegato a un valore, come un contatto in rubrica: il nome «Mamma» è collegato a un numero di telefono.", "is a name linked to a value, like a contact in your address book: the name \"Mum\" is linked to a phone number."],
+["è un nome collegato a un valore, che il computer ricorda nella sua memoria.", "is a name linked to a value, that the computer remembers in its memory."],
 ["colleghi un nome a un valore: a sinistra il nome, a destra il valore.", "you link a name to a value: the name on the left, the value on the right."],
-["mostri il valore collegato a quel nome.", "you show the value linked to that name."],
-["Se cambi il valore collegato al nome, il programma usa il nuovo valore: come quando cambi il numero di un contatto, il nome resta ma il numero è nuovo.", "If you change the value linked to the name, the program uses the new value: like when you change a contact's number, the name stays but the number is new."],
+["cerchi quel nome nella memoria e mostri il suo valore: print non salva niente, guarda soltanto.", "you look for that name in memory and show its value: print does not save anything, it only looks."],
+["Se cambi il valore collegato al nome, il programma usa il nuovo valore: nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.", "If you change the value linked to the name, the program uses the new value: in memory the new value replaces the old one and the name stays the same."],
 ["Cos'è un programma?", "What is a program?"],
 ["Partiamo proprio dall'inizio, senza dare niente per scontato.", "Let's start right from the beginning, taking nothing for granted."],
 ["Un", "A"],
@@ -408,7 +409,7 @@ const I18N_EN = [
 ["Nome: eta · Valore: 30", "Name: eta · Value: 30"],
 ["Nome: 30 · Valore: eta", "Name: 30 · Value: eta"],
 ["Nome: print · Valore: 30", "Name: print · Value: 30"],
-["A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Come in rubrica: nome del contatto a sinistra, numero a destra.", "To the left of the equals sign is the name, eta. To the right is the value linked to that name, 30. Like in an address book: contact name on the left, number on the right."],
+["A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Nella memoria del computer: nome a sinistra, valore a destra.", "To the left of the equals sign is the name, eta. To the right is the value linked to that name, 30. In the computer's memory: name on the left, value on the right."],
 ["Una variabile è un nome collegato a un valore", "A variable is a name linked to a value"],
 ["Prima le parole nuove, una alla volta. Una", "First the new words, one at a time. A"],
 ["variabile", "variable"],
@@ -417,54 +418,56 @@ const I18N_EN = [
 ["per farlo ricordare al computer. Un", "so the computer remembers it. A"],
 ["valore", "value"],
 ["è il dato da ricordare: per esempio un numero, come 30, oppure una parola, come il nome di una persona.", "is the data to remember: for example a number, like 30, or a word, like a person's name."],
-["Pensa alla", "Think of your"],
-["rubrica del telefono", "phone address book"],
-[": il contatto «Mamma» è un nome collegato a un numero di telefono. Tu ricordi il nome, il telefono ritrova il numero. Se un giorno cambi il numero di quel contatto, il nome resta «Mamma», ma il numero collegato è nuovo.", ": the contact \"Mum\" is a name linked to a phone number. You remember the name, the phone finds the number. If one day you change that contact's number, the name stays \"Mum\", but the linked number is new."],
-["Con una variabile è uguale: dai un nome a un valore e il computer lo ricorda. In Python si scrive così:", "With a variable it is the same: you give a name to a value and the computer remembers it. In Python you write it like this:"],
-["nome ↑ · valore collegato a quel nome ↓", "name ↑ · value linked to that name ↓"],
+["Il computer ha una", "The computer has a"],
+["memoria", "memory"],
+[": è il posto dove ricorda nomi e valori mentre il programma viene eseguito. Quando colleghi un nome a un valore, il computer lo ricorda nella sua memoria. Quando poi usi quel nome, il computer cerca nella memoria e ritrova il valore. Se cambi il valore, nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.", ": it is the place where it remembers names and values while the program runs. When you link a name to a value, the computer remembers it in its memory. When you later use that name, the computer looks in its memory and finds the value. If you change the value, in memory the new value replaces the old one and the name stays the same."],
+["In Python si scrive così:", "In Python you write it like this:"],
+["nome ↑ · valore ricordato nella memoria ↓", "name ↑ · value remembered in memory ↓"],
 ["Leggila così:", "Read it like this:"],
 ["a sinistra dell'uguale c'è il nome", "to the left of the equals sign is the name"],
 ["a destra c'è il valore", "to the right is the value"],
 ["collega questo nome a questo valore", "link this name to this value"],
-[", cioè «computer, ricorda che eta vale 30».", ", that is, \"computer, remember that eta is 30\"."],
+[", cioè «computer, nella tua memoria ricorda che eta vale 30».", ", that is, \"computer, in your memory remember that eta is 30\"."],
 ["Il valore può anche essere una parola, per esempio il nome di una persona. Le parole vanno tra virgolette:", "The value can also be a word, for example a person's name. Words go in quotes:"],
-["Qui il nome", "Here the name"],
-["è collegato alla parola Marco, come un contatto in rubrica è collegato al suo numero.", "is linked to the word Marco, like a contact in an address book is linked to its number."],
+["Qui il computer ricorda nella sua memoria che il nome", "Here the computer remembers in its memory that the name"],
+["è collegato alla parola Marco. Le virgolette dicono che Marco è una parola da prendere così com'è, non un nome da cercare nella memoria.", "is linked to the word Marco. The quotes say that Marco is a word to take as it is, not a name to look for in memory."],
 ["Quando vuoi", "When you want to"],
 ["vedere", "see"],
 ["il valore collegato a un nome, usi", "the value linked to a name, you use"],
-[". La parola print è inglese e vuol dire «mostra sullo schermo»:", ". The word print is English and means \"show on the screen\":"],
-["Il nome resta lo stesso, cambia solo il valore collegato: come cambiare il numero di un contatto in rubrica.", "The name stays the same, only the linked value changes: like changing a contact's number in your address book."],
+[". La parola print è inglese e vuol dire «mostra sullo schermo».", ". The word print is English and means \"show on the screen\"."],
+["significa: «cerca eta nella memoria e mostra il suo valore». print non salva niente nella memoria: guarda soltanto. Senza virgolette, eta è un nome da cercare nella memoria; con le virgolette,", "means: \"look for eta in memory and show its value\". print does not save anything in memory: it only looks. Without quotes, eta is a name to look for in memory; with quotes,"],
+["mostrerebbe la parola eta così com'è:", "would show the word eta as it is:"],
+["Il nome resta lo stesso, cambia solo il valore collegato: nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.", "The name stays the same, only the linked value changes: in memory the new value replaces the old one and the name stays the same."],
 ["A destra dell'uguale va il valore collegato al nome eta: un numero. Quale opzione è un numero?", "To the right of the equals sign goes the value linked to the name eta: a number. Which option is a number?"],
 ["Vuoi collegare il nome", "You want to link the name"],
-["al valore 30, come salvi un contatto in rubrica. Cosa manca a destra dell'uguale?", "to the value 30, like saving a contact in your address book. What is missing to the right of the equals sign?"],
+["al valore 30, così il computer lo ricorda nella sua memoria. Cosa manca a destra dell'uguale?", "to the value 30, so the computer remembers it in its memory. What is missing to the right of the equals sign?"],
 ["collega il nome eta al valore 30: da ora il computer ricorda che eta vale 30.", "links the name eta to the value 30: from now on the computer remembers that eta is 30."],
-["collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: è come un contatto senza numero. A destra serve un valore vero: il numero 30.", "would link eta to itself, but eta has no value yet: it is like a contact with no number. To the right you need a real value: the number 30."],
+["collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: nella memoria non c'è ancora nessun valore collegato a eta. A destra serve un valore vero: il numero 30.", "would link eta to itself, but eta has no value yet: there is no value linked to eta in memory yet. To the right you need a real value: the number 30."],
 ["è il comando per mostrare sullo schermo, non è un valore. A destra dell'uguale serve il valore: il numero 30.", "is the command for showing on the screen, it is not a value. To the right of the equals sign you need the value: the number 30."],
 ["Prova veloce: quale riga collega il nome eta al valore 30?", "Quick check: which line links the name eta to the value 30?"],
-["La forma è: nome a sinistra, segno =, valore a destra. Come in rubrica: prima il nome del contatto, poi il suo numero.", "The form is: name on the left, = sign, value on the right. Like in an address book: first the contact name, then its number."],
+["La forma è: nome a sinistra, segno =, valore a destra. Nella memoria del computer: prima il nome, poi il suo valore.", "The form is: name on the left, = sign, value on the right. In the computer's memory: first the name, then its value."],
 ["La riga è sempre la stessa forma:", "The line always has the same form:"],
 ["nome a sinistra, segno =, valore a destra", "name on the left, = sign, value on the right"],
-[". Come in rubrica: nome del contatto, poi il numero collegato.", ". Like in an address book: contact name, then the linked number."],
-["Prima il nome: eta, come il nome di un contatto in rubrica", "First the name: eta, like a contact name in your address book"],
+[". Nella memoria del computer: nome, poi il valore collegato.", ". In the computer's memory: name, then the linked value."],
+["Prima il nome: eta, da ricordare nella memoria del computer", "First the name: eta, to remember in the computer's memory"],
 ["Poi il segno = : collega questo nome a un valore", "Then the = sign: link this name to a value"],
 ["Infine il valore: 30. Riga completa: eta è collegato a 30!", "Finally the value: 30. Line complete: eta is linked to 30!"],
 ["Collega il nome", "Link the name"],
 ["al valore", "to the value"],
-[", come salvi un contatto in rubrica. Scrivi la riga qui sotto, poi premi", ", like saving a contact in your address book. Write the line below, then press"],
+[", così il computer lo ricorda nella sua memoria. Scrivi la riga qui sotto, poi premi", ", so the computer remembers it in its memory. Write the line below, then press"],
 [": nome a sinistra, segno =, valore a destra. È codice vero, lo stesso che scriveresti in Python.", ": name on the left, = sign, value on the right. It is real code, the same you would write in Python."],
 ["Non hai scritto niente: scrivi il nome eta, il segno = e il valore 30.", "You have not written anything: write the name eta, the = sign and the value 30."],
 [": è lui che collega il nome al valore. Forma: nome, =, valore.", "sign is missing: it is what links the name to the value. Form: name, =, value."],
 ["Il nome deve essere", "The name must be"],
 [", scritto esattamente così, a sinistra del segno =.", ", written exactly like that, to the left of the = sign."],
 ["Prova veloce: eta è collegato a 30. Cosa mostra print(eta)?", "Quick check: eta is linked to 30. What does print(eta) show?"],
-["Senza virgolette, print(eta) vuol dire «mostrami il valore collegato al nome eta»: mostra 30.", "Without quotes, print(eta) means \"show me the value linked to the name eta\": it shows 30."],
+["Senza virgolette, print(eta) vuol dire «cerca eta nella memoria e mostrami il suo valore»: mostra 30. print non salva niente nella memoria: guarda soltanto.", "Without quotes, print(eta) means \"look for eta in memory and show me its value\": it shows 30. print does not save anything in memory: it only looks."],
 ["Spiegazione: mostrare un valore con print", "Explanation: showing a value with print"],
 ["Collegare un nome a un valore non basta a vederlo: il computer lo ricorda in silenzio. Per", "Linking a name to a value is not enough to see it: the computer remembers it silently. To"],
 ["il valore sullo schermo usi", "the value on the screen you use"],
 [", con il nome tra parentesi. Ricorda: print è inglese e vuol dire «mostra sullo schermo».", ", with the name in brackets. Remember: print is English and means \"show on the screen\"."],
-["vuol dire «mostrami il valore collegato al nome eta» e mostra 30. Invece", "means \"show me the value linked to the name eta\" and shows 30. Instead"],
-[", con le virgolette, mostra la parola eta, perché le virgolette significano: «questo è testo da mostrare così com'è, non è un nome da cercare».", ", with quotes, shows the word eta, because quotes mean: \"this is text to show as it is, it is not a name to look up\"."],
+["vuol dire «cerca eta nella memoria e mostrami il suo valore» e mostra 30. Invece", "means \"look for eta in memory and show me its value\" and shows 30. Instead"],
+[", con le virgolette, mostra la parola eta, perché le virgolette significano: «questo è testo da mostrare così com'è, non è un nome da cercare nella memoria».", ", with quotes, shows the word eta, because quotes mean: \"this is text to show as it is, it is not a name to look for in memory\"."],
 ["30  (il valore collegato al nome eta)", "30  (the value linked to the name eta)"],
 ["30 (il valore collegato al nome eta)", "30 (the value linked to the name eta)"],
 ["Scrivi print, poi tra parentesi il nome eta, senza virgolette: così chiedi il valore collegato a quel nome.", "Write print, then the name eta in brackets, without quotes: that way you ask for the value linked to that name."],
@@ -479,41 +482,41 @@ const I18N_EN = [
 [", con il nome tra parentesi.", ", with the name in brackets."],
 ["Mancano le parentesi: il nome va tra parentesi, subito dopo print.", "The brackets are missing: the name goes in brackets, right after print."],
 ["Tra parentesi deve esserci esattamente il nome:", "Inside the brackets there must be exactly the name:"],
-["Prova veloce: il nome salvato è punti. Cosa succede con print(punto)?", "Quick check: the saved name is punti. What happens with print(punto)?"],
+["Prova veloce: nella memoria il nome è punti. Cosa succede con print(punto)?", "Quick check: the name in memory is punti. What happens with print(punto)?"],
 ["Errore: il nome punto non esiste", "Error: the name punto does not exist"],
-["Il nome deve essere identico, lettera per lettera: punto e punti sono due nomi diversi, come due contatti diversi in rubrica. Il contatto punto non esiste: errore.", "The name must be identical, letter by letter: punto and punti are two different names, like two different contacts in your address book. The contact punto does not exist: error."],
-["Quando colleghi un nome a un valore, il computer registra quel nome esatto, come salvi un contatto in rubrica. Quando poi usi quel nome, deve essere", "When you link a name to a value, the computer records that exact name, like saving a contact in your address book. When you later use that name, it must be"],
-["Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome, che non esiste: come cercare in rubrica un contatto che non hai mai salvato. Il programma si blocca con un", "If you write the name even slightly differently, for the computer it is another name, which does not exist: like looking in your address book for a contact you never saved. The program stops with an"],
+["Il nome deve essere identico, lettera per lettera: per la memoria del computer punto e punti sono due nomi diversi. Il nome punto non c'è nella memoria: errore.", "The name must be identical, letter by letter: for the computer's memory punto and punti are two different names. The name punto is not in memory: error."],
+["Quando colleghi un nome a un valore, il computer ricorda quel nome esatto nella sua memoria. Quando poi usi quel nome, deve essere", "When you link a name to a value, the computer remembers that exact name in its memory. When you later use that name, it must be"],
+["Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome, che non c'è nella memoria del computer. Il programma si blocca con un", "If you write the name even slightly differently, for the computer it is another name, which is not in the computer's memory. The program stops with an"],
 [", cioè si ferma e segnala che qualcosa non va. Non è cattiveria: il computer non indovina, esegue alla lettera.", ", that is, it stops and reports that something is wrong. It is not being mean: the computer does not guess, it follows instructions to the letter."],
 ["ERRORE: il nome etaa non esiste", "ERROR: the name etaa does not exist"],
 ["Confronta il nome collegato al valore con il nome usato in print: sono identici, lettera per lettera?", "Compare the name linked to the value with the name used in print: are they identical, letter by letter?"],
-["Il nome salvato è", "The saved name is"],
-[", che non esiste: come un contatto mai salvato. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.", ", which does not exist: like a contact that was never saved. The computer is precise: one extra letter and it finds nothing. It is the most common beginner's error, it happens to everyone."],
+["Nella memoria il nome è", "The name in memory is"],
+[", che non c'è nella memoria del computer. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.", ", which is not in the computer's memory. The computer is precise: one extra letter and it finds nothing. It is the most common beginner's error, it happens to everyone."],
 ["collega il nome eta al valore 30. L'errore è nell'altra riga: guarda bene il nome usato in print.", "it links the name eta to the value 30. The error is in the other line: look closely at the name used in print."],
 ["Prendi il valore attuale collegato a punti (0), aggiungi 10 e collega punti al nuovo valore: 10.", "Take the current value linked to punti (0), add 10 and link punti to the new value: 10."],
 ["Spesso vuoi partire dal valore già collegato a un nome e cambiarlo. Esempio: i punti di un gioco che aumentano. In Python si scrive così:", "Often you want to start from the value already linked to a name and change it. Example: the points in a game going up. In Python you write it like this:"],
 ["prendi il valore attuale di punti, aggiungi 10, e collega punti a questo nuovo valore", "take the current value of punti, add 10, and link punti to this new value"],
-[". Se punti valeva 0, dopo questa riga vale 10. Il nome resta punti, come un contatto in rubrica a cui cambi il numero.", ". If punti was 0, after this line it is 10. The name stays punti, like a contact in your address book whose number you change."],
+[". Se punti valeva 0, dopo questa riga vale 10. Il nome resta punti, nella memoria il nuovo valore sostituisce il vecchio.", ". If punti was 0, after this line it is 10. The name stays punti, in memory the new value replaces the old one."],
 ["Non puoi aggiungere punti a un nome che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.", "You cannot add points to a name that does not exist yet, and showing the result before calculating it makes no sense."],
 ["qualche volta e guarda il valore collegato al nome punti, il codice e il risultato muoversi insieme.", "a few times and watch the value linked to the name punti, the code and the result move together."],
 ["Prima colleghi punti a 0, poi aggiungi 10, solo alla fine mostri il risultato.", "First you link punti to 0, then you add 10, and only at the end you show the result."],
 ["Prima colleghi punti a 0, poi aggiungi 10 (", "First you link punti to 0, then you add 10 ("],
 ["significa: prendi il valore attuale, aggiungi 10 e collega punti al nuovo valore), infine mostri 10.", "means: take the current value, add 10 and link punti to the new value), finally you show 10."],
 ["Pensa alla storia: il nome punti deve esistere prima di aggiungere punti, e il risultato si mostra alla fine. Sposta le righe e verifica di nuovo.", "Think of the story: the name punti must exist before you add points, and the result is shown at the end. Move the lines and check again."],
-["Il nuovo valore sostituisce il vecchio: x è collegato solo a 9, come un contatto con un solo numero alla volta.", "The new value replaces the old one: x is linked only to 9, like a contact with only one number at a time."],
+["Il nuovo valore sostituisce il vecchio: x è collegato solo a 9, nella memoria, per quel nome, resta un solo valore alla volta.", "The new value replaces the old one: x is linked only to 9, in memory, for that name, only one value remains at a time."],
 ["Un nome è collegato a", "A name is linked to"],
-[": l'ultimo che gli hai collegato. Come un contatto in rubrica ha un numero alla volta: se lo cambi, il vecchio numero sparisce e resta il nuovo. Non si sommano.", ": the last one you linked to it. Like a contact in your address book has one number at a time: if you change it, the old number disappears and the new one remains. They are not added together."],
+[": l'ultimo che gli hai collegato. Nella memoria, per quel nome, c'è un solo valore alla volta: se lo cambi, il vecchio valore sparisce e resta il nuovo. Non si sommano.", ": the last one you linked to it. In memory, for that name, there is only one value at a time: if you change it, the old value disappears and the new one remains. They are not added together."],
 ["Alla fine x è collegato solo a 8. Per sommare davvero dovresti scrivere", "In the end x is linked only to 8. To really add, you would write"],
 ["e guarda il valore collegato al nome x mentre il programma esegue una riga alla volta.", "and watch the value linked to the name x while the program runs one line at a time."],
 ["nome non ancora creato", "name not created yet"],
-["x prima è collegato a 5, poi lo colleghi a 8: il vecchio valore viene sostituito, come cambiare il numero di un contatto.", "x is first linked to 5, then you link it to 8: the old value is replaced, like changing a contact's number."],
+["x prima è collegato a 5, poi lo colleghi a 8: il vecchio valore viene sostituito, nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.", "x is first linked to 5, then you link it to 8: the old value is replaced, in memory the new value replaces the old one and the name stays the same."],
 ["x prima è collegato a 5, poi lo colleghi a 8 e il 5 sparisce: un nome ha un solo valore alla volta, l'ultimo collegato.", "x is first linked to 5, then you link it to 8 and the 5 disappears: a name has only one value at a time, the last one linked."],
 ["lo ha sostituito. Il nome x è collegato sempre all'ultimo valore.", "replaced it. The name x is always linked to the last value."],
 ["La forma è: nome a sinistra, segno =, valore a destra. print serve a mostrare, non a collegare.", "The form is: name on the left, = sign, value on the right. print is for showing, not for linking."],
 ["Quale riga collega il nome", "Which line links the name"],
 ["al valore 15?", "to the value 15?"],
 ["Nome a sinistra, segno =, valore a destra: punti = 15.", "Name on the left, = sign, value on the right: punti = 15."],
-["Il nome va a sinistra dell'uguale, il valore a destra, come nome e numero di un contatto.", "The name goes to the left of the equals sign, the value to the right, like a contact's name and number."],
+["Il nome va a sinistra dell'uguale, il valore a destra, nome a sinistra e valore a destra nella memoria del computer.", "The name goes to the left of the equals sign, the value to the right, name on the left and value on the right in the computer's memory."],
 ["print mostra un valore, ma qui il nome punti non esiste ancora: prima va collegato a un valore con =.", "print shows a value, but here the name punti does not exist yet: first it must be linked to a value with =."],
 ["Per mostrare un valore si usa print, con il nome tra parentesi e senza virgolette.", "To show a value you use print, with the name in brackets and without quotes."],
 ["è collegato al valore 15. Scrivi tu la riga per", "is linked to the value 15. Write the line to"],
@@ -521,8 +524,8 @@ const I18N_EN = [
 ["vuol dire «mostrami il valore collegato al nome punti»: 15.", "means \"show me the value linked to the name punti\": 15."],
 ["Non hai scritto niente: serve print, con il nome punti tra parentesi.", "You have not written anything: you need print, with the name punti in brackets."],
 ["Serve print con il nome tra parentesi: print(punti).", "You need print with the name in brackets: print(punti)."],
-["Confronta il nome dentro print con il nome salvato: devono essere identici, lettera per lettera.", "Compare the name inside print with the saved name: they must be identical, letter by letter."],
-["Il nome salvato è punti, ma il programma cerca puntii, che non esiste: come un contatto mai salvato.", "The saved name is punti, but the program looks for puntii, which does not exist: like a contact that was never saved."],
+["Confronta il nome dentro print con il nome nella memoria: devono essere identici, lettera per lettera.", "Compare the name inside print with the name in memory: they must be identical, letter by letter."],
+["Nella memoria il nome è punti, ma il programma cerca puntii, che non c'è nella memoria del computer.", "The name in memory is punti, but the program looks for puntii, which is not in the computer's memory."],
 ["collega il nome punti al valore 15. Guarda il nome usato in print.", "it links the name punti to the value 15. Look at the name used in print."],
 ["Segui le righe in ordine: y parte da 4, poi y = y + 1 collega y al nuovo valore prima della stampa.", "Follow the lines in order: y starts at 4, then y = y + 1 links y to the new value before printing."],
 ["y = y + 1 non collega y a 1: prende il valore attuale (4), aggiunge 1 e collega y al risultato (5).", "y = y + 1 does not link y to 1: it takes the current value (4), adds 1 and links y to the result (5)."],
@@ -536,13 +539,13 @@ const I18N_EN = [
 ["È una lista di istruzioni che il computer esegue in ordine, una riga alla volta, dall'alto in basso. Un'istruzione è un singolo ordine, per esempio «ricorda questo numero» o «mostra questo risultato».", "It is a list of instructions that the computer runs in order, one line at a time, from top to bottom. An instruction is a single order, for example \"remember this number\" or \"show this result\"."],
 ["È una lingua per scrivere le istruzioni per il computer. Noi scriviamo le istruzioni in Python e Python le fa eseguire al computer. In questa lezione lo provi qui dentro l'app: non devi scaricare niente.", "It is a language for writing instructions for the computer. We write the instructions in Python and Python makes the computer run them. In this lesson you try it right here inside the app: you do not need to download anything."],
 ["Sono le istruzioni scritte, riga per riga. Si legge dall'alto in basso, perché è in quell'ordine che il computer le esegue.", "It is the written instructions, line by line. You read it from top to bottom, because that is the order in which the computer runs them."],
-["È un nome che dai a un valore per farlo ricordare al computer, come un contatto in rubrica: il nome «Mamma» è collegato a un numero. Quando usi il nome, il computer ritrova il valore collegato. Se cambi il valore, il nome resta ma il valore è nuovo.", "It is a name you give to a value so the computer remembers it, like a contact in your address book: the name \"Mum\" is linked to a number. When you use the name, the computer finds the linked value. If you change the value, the name stays but the value is new."],
-["In Python = è un'azione: «collega questo nome a questo valore», cioè «ricorda che eta vale 30». A sinistra c'è il nome, a destra il valore. Per chiedere «sono uguali?» si usa ==, con due segni: lo vedrai nelle prossime lezioni.", "In Python, = is an action: \"link this name to this value\", that is, \"remember that eta is 30\". The name is on the left, the value on the right. To ask \"are they equal?\" you use ==, with two signs: you will see it in the next lessons."],
-["Print è inglese e vuol dire «mostra sullo schermo». print(eta) vuol dire «mostrami il valore collegato al nome eta». Senza print, il programma lavora in silenzio e tu non vedi niente.", "Print is English and means \"show on the screen\". print(eta) means \"show me the value linked to the name eta\". Without print, the program works in silence and you see nothing."],
+["È un nome che dai a un valore perché il computer lo ricordi nella sua memoria. eta = 34 significa: «computer, nella tua memoria ricorda che eta vale 34». Quando usi il nome, il computer cerca nella memoria e ritrova il valore. Se cambi il valore, nella memoria il nuovo sostituisce il vecchio e il nome resta lo stesso.", "It is a name you give to a value so the computer remembers it in its memory. eta = 34 means: \"computer, in your memory remember that eta is 34\". When you use the name, the computer looks in its memory and finds the value. If you change the value, in memory the new one replaces the old one and the name stays the same."],
+["In Python = è un'azione: «collega questo nome a questo valore», cioè «nella tua memoria ricorda che eta vale 30». A sinistra c'è il nome, a destra il valore. Per chiedere «sono uguali?» si usa ==, con due segni: lo vedrai nelle prossime lezioni.", "In Python, = is an action: \"link this name to this value\", that is, \"in your memory remember that eta is 30\". The name is on the left, the value on the right. To ask \"are they equal?\" you use ==, with two signs: you will see it in the next lessons."],
+["Print è inglese e vuol dire «mostra sullo schermo». print(eta) vuol dire «cerca eta nella memoria e mostrami il suo valore». print non salva niente nella memoria: guarda soltanto. Senza virgolette un nome va cercato nella memoria; con le virgolette, print(\"eta\") mostra la parola eta così com'è. Senza print, il programma lavora in silenzio e tu non vedi niente.", "Print is English and means \"show on the screen\". print(eta) means \"look for eta in memory and show me its value\". print does not save anything in memory: it only looks. Without quotes, a name must be looked for in memory; with quotes, print(\"eta\") shows the word eta as it is. Without print, the program works in silence and you see nothing."],
 ["e guarda cosa succede al codice e al risultato.", "and watch what happens to the code and the result."],
 ["E l'ordine delle righe conta: il computer le esegue una dopo l'altra,", "And the order of the lines matters: the computer runs them one after another,"],
-[", che non esiste: come un contatto mai salvato in rubrica. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.", ", which does not exist: like a contact that was never saved in your address book. The computer is precise: one extra letter and it finds nothing. It is the most common beginner's error, it happens to everyone."],
-["Ora scrivi tu una riga che collega un nome a un valore, come salvi un contatto in rubrica.", "Now write a line yourself that links a name to a value, like saving a contact in your address book."],
+[", che non c'è nella memoria del computer. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.", ", which is not in the computer's memory. The computer is precise: one extra letter and it finds nothing. It is the most common beginner's error, it happens to everyone."],
+["Ora scrivi tu una riga che collega un nome a un valore, così il computer lo ricorda nella sua memoria.", "Now write a line yourself that links a name to a value, so the computer remembers it in its memory."],
 ["Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.", "You can write things that are different from the example: what matters is that it is correct."],
 ["Per esempio", "For example"],
 [", oppure", ", or"],
@@ -786,22 +789,22 @@ print(eta)</pre>
   {
     kind: "spiegazione", skipTo: 6,
     playground: { code: "eta = 30\nprint(eta)", invite: "Prova tu: cambia il valore 30, premi Esegui e guarda il risultato. Se vuoi, aggiungi una riga nuova, per esempio punti = 0 e poi print(punti). Qui puoi sbagliare senza perdere niente: non conta nel punteggio." },
-    practice: ["Prova veloce: in eta = 30, qual è il nome e qual è il valore?", ["Nome: eta · Valore: 30", "Nome: 30 · Valore: eta", "Nome: print · Valore: 30"], 0, "A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Come in rubrica: nome del contatto a sinistra, numero a destra."],
+    practice: ["Prova veloce: in eta = 30, qual è il nome e qual è il valore?", ["Nome: eta · Valore: 30", "Nome: 30 · Valore: eta", "Nome: print · Valore: 30"], 0, "A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Nella memoria del computer: nome a sinistra, valore a destra."],
     render() {
       return `<h2>Una variabile è un nome collegato a un valore</h2>
       <p>Prima le parole nuove, una alla volta. Una <b>variabile</b> è un <b>nome che dai a un valore</b> per farlo ricordare al computer. Un <b>valore</b> è il dato da ricordare: per esempio un numero, come 30, oppure una parola, come il nome di una persona.</p>
-      <p>Pensa alla <b>rubrica del telefono</b>: il contatto «Mamma» è un nome collegato a un numero di telefono. Tu ricordi il nome, il telefono ritrova il numero. Se un giorno cambi il numero di quel contatto, il nome resta «Mamma», ma il numero collegato è nuovo.</p>
-      <p>Con una variabile è uguale: dai un nome a un valore e il computer lo ricorda. In Python si scrive così:</p>
+      <p>Il computer ha una <b>memoria</b>: è il posto dove ricorda nomi e valori mentre il programma viene eseguito. Quando colleghi un nome a un valore, il computer lo ricorda nella sua memoria. Quando poi usi quel nome, il computer cerca nella memoria e ritrova il valore. Se cambi il valore, nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.</p>
+      <p>In Python si scrive così:</p>
       <pre class="code">eta = 30</pre>
-      <div class="contact-visual"><div class="contact-card">
-        <div class="var-name">📇 eta</div><div class="var-value">30</div>
-        <div class="var-label">nome ↑ · valore collegato a quel nome ↓</div>
+      <div class="memory-visual"><div class="memory-card">
+        <div class="var-name">eta</div><div class="var-value">30</div>
+        <div class="var-label">nome ↑ · valore ricordato nella memoria ↓</div>
       </div></div>
-      <p>Leggila così: <b>a sinistra dell'uguale c'è il nome</b> (<code>eta</code>), <b>a destra c'è il valore</b> (30). Il segno <code>=</code> non significa "uguale" come in matematica. Significa: <b>collega questo nome a questo valore</b>, cioè «computer, ricorda che eta vale 30».</p>
+      <p>Leggila così: <b>a sinistra dell'uguale c'è il nome</b> (<code>eta</code>), <b>a destra c'è il valore</b> (30). Il segno <code>=</code> non significa "uguale" come in matematica. Significa: <b>collega questo nome a questo valore</b>, cioè «computer, nella tua memoria ricorda che eta vale 30».</p>
       <p>Il valore può anche essere una parola, per esempio il nome di una persona. Le parole vanno tra virgolette:</p>
       <pre class="code">nome = "Marco"</pre>
-      <p>Qui il nome <code>nome</code> è collegato alla parola Marco, come un contatto in rubrica è collegato al suo numero.</p>
-      <p>Quando vuoi <b>vedere</b> il valore collegato a un nome, usi <code>print()</code>. La parola print è inglese e vuol dire «mostra sullo schermo»:</p>
+      <p>Qui il computer ricorda nella sua memoria che il nome <code>nome</code> è collegato alla parola Marco. Le virgolette dicono che Marco è una parola da prendere così com'è, non un nome da cercare nella memoria.</p>
+      <p>Quando vuoi <b>vedere</b> il valore collegato a un nome, usi <code>print()</code>. La parola print è inglese e vuol dire «mostra sullo schermo». <code>print(eta)</code> significa: «cerca eta nella memoria e mostra il suo valore». print non salva niente nella memoria: guarda soltanto. Senza virgolette, eta è un nome da cercare nella memoria; con le virgolette, <code>print("eta")</code> mostrerebbe la parola eta così com'è:</p>
       <pre class="code">print(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>`;
     },
@@ -811,8 +814,8 @@ print(eta)</pre>
     kind: "simulazione", skipTo: 6,
     render() {
       return `<h2>Simulazione: cambia il valore</h2>
-      <p>Tocca <b>+</b> e <b>−</b> e guarda cosa succede al codice e al risultato. Il nome resta lo stesso, cambia solo il valore collegato: come cambiare il numero di un contatto in rubrica.</p>
-      <div class="contact-visual"><div class="contact-card" id="contactCard">
+      <p>Tocca <b>+</b> e <b>−</b> e guarda cosa succede al codice e al risultato. Il nome resta lo stesso, cambia solo il valore collegato: nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.</p>
+      <div class="memory-visual"><div class="memory-card" id="memoryCard">
         <div class="var-name">eta</div><div class="var-value" id="etaValue">${eta}</div>
         <div class="var-label">tocca i pulsanti per cambiare il valore</div>
       </div>
@@ -835,14 +838,14 @@ print(eta)</pre>
         $("etaCode").textContent = "eta = " + eta + "\nprint(eta)";
         $("etaOut").textContent = eta;
         $("etaRange").value = eta;
-        const card = $("contactCard");
+        const card = $("memoryCard");
         card.classList.add("pop");
         setTimeout(() => card.classList.remove("pop"), 190);
         refreshNext();
       };
       $("etaPlus").addEventListener("click", () => update(1));
       $("etaMinus").addEventListener("click", () => update(-1));
-      $("contactCard").addEventListener("click", () => update(1));
+      $("memoryCard").addEventListener("click", () => update(1));
       $("etaRange").addEventListener("input", e => {
         const target = Number(e.target.value);
         if (target !== eta) update(target - eta);
@@ -856,7 +859,7 @@ print(eta)</pre>
     hint: "Scrivi tre pezzi in fila: un nome scelto da te, il segno =, un valore (numero, oppure parola tra virgolette). Gli spazi non contano e puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.",
     render() {
       return `<h2>Primo esercizio: scrivi tu il codice</h2>
-      <p>Ora scrivi tu una riga che collega un nome a un valore, come salvi un contatto in rubrica. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>eta = 30</code>, oppure <code>nome = "Gianmarco"</code>, oppure <code>punti = 0</code>. Nome a sinistra, segno =, valore a destra. Poi premi <b>Verifica</b>. Sotto il campo trovi i tasti simbolo = ( ) " per aiutarti.</p>
+      <p>Ora scrivi tu una riga che collega un nome a un valore, così il computer lo ricorda nella sua memoria. <b>Puoi scrivere cose diverse dall'esempio: l'importante è che sia corretto.</b> Per esempio <code>eta = 30</code>, oppure <code>nome = "Gianmarco"</code>, oppure <code>punti = 0</code>. Nome a sinistra, segno =, valore a destra. Poi premi <b>Verifica</b>. Sotto il campo trovi i tasti simbolo = ( ) " per aiutarti.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -865,11 +868,11 @@ print(eta)</pre>
   },
   {
     kind: "spiegazione", skipTo: 9,
-    practice: ["Prova veloce: in eta = 30, cosa c'è a destra del segno =?", ["Il valore: 30", "Il nome: eta", "Il comando print"], 0, "A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Come in rubrica: nome del contatto a sinistra, numero a destra."],
+    practice: ["Prova veloce: in eta = 30, cosa c'è a destra del segno =?", ["Il valore: 30", "Il nome: eta", "Il comando print"], 0, "A destra del segno = c'è il valore, 30. A sinistra c'è il nome, eta. Nella memoria del computer: nome a sinistra, valore a destra."],
     render() {
       return `<h2>Rinforzo: riconoscere il pezzo giusto</h2>
       <p>Hai già scritto tu una riga che collega un nome a un valore. Ora un piccolo rinforzo, diverso: <b>non devi scrivere</b>, devi <b>scegliere</b> il pezzo giusto tra le opzioni, toccandolo.</p>
-      <p>Serve a fissare la forma della riga: <b>nome a sinistra, segno =, valore a destra</b>. Come in rubrica: nome del contatto, poi il numero collegato.</p>
+      <p>Serve a fissare la forma della riga: <b>nome a sinistra, segno =, valore a destra</b>. Nella memoria del computer: nome, poi il valore collegato.</p>
       <pre class="code">eta = 30</pre>
       <p>Se una riga è incompleta, per esempio <code>eta = ?</code>, a destra dell'uguale manca il valore. Nell'esercizio dopo la simulazione toccherai tu l'opzione giusta per completarla.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio di scelta.</p>`;
@@ -889,7 +892,7 @@ print(eta)</pre>
     },
     mount() {
       const parts = [
-        ["eta", "Prima il nome: eta, come il nome di un contatto in rubrica"],
+        ["eta", "Prima il nome: eta, da ricordare nella memoria del computer"],
         ["eta =", "Poi il segno = : collega questo nome a un valore"],
         ["eta = 30", "Infine il valore: 30. Riga completa: eta è collegato a 30!"]
       ];
@@ -913,7 +916,7 @@ print(eta)</pre>
     hint: "Tocca l'opzione che è un numero: a destra dell'uguale va il valore collegato al nome eta.",
     render() {
       return `<h2>Rinforzo: scegli il pezzo mancante</h2>
-      <p>Qui non scrivi: <b>tocca l'opzione giusta</b>. Vuoi collegare il nome <code>eta</code> al valore 30, come salvi un contatto in rubrica. Cosa manca a destra dell'uguale? Scegli tra le opzioni qui sotto.</p>
+      <p>Qui non scrivi: <b>tocca l'opzione giusta</b>. Vuoi collegare il nome <code>eta</code> al valore 30, così il computer lo ricorda nella sua memoria. Cosa manca a destra dell'uguale? Scegli tra le opzioni qui sotto.</p>
       <pre class="code">eta = <span class="blank">?</span></pre>
       <div class="options">
         <button type="button" class="option" data-opt="wrong1">eta</button>
@@ -923,20 +926,20 @@ print(eta)</pre>
     },
     mount() { mountOptions("completa-codice", "Completare il codice: eta = 30", {
       right: "<b>Giusto!</b> <code>eta = 30</code> collega il nome eta al valore 30: da ora il computer ricorda che eta vale 30.",
-      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: è come un contatto senza numero. A destra serve un valore vero: il numero 30.",
+      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: nella memoria non c'è ancora nessun valore collegato a eta. A destra serve un valore vero: il numero 30.",
       wrong2: "<b>Non ancora.</b> <code>print</code> è il comando per mostrare sullo schermo, non è un valore. A destra dell'uguale serve il valore: il numero 30."
     }); },
     ready: () => stepDone
   },
   {
     kind: "spiegazione", skipTo: 12,
-    practice: ["Prova veloce: eta è collegato a 30. Cosa mostra print(eta)?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette, print(eta) vuol dire «mostrami il valore collegato al nome eta»: mostra 30."],
+    practice: ["Prova veloce: eta è collegato a 30. Cosa mostra print(eta)?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette, print(eta) vuol dire «cerca eta nella memoria e mostrami il suo valore»: mostra 30. print non salva niente nella memoria: guarda soltanto."],
     render() {
       return `<h2>Spiegazione: mostrare un valore con print</h2>
       <p>Collegare un nome a un valore non basta a vederlo: il computer lo ricorda in silenzio. Per <b>vedere</b> il valore sullo schermo usi <code>print()</code>, con il nome tra parentesi. Ricorda: print è inglese e vuol dire «mostra sullo schermo».</p>
       <pre class="code">eta = 30\nprint(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
-      <p>Attenzione alla differenza: <code>print(eta)</code> vuol dire «mostrami il valore collegato al nome eta» e mostra 30. Invece <code>print("eta")</code>, con le virgolette, mostra la parola eta, perché le virgolette significano: «questo è testo da mostrare così com'è, non è un nome da cercare».</p>
+      <p>Attenzione alla differenza: <code>print(eta)</code> vuol dire «cerca eta nella memoria e mostrami il suo valore» e mostra 30. Invece <code>print("eta")</code>, con le virgolette, mostra la parola eta, perché le virgolette significano: «questo è testo da mostrare così com'è, non è un nome da cercare nella memoria».</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
     },
     ready: () => true
@@ -978,13 +981,13 @@ print(eta)</pre>
   },
   {
     kind: "spiegazione", skipTo: 15,
-    practice: ["Prova veloce: il nome salvato è punti. Cosa succede con print(punto)?", ["Errore: il nome punto non esiste", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico, lettera per lettera: punto e punti sono due nomi diversi, come due contatti diversi in rubrica. Il contatto punto non esiste: errore."],
+    practice: ["Prova veloce: nella memoria il nome è punti. Cosa succede con print(punto)?", ["Errore: il nome punto non esiste", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico, lettera per lettera: per la memoria del computer punto e punti sono due nomi diversi. Il nome punto non c'è nella memoria: errore."],
     render() {
       return `<h2>Spiegazione: il nome deve essere identico</h2>
-      <p>Quando colleghi un nome a un valore, il computer registra quel nome esatto, come salvi un contatto in rubrica. Quando poi usi quel nome, deve essere <b>lo stesso nome, lettera per lettera</b>.</p>
+      <p>Quando colleghi un nome a un valore, il computer ricorda quel nome esatto nella sua memoria. Quando poi usi quel nome, deve essere <b>lo stesso nome, lettera per lettera</b>.</p>
       <pre class="code">eta = 30\nprint(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
-      <p>Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome, che non esiste: come cercare in rubrica un contatto che non hai mai salvato. Il programma si blocca con un <b>errore</b>, cioè si ferma e segnala che qualcosa non va. Non è cattiveria: il computer non indovina, esegue alla lettera.</p>
+      <p>Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome, che non c'è nella memoria del computer. Il programma si blocca con un <b>errore</b>, cioè si ferma e segnala che qualcosa non va. Non è cattiveria: il computer non indovina, esegue alla lettera.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
     },
     ready: () => true
@@ -1030,7 +1033,7 @@ print(eta)</pre>
       </div>`;
     },
     mount() { mountOptions("trova-errore", "Trovare l'errore: nome scritto male (etaa)", {
-      right: "<b>Trovato!</b> Il nome salvato è <code>eta</code>, ma il programma cerca <code>etaa</code>, che non esiste: come un contatto mai salvato in rubrica. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.",
+      right: "<b>Trovato!</b> Nella memoria il nome è <code>eta</code>, ma il programma cerca <code>etaa</code>, che non c'è nella memoria del computer. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.",
       wrong1: "<b>Questa riga va bene:</b> collega il nome eta al valore 30. L'errore è nell'altra riga: guarda bene il nome usato in print."
     }); },
     ready: () => stepDone
@@ -1042,7 +1045,7 @@ print(eta)</pre>
       return `<h2>Spiegazione: aggiornare un valore</h2>
       <p>Spesso vuoi partire dal valore già collegato a un nome e cambiarlo. Esempio: i punti di un gioco che aumentano. In Python si scrive così:</p>
       <pre class="code">punti = punti + 10</pre>
-      <p>Leggila da destra a sinistra: <b>prendi il valore attuale di punti, aggiungi 10, e collega punti a questo nuovo valore</b>. Se punti valeva 0, dopo questa riga vale 10. Il nome resta punti, come un contatto in rubrica a cui cambi il numero.</p>
+      <p>Leggila da destra a sinistra: <b>prendi il valore attuale di punti, aggiungi 10, e collega punti a questo nuovo valore</b>. Se punti valeva 0, dopo questa riga vale 10. Il nome resta punti, nella memoria il nuovo valore sostituisce il vecchio.</p>
       <p>E l'ordine delle righe conta: il computer le esegue una dopo l'altra, dall'alto in basso. Non puoi aggiungere punti a un nome che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
     },
@@ -1054,7 +1057,7 @@ print(eta)</pre>
       return `<h2>Simulazione: i punti che crescono</h2>
       <p>Premi <b>Aggiungi 10 punti</b> qualche volta e guarda il valore collegato al nome punti, il codice e il risultato muoversi insieme.</p>
       <div class="demo-stage">
-        <div class="contact-card"><div class="var-name">punti</div><div class="var-value" id="demoPoints">0</div><div class="var-label">valore attuale</div></div>
+        <div class="memory-card"><div class="var-name">punti</div><div class="var-value" id="demoPoints">0</div><div class="var-label">valore attuale</div></div>
         <pre class="code">punti = punti + 10\nprint(punti)</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoPointsOut">0</span></div>
         <p><button type="button" class="btn primary" id="demoAdd">+ Aggiungi 10 punti</button></p>
@@ -1085,10 +1088,10 @@ print(eta)</pre>
   },
   {
     kind: "spiegazione", skipTo: 21,
-    practice: ["Prova veloce: x = 2, poi x = 9, poi print(x). Cosa mostra?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: x è collegato solo a 9, come un contatto con un solo numero alla volta."],
+    practice: ["Prova veloce: x = 2, poi x = 9, poi print(x). Cosa mostra?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: x è collegato solo a 9, nella memoria, per quel nome, resta un solo valore alla volta."],
     render() {
       return `<h2>Spiegazione: un solo valore alla volta</h2>
-      <p>Un nome è collegato a <b>un solo valore alla volta</b>: l'ultimo che gli hai collegato. Come un contatto in rubrica ha un numero alla volta: se lo cambi, il vecchio numero sparisce e resta il nuovo. Non si sommano.</p>
+      <p>Un nome è collegato a <b>un solo valore alla volta</b>: l'ultimo che gli hai collegato. Nella memoria, per quel nome, c'è un solo valore alla volta: se lo cambi, il vecchio valore sparisce e resta il nuovo. Non si sommano.</p>
       <pre class="code">x = 5\nx = 8\nprint(x)</pre>
       <p>Alla fine x è collegato solo a 8. Per sommare davvero dovresti scrivere <code>x = x + 8</code>, come hai visto con i punti.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
@@ -1101,7 +1104,7 @@ print(eta)</pre>
       return `<h2>Simulazione: il valore viene sostituito</h2>
       <p>Premi <b>Passo successivo</b> e guarda il valore collegato al nome x mentre il programma esegue una riga alla volta.</p>
       <div class="demo-stage">
-        <div class="contact-card"><div class="var-name">x</div><div class="var-value" id="demoX">?</div><div class="var-label" id="demoXLabel">nome non ancora creato</div></div>
+        <div class="memory-card"><div class="var-name">x</div><div class="var-value" id="demoX">?</div><div class="var-label" id="demoXLabel">nome non ancora creato</div></div>
         <pre class="code" id="demoXCode">x = 5\nx = 8\nprint(x)</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoXOut">— niente, per ora —</span></div>
         <p><button type="button" class="btn primary" id="demoNext">Passo successivo →</button></p>
@@ -1130,7 +1133,7 @@ print(eta)</pre>
   {
     exercise: true,
     exerciseId: "prevedi-risultato",
-    hint: "x prima è collegato a 5, poi lo colleghi a 8: il vecchio valore viene sostituito, come cambiare il numero di un contatto.",
+    hint: "x prima è collegato a 5, poi lo colleghi a 8: il vecchio valore viene sostituito, nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.",
     render() {
       return `<h2>Ultima prova: cosa mostra il computer?</h2>
       <pre class="code">x = 5\nx = 8\nprint(x)</pre>
@@ -1172,7 +1175,7 @@ print(eta)</pre>
     },
     mount() { mountOptions("test-1", "Test finale 1: creare una variabile", {
       right: "<b>Giusto!</b> Nome a sinistra, segno =, valore a destra: punti = 15.",
-      wrong1: "<b>Non ancora.</b> Il nome va a sinistra dell'uguale, il valore a destra, come nome e numero di un contatto.",
+      wrong1: "<b>Non ancora.</b> Il nome va a sinistra dell'uguale, il valore a destra, nome a sinistra e valore a destra nella memoria del computer.",
       wrong2: "<b>Non ancora.</b> print mostra un valore, ma qui il nome punti non esiste ancora: prima va collegato a un valore con =."
     }); },
     ready: () => stepDone
@@ -1191,7 +1194,7 @@ print(eta)</pre>
   },
   {
     exercise: true, test: true, exerciseId: "test-3",
-    hint: "Confronta il nome dentro print con il nome salvato: devono essere identici, lettera per lettera.",
+    hint: "Confronta il nome dentro print con il nome nella memoria: devono essere identici, lettera per lettera.",
     render() {
       return `<h2>Test · Domanda 3 di 5</h2>
       <p>Questo programma si blocca. Tocca la riga con l'errore.</p>
@@ -1202,7 +1205,7 @@ print(eta)</pre>
       </div>`;
     },
     mount() { mountOptions("test-3", "Test finale 3: trovare l'errore nel nome", {
-      right: "<b>Trovato!</b> Il nome salvato è punti, ma il programma cerca puntii, che non esiste: come un contatto mai salvato.",
+      right: "<b>Trovato!</b> Nella memoria il nome è punti, ma il programma cerca puntii, che non c'è nella memoria del computer.",
       wrong1: "<b>Questa riga va bene:</b> collega il nome punti al valore 15. Guarda il nome usato in print.",
       wrong2: "<b>Questa riga va bene:</b> aggiorna punti aggiungendo 5. L'errore è nel nome dentro print."
     }); },
@@ -1353,17 +1356,17 @@ function playgroundErrorText(err) {
   const en = state.lang === "en";
   const line = en ? "Line " + err.line + ": " : "Riga " + err.line + ": ";
   const msgs = en ? {
-    unknownName: "the name «" + err.name + "» does not exist yet: it is like a contact that was never saved in your address book. First link it to a value, for example " + err.name + " = 30. If instead you meant the word itself, put it in quotes: \"" + err.name + "\".",
+    unknownName: "the name «" + err.name + "» is not in the computer's memory. First link it to a value so the computer remembers it, for example " + err.name + " = 30. If instead you meant the word itself, put it in quotes: \"" + err.name + "\".",
     missingEquals: "the = sign is missing. To link a name to a value you write: name, =, value. For example: eta = 30.",
-    missingQuotes: "words (text) go in quotes. For example: nome = \"Marco\" or print(\"Ciao\"). Without quotes the computer looks for a name, like a contact in your address book.",
+    missingQuotes: "words (text) go in quotes. For example: nome = \"Marco\" or print(\"Ciao\"). Without quotes the computer looks for a name in its memory; with quotes it takes the word as it is.",
     missingParens: "print needs brackets: print(eta) or print(\"Ciao\"). The thing to show goes inside the brackets.",
     missingValue: "a value is missing. After = goes the value to link, for example eta = 30; inside print(...) goes what to show.",
     typeError: "you cannot add a number and a word together. Numbers add to numbers, words join to words (both in quotes).",
     badLine: "I cannot run this line yet. For now I understand lines like: eta = 30, nome = \"Marco\", punti = punti + 10, print(eta), print(\"Ciao\")."
   } : {
-    unknownName: "il nome «" + err.name + "» non esiste ancora: è come un contatto mai salvato in rubrica. Prima collegalo a un valore, per esempio " + err.name + " = 30. Se invece volevi proprio la parola, mettila tra virgolette: \"" + err.name + "\".",
+    unknownName: "il nome «" + err.name + "» non c'è nella memoria del computer. Prima collegalo a un valore, così il computer lo ricorda, per esempio " + err.name + " = 30. Se invece volevi proprio la parola, mettila tra virgolette: \"" + err.name + "\".",
     missingEquals: "manca il segno =. Per collegare un nome a un valore si scrive: nome, =, valore. Per esempio: eta = 30.",
-    missingQuotes: "le parole (il testo) vanno tra virgolette. Per esempio: nome = \"Marco\" oppure print(\"Ciao\"). Senza virgolette il computer cerca un nome, come un contatto in rubrica.",
+    missingQuotes: "le parole (il testo) vanno tra virgolette. Per esempio: nome = \"Marco\" oppure print(\"Ciao\"). Senza virgolette il computer cerca un nome nella sua memoria; con le virgolette prende la parola così com'è.",
     missingParens: "print vuole le parentesi: print(eta) oppure print(\"Ciao\"). Dentro le parentesi va la cosa da mostrare.",
     missingValue: "manca un valore. Dopo l'= va il valore da collegare, per esempio eta = 30; dentro print(...) va la cosa da mostrare.",
     typeError: "non puoi sommare un numero e una parola. I numeri si sommano ai numeri, le parole si uniscono alle parole (entrambe tra virgolette).",
@@ -1496,12 +1499,12 @@ function validateFreeAssignment(raw) {
   if (res.error) return codeErrorFeedback(res);
   const names = assignedNames(raw);
   if (!names.length) return { ok: false, html: en
-    ? "<b>Your code is correct</b>, but here the exercise asks you to link a name to a value, like saving a contact in your address book: name on the left, = sign, value on the right. For example eta = 30 or nome = \"Gianmarco\".<br><b>Try again:</b> write a line like that and press Check again."
-    : "<b>Il codice è corretto</b>, ma qui l'esercizio chiede di collegare un nome a un valore, come salvi un contatto in rubrica: nome a sinistra, segno =, valore a destra. Per esempio eta = 30 oppure nome = \"Gianmarco\".<br><b>Riprova:</b> scrivi una riga così e premi di nuovo Verifica." };
+    ? "<b>Your code is correct</b>, but here the exercise asks you to link a name to a value, so the computer remembers it in its memory: name on the left, = sign, value on the right. For example eta = 30 or nome = \"Gianmarco\".<br><b>Try again:</b> write a line like that and press Check again."
+    : "<b>Il codice è corretto</b>, ma qui l'esercizio chiede di collegare un nome a un valore, così il computer lo ricorda nella sua memoria: nome a sinistra, segno =, valore a destra. Per esempio eta = 30 oppure nome = \"Gianmarco\".<br><b>Riprova:</b> scrivi una riga così e premi di nuovo Verifica." };
   const name = names[names.length - 1];
   return { ok: true, html: en
-    ? "<b>Correct!</b> You linked the name <code>" + escapeHtml(name) + "</code> to the value <b>" + displayValue(res.env[name]) + "</b>, like saving a contact in your address book. Different from the example is fine: what matters is that it is correct, and it is."
-    : "<b>Giusto!</b> Hai collegato il nome <code>" + escapeHtml(name) + "</code> al valore <b>" + displayValue(res.env[name]) + "</b>, come salvi un contatto in rubrica. Diverso dall'esempio va benissimo: l'importante è che sia corretto, e lo è." };
+    ? "<b>Correct!</b> You linked the name <code>" + escapeHtml(name) + "</code> to the value <b>" + displayValue(res.env[name]) + "</b>, so the computer remembers it in its memory. Different from the example is fine: what matters is that it is correct, and it is."
+    : "<b>Giusto!</b> Hai collegato il nome <code>" + escapeHtml(name) + "</code> al valore <b>" + displayValue(res.env[name]) + "</b>, così il computer lo ricorda nella sua memoria. Diverso dall'esempio va benissimo: l'importante è che sia corretto, e lo è." };
 }
 // Esercizio libero: qualsiasi print(...) corretto che mostra qualcosa.
 function validateFreePrint(raw) {
@@ -1799,11 +1802,11 @@ const TUTOR_QA = [
   ["Cos'è il codice?",
    "Sono le istruzioni scritte, riga per riga. Si legge dall'alto in basso, perché è in quell'ordine che il computer le esegue."],
   ["Cos'è una variabile, in parole semplici?",
-   "È un nome che dai a un valore per farlo ricordare al computer, come un contatto in rubrica: il nome «Mamma» è collegato a un numero. Quando usi il nome, il computer ritrova il valore collegato. Se cambi il valore, il nome resta ma il valore è nuovo."],
+   "È un nome che dai a un valore perché il computer lo ricordi nella sua memoria. eta = 34 significa: «computer, nella tua memoria ricorda che eta vale 34». Quando usi il nome, il computer cerca nella memoria e ritrova il valore. Se cambi il valore, nella memoria il nuovo sostituisce il vecchio e il nome resta lo stesso."],
   ["Perché = non significa «uguale»?",
-   "In Python = è un'azione: «collega questo nome a questo valore», cioè «ricorda che eta vale 30». A sinistra c'è il nome, a destra il valore. Per chiedere «sono uguali?» si usa ==, con due segni: lo vedrai nelle prossime lezioni."],
+   "In Python = è un'azione: «collega questo nome a questo valore», cioè «nella tua memoria ricorda che eta vale 30». A sinistra c'è il nome, a destra il valore. Per chiedere «sono uguali?» si usa ==, con due segni: lo vedrai nelle prossime lezioni."],
   ["A cosa serve print()?",
-   "Print è inglese e vuol dire «mostra sullo schermo». print(eta) vuol dire «mostrami il valore collegato al nome eta». Senza print, il programma lavora in silenzio e tu non vedi niente."],
+   "Print è inglese e vuol dire «mostra sullo schermo». print(eta) vuol dire «cerca eta nella memoria e mostrami il suo valore». print non salva niente nella memoria: guarda soltanto. Senza virgolette un nome va cercato nella memoria; con le virgolette, print(\"eta\") mostra la parola eta così com'è. Senza print, il programma lavora in silenzio e tu non vedi niente."],
   ["Se sbaglio un esercizio, cosa succede?",
    "Niente di grave: l'app ti spiega perché e ti fa riprovare subito. L'esercizio finisce in «Da ripassare» nella home, così lo rivedi finché non lo fai giusto al primo colpo. Sbagliare qui è parte del metodo."]
 ];
