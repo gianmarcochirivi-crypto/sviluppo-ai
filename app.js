@@ -36,6 +36,13 @@ const ORDER_LINES = ["punti = 0", "punti = punti + 10", "print(punti)"];
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem(STATE_KEY) || "{}");
+    // Migrazione: aggiunti 4 passi introduttivi all'inizio della Lezione 1.
+    // Una ripresa salvata prima (senza campo v) va spostata in avanti di 4
+    // passi, così si riprende dallo stesso punto e non si perde niente.
+    if (raw.resume && !raw.resume.v && typeof raw.resume.step === "number") {
+      raw.resume.step += 4;
+      raw.resume.v = 2;
+    }
     return { completed: !!raw.completed, errors: raw.errors || {}, best: raw.best || 0,
              xp: raw.xp || 0, streak: raw.streak || 0, lastDay: raw.lastDay || null,
              dailyXp: raw.dailyXp || 0, dailyDay: raw.dailyDay || null,
@@ -86,7 +93,6 @@ const I18N_EN = [
 ["Inizia la lezione 1", "Start lesson 1"],
 ["Ricomincia da capo", "Start over"],
 ["Lezione 1:", "Lesson 1:"],
-["Le variabili — scatole con un nome", "Variables — boxes with a name"],
 ["Da ripassare", "To review"],
 ["Qui finiscono in automatico gli esercizi che sbagli, così li rivedi finché non li fai giusti.", "Exercises you get wrong end up here automatically, so you can review them until you get them right."],
 ["Rifai questo esercizio →", "Redo this exercise →"],
@@ -99,10 +105,7 @@ const I18N_EN = [
 ["LEZIONE 1 COMPLETATA", "LESSON 1 COMPLETED"],
 ["Hai usato la tua prima variabile. 🎉", "You used your first variable. 🎉"],
 ["Cosa hai imparato", "What you learned"],
-["è una scatola con un nome: dentro ci metti un valore.", "is a box with a name: you put a value inside it."],
-["metti un valore nella scatola:", "you put a value in the box:"],
-["mostri cosa c'è dentro.", "you show what is inside."],
-["Se cambi il valore nella scatola, il programma usa il nuovo valore.", "If you change the value in the box, the program uses the new value."],
+["mostri il valore collegato a quel nome.", "you show what is inside."],
 ["Questa è solo la prima lezione di prova. Provala con calma: se ti piace il metodo, dimmi", "This is only the first trial lesson. Try it calmly: if you like the method, tell me"],
 ["in chat e costruisco il resto del Livello 1. Se qualcosa non è chiaro o non ti convince, dimmi cosa cambiare.", "in the chat and I will build the rest of Level 1. If something is not clear or does not convince you, tell me what to change."],
 ["Torna alla home", "Back to home"],
@@ -120,18 +123,11 @@ const I18N_EN = [
 ["Esatto, continua così!", "Exactly, keep it up!"],
 ["Bravissimo, un passo alla volta!", "Well done, one step at a time!"],
 ["Perfetto! Il robot è fiero di te 🤖", "Perfect! The robot is proud of you 🤖"],
-["Prova veloce: in eta = 30, qual è il nome della scatola?", "Quick check: in eta = 30, what is the name of the box?"],
-["Il nome è eta: è l'etichetta sulla scatola. 30 è il valore dentro.", "The name is eta: it is the label on the box. 30 is the value inside."],
-["Una variabile è una scatola con un nome", "A variable is a box with a name"],
-["Immagina una scatola. Sopra ci scrivi un nome, dentro ci metti un valore. In Python si scrive così:", "Imagine a box. You write a name on it, and put a value inside. In Python you write it like this:"],
-["nome della scatola ↑ · valore dentro ↓", "box name ↑ · value inside ↓"],
 ["non significa \"uguale\" come in matematica. Significa:", "does not mean \"equal\" as in maths. It means:"],
-["metti il valore nella scatola", "put the value in the box"],
 ["E per mostrare cosa c'è dentro si usa", "And to show what is inside, you use"],
 ["IL COMPUTER MOSTRA", "THE COMPUTER SHOWS"],
 ["Simulazione: cambia il valore", "Simulation: change the value"],
 ["Tocca", "Tap"],
-["e guarda cosa succede al codice e al risultato. La scatola resta la stessa, cambia solo il valore dentro.", "and watch what happens to the code and the result. The box stays the same, only the value inside changes."],
 ["tocca i pulsanti per cambiare il valore", "tap the buttons to change the value"],
 ["Diminuisci il valore", "Decrease the value"],
 ["Aumenta il valore", "Increase the value"],
@@ -139,19 +135,12 @@ const I18N_EN = [
 ["Scegli il valore di eta", "Choose the value of eta"],
 ["Quando hai provato, premi Continua.", "When you have tried, press Continue."],
 ["Completa il codice", "Complete the code"],
-["Vuoi creare la scatola", "You want to create the box"],
 ["e metterci dentro il numero 30. Cosa manca?", "and put the number 30 inside it. What is missing?"],
-["Nella scatola vuoi mettere un numero. Quale opzione è un numero?", "You want to put a number in the box. Which option is a number?"],
-["mette il numero 30 nella scatola chiamata eta.", "puts the number 30 in the box called eta."],
-["dice di mettere nella scatola il suo stesso contenuto, ma la scatola è appena nata ed è vuota. Serve un valore vero: un numero.", "says to put its own contents in the box, but the box has just been created and is empty. You need a real value: a number."],
-["serve a mostrare, non è un valore da mettere nella scatola. Qui serve il numero.", "is for showing things, it is not a value to put in the box. Here you need the number."],
 ["Completare il codice: eta = 30", "Complete the code: eta = 30"],
-["Prova veloce: quale riga crea la scatola eta con dentro 30?", "Quick check: which line creates the box eta with 30 inside?"],
 ["La forma è: nome, segno =, valore. Il valore va a destra dell'uguale.", "The form is: name, = sign, value. The value goes to the right of the equals sign."],
 ["Spiegazione: scrivere il codice tu", "Explanation: writing the code yourself"],
 ["Finora hai toccato opzioni già pronte. Ora scrivi tu una riga di codice vera, con la tastiera.", "So far you have tapped ready-made options. Now you write a real line of code yourself, with the keyboard."],
 ["La riga è sempre la stessa forma:", "The line always has the same form:"],
-["nome della scatola, segno =, valore", "box name, = sign, value"],
 ["Gli spazi intorno al segno", "The spaces around the"],
 ["non contano:", "sign do not matter:"],
 ["vanno bene uguale. Conta invece scrivere il nome giusto e il valore giusto.", "are both fine. What matters is writing the right name and the right value."],
@@ -160,12 +149,10 @@ const I18N_EN = [
 ["Guarda la riga comporsi pezzo per pezzo: premi", "Watch the line being built piece by piece: press"],
 ["Passo successivo", "Next step"],
 ["Premi Passo successivo per iniziare.", "Press Next step to begin."],
-["Prima il nome della scatola: eta", "First the name of the box: eta"],
 ["Poi il segno = : metti dentro", "Then the = sign: put it inside"],
 ["Infine il valore: 30. Riga completa!", "Finally the value: 30. Line complete!"],
 ["✓ Fatto", "✓ Done"],
 ["Scrivi tu il codice", "Write the code yourself"],
-["Crea la scatola", "Create the box"],
 ["e mettici dentro il numero", "and put the number"],
 [". Scrivi la riga qui sotto, poi premi", "inside it. Write the line below, then press"],
 ["Scrivi qui il codice", "Write the code here"],
@@ -173,11 +160,7 @@ const I18N_EN = [
 ["Verifica", "Check"],
 ["Scrivi tre pezzi in fila: il nome eta, il segno =, il numero 30. Gli spazi non contano.", "Write three pieces in a row: the name eta, the = sign, the number 30. Spaces do not matter."],
 ["Hai scritto tu la riga", "You wrote the line"],
-[": nome della scatola, segno =, valore. È codice vero, lo stesso che scriveresti in Python.", ": box name, = sign, value. It is real code, the same you would write in Python."],
-["Non hai scritto niente: scrivi il nome della scatola, il segno = e il numero 30.", "You have not written anything: write the box name, the = sign and the number 30."],
 ["Manca il segno", "The"],
-[": è lui che mette il valore nella scatola. Forma: nome, =, valore.", "sign is missing: it is what puts the value in the box. Form: name, =, value."],
-["Il nome della scatola deve essere", "The name of the box must be"],
 [", scritto esattamente così, prima del segno =.", ", written exactly like that, before the = sign."],
 ["Il 30 qui è un numero, va senza virgolette: le virgolette servono per i testi, li vedrai presto.", "Here 30 is a number, so no quotes: quotes are for text, you will see them soon."],
 ["Il valore deve essere il numero", "The value must be the number"],
@@ -186,101 +169,63 @@ const I18N_EN = [
 ["Prova veloce: eta contiene 30. Cosa mostra print(eta)?", "Quick check: eta contains 30. What does print(eta) show?"],
 ["La parola eta", "The word eta"],
 ["Un errore", "An error"],
-["Senza virgolette, print mostra il valore dentro la scatola: 30.", "Without quotes, print shows the value inside the box: 30."],
 ["Spiegazione: mostrare il contenuto", "Explanation: showing the contents"],
-["Creare la scatola non basta: per vedere cosa c'è dentro usi", "Creating the box is not enough: to see what is inside you use"],
-["con il nome della scatola tra parentesi.", "with the name of the box in brackets."],
 ["Attenzione alla differenza:", "Mind the difference:"],
-["mostra il valore dentro la scatola (30), mentre", "shows the value inside the box (30), while"],
 ["con le virgolette mostrerebbe la parola eta. Le virgolette significano testo letterale.", "with quotes would show the word eta. Quotes mean literal text."],
 ["Simulazione: con e senza virgolette", "Simulation: with and without quotes"],
 ["Premi i due pulsanti e guarda la differenza nel risultato.", "Press the two buttons and look at the difference in the result."],
 ["— scegli cosa eseguire —", "— choose what to run —"],
-["30  (il valore dentro la scatola)", "30  (the value inside the box)"],
 ["eta  (la parola, perché ci sono le virgolette)", "eta  (the word, because of the quotes)"],
 ["contiene già 30. Scrivi la riga per", "already contains 30. Write the line to"],
 ["mostrare il suo contenuto", "show its contents"],
 [", poi premi", ", then press"],
-["Scrivi print, poi tra parentesi il nome della scatola: eta, senza virgolette.", "Write print, then the name of the box in brackets: eta, without quotes."],
-["mostra il valore dentro la scatola: il computer mostrerebbe 30.", "shows the value inside the box: the computer would show 30."],
-["Non hai scritto niente: serve il comando per mostrare, con il nome della scatola tra parentesi.", "You have not written anything: you need the command for showing, with the name of the box in brackets."],
-["Hai usato le virgolette: così il computer mostra la parola, non il valore. Il nome della scatola va senza virgolette.", "You used quotes: that way the computer shows the word, not the value. The box name goes without quotes."],
 ["Per mostrare qualcosa si usa", "To show something you use"],
-[", con il nome della scatola tra parentesi.", ", with the name of the box in brackets."],
-["Mancano le parentesi: il nome della scatola va tra parentesi, subito dopo print.", "The brackets are missing: the name of the box goes in brackets, right after print."],
-["Tra parentesi deve esserci esattamente il nome della scatola:", "Inside the brackets there must be exactly the name of the box:"],
 ["Scrivere il codice: print(eta)", "Write the code: print(eta)"],
-["Prova veloce: la scatola si chiama punti. Cosa succede con print(punto)?", "Quick check: the box is called punti. What happens with print(punto)?"],
-["Errore: la scatola punto non esiste", "Error: the box punto does not exist"],
 ["Mostra i punti", "It shows the points"],
 ["Mostra 0", "It shows 0"],
-["Il nome deve essere identico: punto e punti sono due scatole diverse per il computer.", "The name must be identical: punto and punti are two different boxes for the computer."],
 ["Spiegazione: il nome deve essere identico", "Explanation: the name must be identical"],
-["Quando crei una scatola, il computer registra il suo nome esatto. Quando poi la cerchi, deve trovare", "When you create a box, the computer records its exact name. When you later look for it, it must find"],
 ["lo stesso nome, lettera per lettera", "the same name, letter by letter"],
-["Se scrivi il nome anche solo un po' diverso, per il computer è un'altra scatola, che non esiste: il programma si blocca con un errore. Non è cattiveria: il computer non indovina, esegue alla lettera.", "If you write the name even slightly differently, for the computer it is another box, which does not exist: the program stops with an error. It is not being mean: the computer does not guess, it follows instructions to the letter."],
 ["Simulazione: cosa succede con un nome sbagliato", "Simulation: what happens with a wrong name"],
 ["Guarda la simulazione: premi", "Watch the simulation: press"],
 ["Esegui", "Run"],
 ["e osserva cosa fa il computer quando il nome è scritto male. Poi correggi e riesegui.", "and see what the computer does when the name is written wrong. Then fix it and run again."],
 ["— premi Esegui —", "— press Run —"],
-["ERRORE: la scatola etaa non esiste", "ERROR: the box etaa does not exist"],
 ["Correggi il nome in eta ed esegui", "Fix the name to eta and run"],
 ["✓ Funziona", "✓ It works"],
 ["Trova l'errore", "Find the error"],
 ["Questo programma si blocca con un errore. Tocca la riga sbagliata.", "This program stops with an error. Tap the wrong line."],
-["Confronta il nome della scatola con il nome usato in print: sono identici, lettera per lettera?", "Compare the name of the box with the name used in print: are they identical, letter by letter?"],
 ["Trovato!", "Found it!"],
-["La scatola si chiama", "The box is called"],
 [", ma il programma cerca", ", but the program looks for"],
 [", che non esiste. Il computer è preciso: una lettera in più e non capisce più. È l'errore più comune di chi inizia, succede a tutti.", ", which does not exist. The computer is precise: one extra letter and it no longer understands. It is the most common beginner's error, it happens to everyone."],
 ["Questa riga va bene:", "This line is fine:"],
-["crea la scatola eta con dentro 30. L'errore è nell'altra riga: guarda bene il nome usato in print.", "it creates the box eta with 30 inside. The error is in the other line: look closely at the name used in print."],
 ["Trovare l'errore: nome scritto male (etaa)", "Find the error: name written wrong (etaa)"],
 ["Prova veloce: punti vale 0, poi punti = punti + 10. Quanto vale punti?", "Quick check: punti is 0, then punti = punti + 10. What is punti now?"],
-["Prendi il valore attuale (0), aggiungi 10 e rimetti il risultato nella scatola: 10.", "Take the current value (0), add 10 and put the result back in the box: 10."],
 ["Spiegazione: aggiornare un valore", "Explanation: updating a value"],
-["Spesso vuoi partire dal valore che c'è già nella scatola e modificarlo. In Python si scrive così:", "Often you want to start from the value already in the box and change it. In Python you write it like this:"],
 ["Leggila da destra a sinistra:", "Read it from right to left:"],
-["prendi il valore attuale di punti, aggiungi 10, rimetti il risultato nella stessa scatola", "take the current value of punti, add 10, put the result back in the same box"],
 [". Se punti valeva 0, dopo questa riga vale 10.", ". If punti was 0, after this line it is 10."],
-["E l'ordine delle righe conta: il computer le esegue una dopo l'altra, dall'alto in basso. Non puoi aggiungere punti a una scatola che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.", "And the order of the lines matters: the computer runs them one after another, top to bottom. You cannot add points to a box that does not exist yet, and showing the result before calculating it makes no sense."],
 ["Simulazione: i punti che crescono", "Simulation: points growing"],
 ["Premi", "Press"],
 ["Aggiungi 10 punti", "Add 10 points"],
-["qualche volta e guarda la scatola, il codice e il risultato muoversi insieme.", "a few times and watch the box, the code and the result move together."],
 ["valore attuale", "current value"],
 ["Riordina i passaggi", "Put the steps in order"],
 ["Un gioco assegna punti. Metti le righe nell'ordine giusto con le frecce ↑, poi premi", "A game awards points. Put the lines in the right order with the ↑ arrows, then press"],
-["Prima crei la scatola con 0 punti, poi aggiungi 10, solo alla fine mostri il risultato.", "First you create the box with 0 points, then you add 10, and only at the end you show the result."],
 ["Sposta su", "Move up"],
 ["Riordinare i passaggi dei punti", "Put the points steps in order"],
 ["Ordine giusto!", "Right order!"],
-["Prima crei la scatola con 0, poi aggiungi 10 (", "First you create the box with 0, then you add 10 ("],
-["significa: prendi il valore attuale, aggiungi 10 e rimetti il risultato nella scatola), infine mostri 10.", "means: take the current value, add 10 and put the result back in the box), finally you show 10."],
 ["Ordine non ancora giusto.", "Order not right yet."],
-["Pensa alla storia: la scatola deve esistere prima di aggiungere punti, e il risultato si mostra alla fine. Sposta le righe e verifica di nuovo.", "Think of the story: the box must exist before you add points, and the result is shown at the end. Move the lines and check again."],
 ["Prova veloce: x = 2, poi x = 9, poi print(x). Cosa mostra?", "Quick check: x = 2, then x = 9, then print(x). What does it show?"],
-["Il nuovo valore sostituisce il vecchio: nella scatola resta solo 9.", "The new value replaces the old one: only 9 remains in the box."],
 ["Spiegazione: un solo valore alla volta", "Explanation: only one value at a time"],
-["Una scatola contiene", "A box contains"],
 ["un solo valore alla volta", "only one value at a time"],
 [": l'ultimo che ci hai messo. Se ci metti un nuovo valore, il vecchio sparisce, non si somma.", ": the last one you put in. If you put in a new value, the old one disappears, it is not added."],
-["Alla fine nella scatola x c'è solo 8. Per sommare davvero dovresti scrivere", "In the end, box x contains only 8. To really add, you would write"],
 [", come hai visto con i punti.", ", as you saw with the points."],
 ["Simulazione: il valore viene sostituito", "Simulation: the value is replaced"],
-["e guarda la scatola x mentre il programma esegue una riga alla volta.", "and watch box x while the program runs one line at a time."],
-["scatola non ancora creata", "box not created yet"],
 ["— niente, per ora —", "— nothing, for now —"],
 ["dopo x = 5", "after x = 5"],
 ["dopo x = 8: il 5 è sparito, sostituito", "after x = 8: the 5 has disappeared, replaced"],
 ["print(x) mostra l'ultimo valore: 8", "print(x) shows the last value: 8"],
 ["✓ Fine della simulazione", "✓ End of the simulation"],
 ["Ultima prova: cosa mostra il computer?", "Last check: what does the computer show?"],
-["La scatola x prima contiene 5, poi ci metti 8: il vecchio valore viene sostituito.", "Box x first contains 5, then you put 8 in: the old value is replaced."],
-["Nella scatola x prima c'è 5, poi metti 8 e il 5 sparisce: una scatola contiene un solo valore alla volta, l'ultimo che ci hai messo.", "In box x there is first 5, then you put 8 and the 5 disappears: a box contains only one value at a time, the last one you put in."],
 ["Il 5 c'era all'inizio, ma poi", "The 5 was there at the start, but then"],
-["lo ha sostituito. La scatola contiene sempre l'ultimo valore.", "replaced it. The box always contains the last value."],
 ["non aggiunge 8 al vecchio valore: lo sostituisce. Per aggiungere si scrive", "does not add 8 to the old value: it replaces it. To add, you write"],
 [", lo vedrai presto.", ", you will see it soon."],
 ["Prevedere il risultato: il valore viene sostituito", "Predict the result: the value is replaced"],
@@ -295,37 +240,19 @@ const I18N_EN = [
 ["Test · Domanda 3 di 5", "Test · Question 3 of 5"],
 ["Test · Domanda 4 di 5", "Test · Question 4 of 5"],
 ["Test · Domanda 5 di 5", "Test · Question 5 of 5"],
-["Quale riga crea la scatola", "Which line creates the box"],
 ["con dentro il numero 15?", "with the number 15 inside?"],
-["La forma è: nome della scatola, segno =, valore. print serve a mostrare, non a creare.", "The form is: box name, = sign, value. print is for showing, not for creating."],
-["Nome della scatola, segno =, valore: punti = 15.", "Box name, = sign, value: punti = 15."],
-["Il nome della scatola va a sinistra dell'uguale, il valore a destra.", "The name of the box goes to the left of the equals sign, the value to the right."],
-["print mostra il contenuto, ma qui la scatola non esiste ancora: prima va creata con =.", "print shows the contents, but here the box does not exist yet: first it must be created with =."],
 ["Test finale 1: creare una variabile", "Final test 1: create a variable"],
 ["contiene 15. Scrivi tu la riga per", "contains 15. Write the line to"],
-["Il comando per mostrare è print, con il nome della scatola tra parentesi e senza virgolette.", "The command for showing is print, with the name of the box in brackets and without quotes."],
-["print(punti) mostra il valore dentro la scatola: 15.", "print(punti) shows the value inside the box: 15."],
 ["Con le virgolette mostreresti la parola punti, non il valore. Il nome va senza virgolette.", "With quotes you would show the word punti, not the value. The name goes without quotes."],
-["Serve print con il nome della scatola tra parentesi: print(punti).", "You need print with the name of the box in brackets: print(punti)."],
 ["Test finale 2: scrivere print(punti)", "Final test 2: write print(punti)"],
 ["Questo programma si blocca. Tocca la riga con l'errore.", "This program stops. Tap the line with the error."],
-["Confronta il nome dentro print con il nome della scatola creata: devono essere identici, lettera per lettera.", "Compare the name inside print with the name of the box you created: they must be identical, letter by letter."],
-["La scatola si chiama punti, ma il programma cerca puntii, che non esiste.", "The box is called punti, but the program looks for puntii, which does not exist."],
-["crea la scatola punti con dentro 15. Guarda il nome usato in print.", "it creates the box punti with 15 inside. Look at the name used in print."],
 ["aggiorna punti aggiungendo 5. L'errore è nel nome dentro print.", "it updates punti by adding 5. The error is in the name inside print."],
 ["Test finale 3: trovare l'errore nel nome", "Final test 3: find the error in the name"],
 ["Cosa mostra il computer?", "What does the computer show?"],
-["Segui le righe in ordine: y parte da 4, poi y = y + 1 aggiorna la scatola prima della stampa.", "Follow the lines in order: y starts at 4, then y = y + 1 updates the box before printing."],
 ["y parte da 4, y = y + 1 lo porta a 5, print mostra 5.", "y starts at 4, y = y + 1 takes it to 5, print shows 5."],
 ["Il 4 è il valore iniziale, ma la seconda riga lo aggiorna prima della stampa.", "4 is the starting value, but the second line updates it before printing."],
-["y = y + 1 non mette 1 nella scatola: prende il valore attuale (4), aggiunge 1 e rimette il risultato (5).", "y = y + 1 does not put 1 in the box: it takes the current value (4), adds 1 and puts the result back (5)."],
 ["Test finale 4: prevedere il risultato", "Final test 4: predict the result"],
-["Scrivi tu la riga per creare la scatola", "Write the line to create the box"],
 ["con dentro il numero", "with the number"],
-["Nome della scatola a sinistra dell'uguale, numero a destra: eta, =, 41.", "Box name to the left of the equals sign, number to the right: eta, =, 41."],
-["eta = 41: nome della scatola, segno =, valore.", "eta = 41: box name, = sign, value."],
-["Non hai scritto niente: nome della scatola, segno =, numero 41.", "You have not written anything: box name, = sign, number 41."],
-["Manca il segno =: è lui che mette il valore nella scatola.", "The = sign is missing: it is what puts the value in the box."],
 ["Forma giusta: eta a sinistra dell'uguale, 41 a destra.", "Right form: eta to the left of the equals sign, 41 to the right."],
 ["Test finale 5: scrivere eta = 41", "Final test 5: write eta = 41"],
 ["✏️ Esercizio di prova", "✏️ Practice exercise"],
@@ -354,21 +281,222 @@ const I18N_EN = [
 ["Esercizio", "Exercise"],
 ["da rifare", "to redo"],
 ["Cos'è una variabile, in parole semplici?", "What is a variable, in simple words?"],
-["È una scatola con un nome scritto sopra. Dentro ci metti un valore (un numero, un testo...). Quando nel programma scrivi il nome, il computer guarda dentro la scatola e usa il valore che trova.", "It is a box with a name written on it. You put a value inside (a number, a text...). When you write the name in the program, the computer looks inside the box and uses the value it finds."],
 ["Perché = non significa «uguale»?", "Why does = not mean \"equal\"?"],
-["In Python = è un'azione: «metti questo valore in quella scatola». Per chiedere «sono uguali?» si usa ==, con due segni. Lo vedrai nelle prossime lezioni.", "In Python, = is an action: \"put this value in that box\". To ask \"are they equal?\" you use ==, with two signs. You will see it in the next lessons."],
 ["A cosa serve print()?", "What is print() for?"],
-["A mostrare qualcosa sullo schermo: il contenuto di una scatola, un messaggio, un risultato. Senza print, il programma lavora in silenzio e tu non vedi niente.", "To show something on the screen: the contents of a box, a message, a result. Without print, the program works in silence and you see nothing."],
 ["Se sbaglio un esercizio, cosa succede?", "What happens if I get an exercise wrong?"],
 ["Niente di grave: l'app ti spiega perché e ti fa riprovare subito. L'esercizio finisce in «Da ripassare» nella home, così lo rivedi finché non lo fai giusto al primo colpo. Sbagliare qui è parte del metodo.", "Nothing serious: the app explains why and lets you try again right away. The exercise ends up in \"To review\" on the home screen, so you see it again until you get it right on the first try. Making mistakes here is part of the method."],
 ["Una ", "A "],
 ["variabile", "variable"],
 ["Con ", "With "],
 ["Lezione 1 · 100%", "Lesson 1 · 100%"],
-["30 (il valore dentro la scatola)", "30 (the value inside the box)"],
 ["eta (la parola, perché ci sono le virgolette)", "eta (the word, because of the quotes)"],
 ["Il segno ", "The "],
-["La scatola ", "The box "]
+["Ho già capito, salta l'introduzione →", "I already get it, skip the introduction →"],
+["Le variabili — un nome collegato a un valore", "Variables — a name linked to a value"],
+["è un nome collegato a un valore, come un contatto in rubrica: il nome «Mamma» è collegato a un numero di telefono.", "is a name linked to a value, like a contact in your address book: the name \"Mum\" is linked to a phone number."],
+["colleghi un nome a un valore: a sinistra il nome, a destra il valore.", "you link a name to a value: the name on the left, the value on the right."],
+["mostri il valore collegato a quel nome.", "you show the value linked to that name."],
+["Se cambi il valore collegato al nome, il programma usa il nuovo valore: come quando cambi il numero di un contatto, il nome resta ma il numero è nuovo.", "If you change the value linked to the name, the program uses the new value: like when you change a contact's number, the name stays but the number is new."],
+["Cos'è un programma?", "What is a program?"],
+["Partiamo proprio dall'inizio, senza dare niente per scontato.", "Let's start right from the beginning, taking nothing for granted."],
+["Un", "A"],
+["programma", "program"],
+["è una", "is a"],
+["lista di istruzioni", "list of instructions"],
+["che il computer esegue", "that the computer runs"],
+["in ordine, una riga alla volta", ", in order, one line at a time"],
+[", dall'alto in basso.", ", from top to bottom."],
+["Un'", "An "],
+["istruzione", "instruction"],
+["è un singolo ordine per il computer, per esempio: «ricorda questo numero» oppure «mostra questo risultato sullo schermo».", "is a single order for the computer, for example: \"remember this number\" or \"show this result on the screen\"."],
+["Pensa a una ricetta di cucina: prima fai il passo 1, poi il passo 2, poi il passo 3. Se salti un passo o li fai in ordine sbagliato, il risultato cambia. Con il computer è uguale, con una differenza importante: il computer", "Think of a cooking recipe: first you do step 1, then step 2, then step 3. If you skip a step or do them in the wrong order, the result changes. It is the same with a computer, with one important difference: the computer"],
+["non capisce e non indovina", "does not understand and does not guess"],
+[". Fa esattamente quello che c'è scritto, anche se è sbagliato. Per questo le istruzioni vanno scritte in modo preciso.", ". It does exactly what is written, even if it is wrong. That is why instructions must be written precisely."],
+["Se è già chiaro, salta l'introduzione e vai dritto alle variabili.", "If it is already clear, skip the introduction and go straight to variables."],
+["Prova veloce: in un programma, in che ordine il computer esegue le istruzioni?", "Quick check: in a program, in what order does the computer run the instructions?"],
+["Una riga alla volta, dall'alto in basso", "One line at a time, from top to bottom"],
+["Tutte insieme nello stesso momento", "All together at the same moment"],
+["Dall'ultima alla prima", "From the last one to the first"],
+["Il computer esegue una riga alla volta, dall'alto in basso, come leggi una ricetta: prima il passo 1, poi il passo 2.", "The computer runs one line at a time, from top to bottom, like reading a recipe: first step 1, then step 2."],
+["Cos'è Python?", "What is Python?"],
+["Il computer non capisce l'italiano. Per dargli le istruzioni serve una", "The computer does not understand English. To give it instructions you need a"],
+["lingua speciale", "special language"],
+[", con parole e regole precise.", ", with precise words and rules."],
+["è una di queste lingue. Si chiama «linguaggio di programmazione», ma in parole semplici è questo:", "is one of these languages. It is called a \"programming language\", but in simple words it is this:"],
+["noi scriviamo le istruzioni in Python, e Python le fa eseguire al computer", "we write the instructions in Python, and Python makes the computer run them"],
+["Esempio di una riga in Python:", "Example of a line in Python:"],
+["Vuol dire: «computer, mostra sullo schermo la parola Ciao». Tra poco vedrai che cosa significa ogni pezzo.", "It means: \"computer, show the word Ciao on the screen\". Soon you will see what each piece means."],
+["Non devi scaricare o installare niente per questa lezione:", "You do not need to download or install anything for this lesson:"],
+["Python lo provi qui dentro l'app", ", you try Python right here inside the app"],
+[", scrivendo le righe e vedendo subito cosa fa il computer.", ", writing the lines and seeing right away what the computer does."],
+["Prova veloce: cos'è Python?", "Quick check: what is Python?"],
+["Una lingua per scrivere istruzioni per il computer", "A language for writing instructions for the computer"],
+["Un animale che programma da solo", "An animal that programs by itself"],
+["Un'app di messaggi", "A messaging app"],
+["Python è una lingua: noi scriviamo le istruzioni in Python e il computer le esegue. In questa lezione lo provi qui dentro l'app, non devi scaricare niente.", "Python is a language: we write the instructions in Python and the computer runs them. In this lesson you try it right here inside the app, you do not need to download anything."],
+["Cos'è il codice?", "What is code?"],
+["Il", "The"],
+["codice", "code"],
+["sono le istruzioni scritte,", "is the written instructions,"],
+["riga per riga", "line by line"],
+[". Ogni riga è un'istruzione, cioè un singolo ordine.", ". Each line is an instruction, that is, a single order."],
+["Il codice si legge", "Code is read"],
+["dall'alto in basso", "from top to bottom"],
+[", una riga alla volta, perché è in quell'ordine che il computer lo esegue.", ", one line at a time, because that is the order in which the computer runs it."],
+["Qui ci sono due righe: prima il computer ricorda che", "Here there are two lines: first the computer remembers that"],
+["vale 30, poi mostra quel valore sullo schermo. Non preoccuparti se ora non è tutto chiaro: nelle prossime schermate lo vediamo pezzo per pezzo, con calma.", "is 30, then it shows that value on the screen. Do not worry if it is not all clear yet: in the next screens we will look at it piece by piece, calmly."],
+["Un'ultima parola: un", "One last word: an"],
+["errore", "error"],
+["è quando il computer trova un'istruzione che non può eseguire, per esempio un nome scritto male. Si ferma e lo segnala. Succede a tutti, anche a chi programma da anni: l'importante è capire perché.", "is when the computer finds an instruction it cannot run, for example a name written wrong. It stops and reports it. It happens to everyone, even to people who have programmed for years: what matters is understanding why."],
+["Prova veloce: come si legge il codice?", "Quick check: how do you read code?"],
+["Dall'alto in basso, una riga alla volta", "From top to bottom, one line at a time"],
+["Dal basso in alto", "From bottom to top"],
+["Si legge solo l'ultima riga", "You only read the last line"],
+["Il codice si legge dall'alto in basso, una riga alla volta: è l'ordine in cui il computer esegue le istruzioni.", "Code is read from top to bottom, one line at a time: that is the order in which the computer runs the instructions."],
+["Simulazione: il computer esegue una riga alla volta", "Simulation: the computer runs one line at a time"],
+["Premi", "Press"],
+["e guarda: il computer fa una riga alla volta, dall'alto in basso.", "and watch: the computer does one line at a time, from top to bottom."],
+["Premi Passo successivo per iniziare.", "Press Next step to begin."],
+["Prima riga eseguita: il computer ricorda che eta vale 30. Sullo schermo non si vede ancora niente.", "First line run: the computer remembers that eta is 30. Nothing is visible on the screen yet."],
+["Seconda riga eseguita: il computer mostra il valore di eta, cioè 30.", "Second line run: the computer shows the value of eta, that is, 30."],
+["Prova veloce: in eta = 30, qual è il nome e qual è il valore?", "Quick check: in eta = 30, what is the name and what is the value?"],
+["Nome: eta · Valore: 30", "Name: eta · Value: 30"],
+["Nome: 30 · Valore: eta", "Name: 30 · Value: eta"],
+["Nome: print · Valore: 30", "Name: print · Value: 30"],
+["A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Come in rubrica: nome del contatto a sinistra, numero a destra.", "To the left of the equals sign is the name, eta. To the right is the value linked to that name, 30. Like in an address book: contact name on the left, number on the right."],
+["Una variabile è un nome collegato a un valore", "A variable is a name linked to a value"],
+["Prima le parole nuove, una alla volta. Una", "First the new words, one at a time. A"],
+["variabile", "variable"],
+["è un", "is a"],
+["nome che dai a un valore", "name you give to a value"],
+["per farlo ricordare al computer. Un", "so the computer remembers it. A"],
+["valore", "value"],
+["è il dato da ricordare: per esempio un numero, come 30, oppure una parola, come il nome di una persona.", "is the data to remember: for example a number, like 30, or a word, like a person's name."],
+["Pensa alla", "Think of your"],
+["rubrica del telefono", "phone address book"],
+[": il contatto «Mamma» è un nome collegato a un numero di telefono. Tu ricordi il nome, il telefono ritrova il numero. Se un giorno cambi il numero di quel contatto, il nome resta «Mamma», ma il numero collegato è nuovo.", ": the contact \"Mum\" is a name linked to a phone number. You remember the name, the phone finds the number. If one day you change that contact's number, the name stays \"Mum\", but the linked number is new."],
+["Con una variabile è uguale: dai un nome a un valore e il computer lo ricorda. In Python si scrive così:", "With a variable it is the same: you give a name to a value and the computer remembers it. In Python you write it like this:"],
+["nome ↑ · valore collegato a quel nome ↓", "name ↑ · value linked to that name ↓"],
+["Leggila così:", "Read it like this:"],
+["a sinistra dell'uguale c'è il nome", "to the left of the equals sign is the name"],
+["a destra c'è il valore", "to the right is the value"],
+["collega questo nome a questo valore", "link this name to this value"],
+[", cioè «computer, ricorda che eta vale 30».", ", that is, \"computer, remember that eta is 30\"."],
+["Il valore può anche essere una parola, per esempio il nome di una persona. Le parole vanno tra virgolette:", "The value can also be a word, for example a person's name. Words go in quotes:"],
+["Qui il nome", "Here the name"],
+["è collegato alla parola Marco, come un contatto in rubrica è collegato al suo numero.", "is linked to the word Marco, like a contact in an address book is linked to its number."],
+["Quando vuoi", "When you want to"],
+["vedere", "see"],
+["il valore collegato a un nome, usi", "the value linked to a name, you use"],
+[". La parola print è inglese e vuol dire «mostra sullo schermo»:", ". The word print is English and means \"show on the screen\":"],
+["Il nome resta lo stesso, cambia solo il valore collegato: come cambiare il numero di un contatto in rubrica.", "The name stays the same, only the linked value changes: like changing a contact's number in your address book."],
+["A destra dell'uguale va il valore collegato al nome eta: un numero. Quale opzione è un numero?", "To the right of the equals sign goes the value linked to the name eta: a number. Which option is a number?"],
+["Vuoi collegare il nome", "You want to link the name"],
+["al valore 30, come salvi un contatto in rubrica. Cosa manca a destra dell'uguale?", "to the value 30, like saving a contact in your address book. What is missing to the right of the equals sign?"],
+["collega il nome eta al valore 30: da ora il computer ricorda che eta vale 30.", "links the name eta to the value 30: from now on the computer remembers that eta is 30."],
+["collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: è come un contatto senza numero. A destra serve un valore vero: il numero 30.", "would link eta to itself, but eta has no value yet: it is like a contact with no number. To the right you need a real value: the number 30."],
+["è il comando per mostrare sullo schermo, non è un valore. A destra dell'uguale serve il valore: il numero 30.", "is the command for showing on the screen, it is not a value. To the right of the equals sign you need the value: the number 30."],
+["Prova veloce: quale riga collega il nome eta al valore 30?", "Quick check: which line links the name eta to the value 30?"],
+["La forma è: nome a sinistra, segno =, valore a destra. Come in rubrica: prima il nome del contatto, poi il suo numero.", "The form is: name on the left, = sign, value on the right. Like in an address book: first the contact name, then its number."],
+["La riga è sempre la stessa forma:", "The line always has the same form:"],
+["nome a sinistra, segno =, valore a destra", "name on the left, = sign, value on the right"],
+[". Come in rubrica: nome del contatto, poi il numero collegato.", ". Like in an address book: contact name, then the linked number."],
+["Prima il nome: eta, come il nome di un contatto in rubrica", "First the name: eta, like a contact name in your address book"],
+["Poi il segno = : collega questo nome a un valore", "Then the = sign: link this name to a value"],
+["Infine il valore: 30. Riga completa: eta è collegato a 30!", "Finally the value: 30. Line complete: eta is linked to 30!"],
+["Collega il nome", "Link the name"],
+["al valore", "to the value"],
+[", come salvi un contatto in rubrica. Scrivi la riga qui sotto, poi premi", ", like saving a contact in your address book. Write the line below, then press"],
+[": nome a sinistra, segno =, valore a destra. È codice vero, lo stesso che scriveresti in Python.", ": name on the left, = sign, value on the right. It is real code, the same you would write in Python."],
+["Non hai scritto niente: scrivi il nome eta, il segno = e il valore 30.", "You have not written anything: write the name eta, the = sign and the value 30."],
+[": è lui che collega il nome al valore. Forma: nome, =, valore.", "sign is missing: it is what links the name to the value. Form: name, =, value."],
+["Il nome deve essere", "The name must be"],
+[", scritto esattamente così, a sinistra del segno =.", ", written exactly like that, to the left of the = sign."],
+["Prova veloce: eta è collegato a 30. Cosa mostra print(eta)?", "Quick check: eta is linked to 30. What does print(eta) show?"],
+["Senza virgolette, print(eta) vuol dire «mostrami il valore collegato al nome eta»: mostra 30.", "Without quotes, print(eta) means \"show me the value linked to the name eta\": it shows 30."],
+["Spiegazione: mostrare un valore con print", "Explanation: showing a value with print"],
+["Collegare un nome a un valore non basta a vederlo: il computer lo ricorda in silenzio. Per", "Linking a name to a value is not enough to see it: the computer remembers it silently. To"],
+["il valore sullo schermo usi", "the value on the screen you use"],
+[", con il nome tra parentesi. Ricorda: print è inglese e vuol dire «mostra sullo schermo».", ", with the name in brackets. Remember: print is English and means \"show on the screen\"."],
+["vuol dire «mostrami il valore collegato al nome eta» e mostra 30. Invece", "means \"show me the value linked to the name eta\" and shows 30. Instead"],
+[", con le virgolette, mostra la parola eta, perché le virgolette significano: «questo è testo da mostrare così com'è, non è un nome da cercare».", ", with quotes, shows the word eta, because quotes mean: \"this is text to show as it is, it is not a name to look up\"."],
+["30  (il valore collegato al nome eta)", "30  (the value linked to the name eta)"],
+["30 (il valore collegato al nome eta)", "30 (the value linked to the name eta)"],
+["Scrivi print, poi tra parentesi il nome eta, senza virgolette: così chiedi il valore collegato a quel nome.", "Write print, then the name eta in brackets, without quotes: that way you ask for the value linked to that name."],
+["Il nome", "The name"],
+["è già collegato al valore 30. Scrivi la riga per", "is already linked to the value 30. Write the line to"],
+["mostrare quel valore", "show that value"],
+["sullo schermo, poi premi", "on the screen, then press"],
+["vuol dire «mostrami il valore collegato al nome eta»: il computer mostrerebbe 30.", "means \"show me the value linked to the name eta\": the computer would show 30."],
+["Non hai scritto niente: serve print, con il nome eta tra parentesi.", "You have not written anything: you need print, with the name eta in brackets."],
+["Hai usato le virgolette: così il computer mostra la parola eta, non il valore collegato. Il nome va senza virgolette.", "You used quotes: that way the computer shows the word eta, not the linked value. The name goes without quotes."],
+["Per mostrare un valore si usa", "To show a value you use"],
+[", con il nome tra parentesi.", ", with the name in brackets."],
+["Mancano le parentesi: il nome va tra parentesi, subito dopo print.", "The brackets are missing: the name goes in brackets, right after print."],
+["Tra parentesi deve esserci esattamente il nome:", "Inside the brackets there must be exactly the name:"],
+["Prova veloce: il nome salvato è punti. Cosa succede con print(punto)?", "Quick check: the saved name is punti. What happens with print(punto)?"],
+["Errore: il nome punto non esiste", "Error: the name punto does not exist"],
+["Il nome deve essere identico, lettera per lettera: punto e punti sono due nomi diversi, come due contatti diversi in rubrica. Il contatto punto non esiste: errore.", "The name must be identical, letter by letter: punto and punti are two different names, like two different contacts in your address book. The contact punto does not exist: error."],
+["Quando colleghi un nome a un valore, il computer registra quel nome esatto, come salvi un contatto in rubrica. Quando poi usi quel nome, deve essere", "When you link a name to a value, the computer records that exact name, like saving a contact in your address book. When you later use that name, it must be"],
+["Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome, che non esiste: come cercare in rubrica un contatto che non hai mai salvato. Il programma si blocca con un", "If you write the name even slightly differently, for the computer it is another name, which does not exist: like looking in your address book for a contact you never saved. The program stops with an"],
+[", cioè si ferma e segnala che qualcosa non va. Non è cattiveria: il computer non indovina, esegue alla lettera.", ", that is, it stops and reports that something is wrong. It is not being mean: the computer does not guess, it follows instructions to the letter."],
+["ERRORE: il nome etaa non esiste", "ERROR: the name etaa does not exist"],
+["Confronta il nome collegato al valore con il nome usato in print: sono identici, lettera per lettera?", "Compare the name linked to the value with the name used in print: are they identical, letter by letter?"],
+["Il nome salvato è", "The saved name is"],
+[", che non esiste: come un contatto mai salvato. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.", ", which does not exist: like a contact that was never saved. The computer is precise: one extra letter and it finds nothing. It is the most common beginner's error, it happens to everyone."],
+["collega il nome eta al valore 30. L'errore è nell'altra riga: guarda bene il nome usato in print.", "it links the name eta to the value 30. The error is in the other line: look closely at the name used in print."],
+["Prendi il valore attuale collegato a punti (0), aggiungi 10 e collega punti al nuovo valore: 10.", "Take the current value linked to punti (0), add 10 and link punti to the new value: 10."],
+["Spesso vuoi partire dal valore già collegato a un nome e cambiarlo. Esempio: i punti di un gioco che aumentano. In Python si scrive così:", "Often you want to start from the value already linked to a name and change it. Example: the points in a game going up. In Python you write it like this:"],
+["prendi il valore attuale di punti, aggiungi 10, e collega punti a questo nuovo valore", "take the current value of punti, add 10, and link punti to this new value"],
+[". Se punti valeva 0, dopo questa riga vale 10. Il nome resta punti, come un contatto in rubrica a cui cambi il numero.", ". If punti was 0, after this line it is 10. The name stays punti, like a contact in your address book whose number you change."],
+["Non puoi aggiungere punti a un nome che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.", "You cannot add points to a name that does not exist yet, and showing the result before calculating it makes no sense."],
+["qualche volta e guarda il valore collegato al nome punti, il codice e il risultato muoversi insieme.", "a few times and watch the value linked to the name punti, the code and the result move together."],
+["Prima colleghi punti a 0, poi aggiungi 10, solo alla fine mostri il risultato.", "First you link punti to 0, then you add 10, and only at the end you show the result."],
+["Prima colleghi punti a 0, poi aggiungi 10 (", "First you link punti to 0, then you add 10 ("],
+["significa: prendi il valore attuale, aggiungi 10 e collega punti al nuovo valore), infine mostri 10.", "means: take the current value, add 10 and link punti to the new value), finally you show 10."],
+["Pensa alla storia: il nome punti deve esistere prima di aggiungere punti, e il risultato si mostra alla fine. Sposta le righe e verifica di nuovo.", "Think of the story: the name punti must exist before you add points, and the result is shown at the end. Move the lines and check again."],
+["Il nuovo valore sostituisce il vecchio: x è collegato solo a 9, come un contatto con un solo numero alla volta.", "The new value replaces the old one: x is linked only to 9, like a contact with only one number at a time."],
+["Un nome è collegato a", "A name is linked to"],
+[": l'ultimo che gli hai collegato. Come un contatto in rubrica ha un numero alla volta: se lo cambi, il vecchio numero sparisce e resta il nuovo. Non si sommano.", ": the last one you linked to it. Like a contact in your address book has one number at a time: if you change it, the old number disappears and the new one remains. They are not added together."],
+["Alla fine x è collegato solo a 8. Per sommare davvero dovresti scrivere", "In the end x is linked only to 8. To really add, you would write"],
+["e guarda il valore collegato al nome x mentre il programma esegue una riga alla volta.", "and watch the value linked to the name x while the program runs one line at a time."],
+["nome non ancora creato", "name not created yet"],
+["x prima è collegato a 5, poi lo colleghi a 8: il vecchio valore viene sostituito, come cambiare il numero di un contatto.", "x is first linked to 5, then you link it to 8: the old value is replaced, like changing a contact's number."],
+["x prima è collegato a 5, poi lo colleghi a 8 e il 5 sparisce: un nome ha un solo valore alla volta, l'ultimo collegato.", "x is first linked to 5, then you link it to 8 and the 5 disappears: a name has only one value at a time, the last one linked."],
+["lo ha sostituito. Il nome x è collegato sempre all'ultimo valore.", "replaced it. The name x is always linked to the last value."],
+["La forma è: nome a sinistra, segno =, valore a destra. print serve a mostrare, non a collegare.", "The form is: name on the left, = sign, value on the right. print is for showing, not for linking."],
+["Quale riga collega il nome", "Which line links the name"],
+["al valore 15?", "to the value 15?"],
+["Nome a sinistra, segno =, valore a destra: punti = 15.", "Name on the left, = sign, value on the right: punti = 15."],
+["Il nome va a sinistra dell'uguale, il valore a destra, come nome e numero di un contatto.", "The name goes to the left of the equals sign, the value to the right, like a contact's name and number."],
+["print mostra un valore, ma qui il nome punti non esiste ancora: prima va collegato a un valore con =.", "print shows a value, but here the name punti does not exist yet: first it must be linked to a value with =."],
+["Per mostrare un valore si usa print, con il nome tra parentesi e senza virgolette.", "To show a value you use print, with the name in brackets and without quotes."],
+["è collegato al valore 15. Scrivi tu la riga per", "is linked to the value 15. Write the line to"],
+["mostrare quel valore", "show that value"],
+["vuol dire «mostrami il valore collegato al nome punti»: 15.", "means \"show me the value linked to the name punti\": 15."],
+["Non hai scritto niente: serve print, con il nome punti tra parentesi.", "You have not written anything: you need print, with the name punti in brackets."],
+["Serve print con il nome tra parentesi: print(punti).", "You need print with the name in brackets: print(punti)."],
+["Confronta il nome dentro print con il nome salvato: devono essere identici, lettera per lettera.", "Compare the name inside print with the saved name: they must be identical, letter by letter."],
+["Il nome salvato è punti, ma il programma cerca puntii, che non esiste: come un contatto mai salvato.", "The saved name is punti, but the program looks for puntii, which does not exist: like a contact that was never saved."],
+["collega il nome punti al valore 15. Guarda il nome usato in print.", "it links the name punti to the value 15. Look at the name used in print."],
+["Segui le righe in ordine: y parte da 4, poi y = y + 1 collega y al nuovo valore prima della stampa.", "Follow the lines in order: y starts at 4, then y = y + 1 links y to the new value before printing."],
+["y = y + 1 non collega y a 1: prende il valore attuale (4), aggiunge 1 e collega y al risultato (5).", "y = y + 1 does not link y to 1: it takes the current value (4), adds 1 and links y to the result (5)."],
+["Nome a sinistra dell'uguale, valore a destra: eta, =, 41.", "Name to the left of the equals sign, value to the right: eta, =, 41."],
+["Scrivi tu la riga per collegare il nome", "Write the line to link the name"],
+["al valore", "to the value"],
+["eta = 41: nome a sinistra, segno =, valore a destra.", "eta = 41: name on the left, = sign, value on the right."],
+["Non hai scritto niente: nome eta, segno =, valore 41.", "You have not written anything: name eta, = sign, value 41."],
+["Manca il segno =: è lui che collega il nome al valore.", "The = sign is missing: it is what links the name to the value."],
+["Cos'è un programma?", "What is a program?"],
+["È una lista di istruzioni che il computer esegue in ordine, una riga alla volta, dall'alto in basso. Un'istruzione è un singolo ordine, per esempio «ricorda questo numero» o «mostra questo risultato».", "It is a list of instructions that the computer runs in order, one line at a time, from top to bottom. An instruction is a single order, for example \"remember this number\" or \"show this result\"."],
+["È una lingua per scrivere le istruzioni per il computer. Noi scriviamo le istruzioni in Python e Python le fa eseguire al computer. In questa lezione lo provi qui dentro l'app: non devi scaricare niente.", "It is a language for writing instructions for the computer. We write the instructions in Python and Python makes the computer run them. In this lesson you try it right here inside the app: you do not need to download anything."],
+["Sono le istruzioni scritte, riga per riga. Si legge dall'alto in basso, perché è in quell'ordine che il computer le esegue.", "It is the written instructions, line by line. You read it from top to bottom, because that is the order in which the computer runs them."],
+["È un nome che dai a un valore per farlo ricordare al computer, come un contatto in rubrica: il nome «Mamma» è collegato a un numero. Quando usi il nome, il computer ritrova il valore collegato. Se cambi il valore, il nome resta ma il valore è nuovo.", "It is a name you give to a value so the computer remembers it, like a contact in your address book: the name \"Mum\" is linked to a number. When you use the name, the computer finds the linked value. If you change the value, the name stays but the value is new."],
+["In Python = è un'azione: «collega questo nome a questo valore», cioè «ricorda che eta vale 30». A sinistra c'è il nome, a destra il valore. Per chiedere «sono uguali?» si usa ==, con due segni: lo vedrai nelle prossime lezioni.", "In Python, = is an action: \"link this name to this value\", that is, \"remember that eta is 30\". The name is on the left, the value on the right. To ask \"are they equal?\" you use ==, with two signs: you will see it in the next lessons."],
+["Print è inglese e vuol dire «mostra sullo schermo». print(eta) vuol dire «mostrami il valore collegato al nome eta». Senza print, il programma lavora in silenzio e tu non vedi niente.", "Print is English and means \"show on the screen\". print(eta) means \"show me the value linked to the name eta\". Without print, the program works in silence and you see nothing."],
+["e guarda cosa succede al codice e al risultato.", "and watch what happens to the code and the result."],
+["E l'ordine delle righe conta: il computer le esegue una dopo l'altra,", "And the order of the lines matters: the computer runs them one after another,"],
+[", che non esiste: come un contatto mai salvato in rubrica. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.", ", which does not exist: like a contact that was never saved in your address book. The computer is precise: one extra letter and it finds nothing. It is the most common beginner's error, it happens to everyone."],
 ];
 const I18N_PATTERNS = [
   [/· Passo (\d+) di (\d+)/g, "· Step $1 of $2"],
@@ -477,7 +605,7 @@ function renderHome() {
     : state.completed ? "Rifai la lezione 1" : "Inizia la lezione 1";
   $("restartLesson").hidden = !state.resume;
   const errors = Object.entries(state.errors);
-  $("reviewBox").hidden = errors.length === 0;
+  $("reviewPanel").hidden = errors.length === 0;
   $("reviewList").innerHTML = errors.map(([id, label]) =>
     '<li><button type="button" class="review-item" data-review="' + id + '">' + label +
     ' <span>Rifai questo esercizio →</span></button></li>').join("");
@@ -521,29 +649,106 @@ function recordAnswer(id, label, correctFirstTry) {
 // ---------- Passi della lezione ----------
 const STEPS = [
   {
-    kind: "spiegazione", skipTo: 2,
-    practice: ["Prova veloce: in eta = 30, qual è il nome della scatola?", ["eta", "30", "print"], 0, "Il nome è eta: è l'etichetta sulla scatola. 30 è il valore dentro."],
+    kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
+    practice: ["Prova veloce: in un programma, in che ordine il computer esegue le istruzioni?", ["Una riga alla volta, dall'alto in basso", "Tutte insieme nello stesso momento", "Dall'ultima alla prima"], 0, "Il computer esegue una riga alla volta, dall'alto in basso, come leggi una ricetta: prima il passo 1, poi il passo 2."],
     render() {
-      return `<h2>Una variabile è una scatola con un nome</h2>
-      <p>Immagina una scatola. Sopra ci scrivi un nome, dentro ci metti un valore. In Python si scrive così:</p>
+      return `<h2>Cos'è un programma?</h2>
+      <p>Partiamo proprio dall'inizio, senza dare niente per scontato.</p>
+      <p>Un <b>programma</b> è una <b>lista di istruzioni</b> che il computer esegue <b>in ordine, una riga alla volta</b>, dall'alto in basso.</p>
+      <p>Un'<b>istruzione</b> è un singolo ordine per il computer, per esempio: «ricorda questo numero» oppure «mostra questo risultato sullo schermo».</p>
+      <p>Pensa a una ricetta di cucina: prima fai il passo 1, poi il passo 2, poi il passo 3. Se salti un passo o li fai in ordine sbagliato, il risultato cambia. Con il computer è uguale, con una differenza importante: il computer <b>non capisce e non indovina</b>. Fa esattamente quello che c'è scritto, anche se è sbagliato. Per questo le istruzioni vanno scritte in modo preciso.</p>
+      <p class="muted">Se è già chiaro, salta l'introduzione e vai dritto alle variabili.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
+    practice: ["Prova veloce: cos'è Python?", ["Una lingua per scrivere istruzioni per il computer", "Un animale che programma da solo", "Un'app di messaggi"], 0, "Python è una lingua: noi scriviamo le istruzioni in Python e il computer le esegue. In questa lezione lo provi qui dentro l'app, non devi scaricare niente."],
+    render() {
+      return `<h2>Cos'è Python?</h2>
+      <p>Il computer non capisce l'italiano. Per dargli le istruzioni serve una <b>lingua speciale</b>, con parole e regole precise.</p>
+      <p><b>Python</b> è una di queste lingue. Si chiama «linguaggio di programmazione», ma in parole semplici è questo: <b>noi scriviamo le istruzioni in Python, e Python le fa eseguire al computer</b>.</p>
+      <p>Esempio di una riga in Python:</p>
+      <pre class="code">print("Ciao")</pre>
+      <p>Vuol dire: «computer, mostra sullo schermo la parola Ciao». Tra poco vedrai che cosa significa ogni pezzo.</p>
+      <p>Non devi scaricare o installare niente per questa lezione: <b>Python lo provi qui dentro l'app</b>, scrivendo le righe e vedendo subito cosa fa il computer.</p>
+      <p class="muted">Se è già chiaro, salta l'introduzione e vai dritto alle variabili.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "spiegazione", skipTo: 4, skipLabel: "Ho già capito, salta l'introduzione →",
+    practice: ["Prova veloce: come si legge il codice?", ["Dall'alto in basso, una riga alla volta", "Dal basso in alto", "Si legge solo l'ultima riga"], 0, "Il codice si legge dall'alto in basso, una riga alla volta: è l'ordine in cui il computer esegue le istruzioni."],
+    render() {
+      return `<h2>Cos'è il codice?</h2>
+      <p>Il <b>codice</b> sono le istruzioni scritte, <b>riga per riga</b>. Ogni riga è un'istruzione, cioè un singolo ordine.</p>
+      <p>Il codice si legge <b>dall'alto in basso</b>, una riga alla volta, perché è in quell'ordine che il computer lo esegue.</p>
+      <pre class="code">eta = 30
+print(eta)</pre>
+      <p>Qui ci sono due righe: prima il computer ricorda che <code>eta</code> vale 30, poi mostra quel valore sullo schermo. Non preoccuparti se ora non è tutto chiaro: nelle prossime schermate lo vediamo pezzo per pezzo, con calma.</p>
+      <p>Un'ultima parola: un <b>errore</b> è quando il computer trova un'istruzione che non può eseguire, per esempio un nome scritto male. Si ferma e lo segnala. Succede a tutti, anche a chi programma da anni: l'importante è capire perché.</p>
+      <p class="muted">Se è già chiaro, salta l'introduzione e vai dritto alle variabili.</p>`;
+    },
+    ready: () => true
+  },
+  {
+    kind: "simulazione", skipTo: 4,
+    render() {
+      return `<h2>Simulazione: il computer esegue una riga alla volta</h2>
+      <p>Premi <b>Passo successivo</b> e guarda: il computer fa una riga alla volta, dall'alto in basso.</p>
+      <div class="demo-stage">
+        <pre class="code" id="demoIntroCode">eta = 30
+print(eta)</pre>
+        <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoIntroOut">— niente, per ora —</span></div>
+        <p class="muted" id="demoIntroLabel">Premi Passo successivo per iniziare.</p>
+        <p><button type="button" class="btn primary" id="demoIntroNext">Passo successivo →</button></p>
+      </div>`;
+    },
+    mount() {
+      let phase = 0;
+      $("demoIntroNext").addEventListener("click", () => {
+        phase++;
+        if (phase === 1) {
+          $("demoIntroLabel").textContent = "Prima riga eseguita: il computer ricorda che eta vale 30. Sullo schermo non si vede ancora niente.";
+        } else {
+          $("demoIntroOut").textContent = "30";
+          $("demoIntroLabel").textContent = "Seconda riga eseguita: il computer mostra il valore di eta, cioè 30.";
+          $("demoIntroNext").textContent = "✓ Fine della simulazione";
+          $("demoIntroNext").disabled = true;
+        }
+      });
+    },
+    ready: () => true
+  },
+  {
+    kind: "spiegazione", skipTo: 6,
+    practice: ["Prova veloce: in eta = 30, qual è il nome e qual è il valore?", ["Nome: eta · Valore: 30", "Nome: 30 · Valore: eta", "Nome: print · Valore: 30"], 0, "A sinistra dell'uguale c'è il nome, eta. A destra c'è il valore collegato a quel nome, 30. Come in rubrica: nome del contatto a sinistra, numero a destra."],
+    render() {
+      return `<h2>Una variabile è un nome collegato a un valore</h2>
+      <p>Prima le parole nuove, una alla volta. Una <b>variabile</b> è un <b>nome che dai a un valore</b> per farlo ricordare al computer. Un <b>valore</b> è il dato da ricordare: per esempio un numero, come 30, oppure una parola, come il nome di una persona.</p>
+      <p>Pensa alla <b>rubrica del telefono</b>: il contatto «Mamma» è un nome collegato a un numero di telefono. Tu ricordi il nome, il telefono ritrova il numero. Se un giorno cambi il numero di quel contatto, il nome resta «Mamma», ma il numero collegato è nuovo.</p>
+      <p>Con una variabile è uguale: dai un nome a un valore e il computer lo ricorda. In Python si scrive così:</p>
       <pre class="code">eta = 30</pre>
-      <div class="box-visual"><div class="var-box">
-        <div class="var-name">eta</div><div class="var-value">30</div>
-        <div class="var-label">nome della scatola ↑ · valore dentro ↓</div>
+      <div class="contact-visual"><div class="contact-card">
+        <div class="var-name">📇 eta</div><div class="var-value">30</div>
+        <div class="var-label">nome ↑ · valore collegato a quel nome ↓</div>
       </div></div>
-      <p>Il segno <code>=</code> non significa "uguale" come in matematica. Significa: <b>metti il valore nella scatola</b>.</p>
-      <p>E per mostrare cosa c'è dentro si usa <code>print()</code>:</p>
+      <p>Leggila così: <b>a sinistra dell'uguale c'è il nome</b> (<code>eta</code>), <b>a destra c'è il valore</b> (30). Il segno <code>=</code> non significa "uguale" come in matematica. Significa: <b>collega questo nome a questo valore</b>, cioè «computer, ricorda che eta vale 30».</p>
+      <p>Il valore può anche essere una parola, per esempio il nome di una persona. Le parole vanno tra virgolette:</p>
+      <pre class="code">nome = "Marco"</pre>
+      <p>Qui il nome <code>nome</code> è collegato alla parola Marco, come un contatto in rubrica è collegato al suo numero.</p>
+      <p>Quando vuoi <b>vedere</b> il valore collegato a un nome, usi <code>print()</code>. La parola print è inglese e vuol dire «mostra sullo schermo»:</p>
       <pre class="code">print(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 2,
+    kind: "simulazione", skipTo: 6,
     render() {
       return `<h2>Simulazione: cambia il valore</h2>
-      <p>Tocca <b>+</b> e <b>−</b> e guarda cosa succede al codice e al risultato. La scatola resta la stessa, cambia solo il valore dentro.</p>
-      <div class="box-visual"><div class="var-box" id="varBox">
+      <p>Tocca <b>+</b> e <b>−</b> e guarda cosa succede al codice e al risultato. Il nome resta lo stesso, cambia solo il valore collegato: come cambiare il numero di un contatto in rubrica.</p>
+      <div class="contact-visual"><div class="contact-card" id="contactCard">
         <div class="var-name">eta</div><div class="var-value" id="etaValue">${eta}</div>
         <div class="var-label">tocca i pulsanti per cambiare il valore</div>
       </div>
@@ -566,14 +771,14 @@ const STEPS = [
         $("etaCode").textContent = "eta = " + eta + "\nprint(eta)";
         $("etaOut").textContent = eta;
         $("etaRange").value = eta;
-        const box = $("varBox");
-        box.classList.add("pop");
-        setTimeout(() => box.classList.remove("pop"), 190);
+        const card = $("contactCard");
+        card.classList.add("pop");
+        setTimeout(() => card.classList.remove("pop"), 190);
         refreshNext();
       };
       $("etaPlus").addEventListener("click", () => update(1));
       $("etaMinus").addEventListener("click", () => update(-1));
-      $("varBox").addEventListener("click", () => update(1));
+      $("contactCard").addEventListener("click", () => update(1));
       $("etaRange").addEventListener("input", e => {
         const target = Number(e.target.value);
         if (target !== eta) update(target - eta);
@@ -584,10 +789,10 @@ const STEPS = [
   {
     exercise: true,
     exerciseId: "completa-codice",
-    hint: "Nella scatola vuoi mettere un numero. Quale opzione è un numero?",
+    hint: "A destra dell'uguale va il valore collegato al nome eta: un numero. Quale opzione è un numero?",
     render() {
       return `<h2>Completa il codice</h2>
-      <p>Vuoi creare la scatola <code>eta</code> e metterci dentro il numero 30. Cosa manca?</p>
+      <p>Vuoi collegare il nome <code>eta</code> al valore 30, come salvi un contatto in rubrica. Cosa manca a destra dell'uguale?</p>
       <pre class="code">eta = <span class="blank">?</span></pre>
       <div class="options">
         <button type="button" class="option" data-opt="wrong1">eta</button>
@@ -596,19 +801,19 @@ const STEPS = [
       </div>`;
     },
     mount() { mountOptions("completa-codice", "Completare il codice: eta = 30", {
-      right: "<b>Giusto!</b> <code>eta = 30</code> mette il numero 30 nella scatola chiamata eta.",
-      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> dice di mettere nella scatola il suo stesso contenuto, ma la scatola è appena nata ed è vuota. Serve un valore vero: un numero.",
-      wrong2: "<b>Non ancora.</b> <code>print</code> serve a mostrare, non è un valore da mettere nella scatola. Qui serve il numero."
+      right: "<b>Giusto!</b> <code>eta = 30</code> collega il nome eta al valore 30: da ora il computer ricorda che eta vale 30.",
+      wrong1: "<b>Non ancora.</b> <code>eta = eta</code> collegherebbe eta a se stesso, ma eta non ha ancora nessun valore: è come un contatto senza numero. A destra serve un valore vero: il numero 30.",
+      wrong2: "<b>Non ancora.</b> <code>print</code> è il comando per mostrare sullo schermo, non è un valore. A destra dell'uguale serve il valore: il numero 30."
     }); },
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 5,
-    practice: ["Prova veloce: quale riga crea la scatola eta con dentro 30?", ["eta = 30", "30 = eta", "eta print 30"], 0, "La forma è: nome, segno =, valore. Il valore va a destra dell'uguale."],
+    kind: "spiegazione", skipTo: 9,
+    practice: ["Prova veloce: quale riga collega il nome eta al valore 30?", ["eta = 30", "30 = eta", "eta print 30"], 0, "La forma è: nome a sinistra, segno =, valore a destra. Come in rubrica: prima il nome del contatto, poi il suo numero."],
     render() {
       return `<h2>Spiegazione: scrivere il codice tu</h2>
       <p>Finora hai toccato opzioni già pronte. Ora scrivi tu una riga di codice vera, con la tastiera.</p>
-      <p>La riga è sempre la stessa forma: <b>nome della scatola, segno =, valore</b>.</p>
+      <p>La riga è sempre la stessa forma: <b>nome a sinistra, segno =, valore a destra</b>. Come in rubrica: nome del contatto, poi il numero collegato.</p>
       <pre class="code">eta = 30</pre>
       <p>Gli spazi intorno al segno <code>=</code> non contano: <code>eta=30</code> e <code>eta = 30</code> vanno bene uguale. Conta invece scrivere il nome giusto e il valore giusto.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
@@ -616,7 +821,7 @@ const STEPS = [
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 5,
+    kind: "simulazione", skipTo: 9,
     render() {
       return `<h2>Simulazione: il codice si scrive da solo</h2>
       <p>Guarda la riga comporsi pezzo per pezzo: premi <b>Passo successivo</b>.</p>
@@ -628,9 +833,9 @@ const STEPS = [
     },
     mount() {
       const parts = [
-        ["eta", "Prima il nome della scatola: eta"],
-        ["eta =", "Poi il segno = : metti dentro"],
-        ["eta = 30", "Infine il valore: 30. Riga completa!"]
+        ["eta", "Prima il nome: eta, come il nome di un contatto in rubrica"],
+        ["eta =", "Poi il segno = : collega questo nome a un valore"],
+        ["eta = 30", "Infine il valore: 30. Riga completa: eta è collegato a 30!"]
       ];
       let i = 0;
       $("demoWriteNext").addEventListener("click", () => {
@@ -652,7 +857,7 @@ const STEPS = [
     hint: "Scrivi tre pezzi in fila: il nome eta, il segno =, il numero 30. Gli spazi non contano.",
     render() {
       return `<h2>Scrivi tu il codice</h2>
-      <p>Crea la scatola <code>eta</code> e mettici dentro il numero <b>30</b>. Scrivi la riga qui sotto, poi premi <b>Verifica</b>.</p>
+      <p>Collega il nome <code>eta</code> al valore <b>30</b>, come salvi un contatto in rubrica. Scrivi la riga qui sotto, poi premi <b>Verifica</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -667,13 +872,13 @@ const STEPS = [
           stepDone = true;
           input.disabled = true;
           $("codeCheck").disabled = true;
-          feedback("ok", "<b>Giusto!</b> Hai scritto tu la riga <code>eta = 30</code>: nome della scatola, segno =, valore. È codice vero, lo stesso che scriveresti in Python.");
+          feedback("ok", "<b>Giusto!</b> Hai scritto tu la riga <code>eta = 30</code>: nome a sinistra, segno =, valore a destra. È codice vero, lo stesso che scriveresti in Python.");
         } else {
           recordAnswer("scrivi-codice", "Scrivere il codice: eta = 30", false);
           let why;
-          if (!raw) why = "Non hai scritto niente: scrivi il nome della scatola, il segno = e il numero 30.";
-          else if (!compact.includes("=")) why = "Manca il segno <code>=</code>: è lui che mette il valore nella scatola. Forma: nome, =, valore.";
-          else if (!compact.startsWith("eta=")) why = "Il nome della scatola deve essere <code>eta</code>, scritto esattamente così, prima del segno =.";
+          if (!raw) why = "Non hai scritto niente: scrivi il nome eta, il segno = e il valore 30.";
+          else if (!compact.includes("=")) why = "Manca il segno <code>=</code>: è lui che collega il nome al valore. Forma: nome, =, valore.";
+          else if (!compact.startsWith("eta=")) why = "Il nome deve essere <code>eta</code>, scritto esattamente così, a sinistra del segno =.";
           else if (compact.includes('"') || compact.includes("'")) why = "Il 30 qui è un numero, va senza virgolette: le virgolette servono per i testi, li vedrai presto.";
           else why = "Il valore deve essere il numero <b>30</b>, dopo il segno =. Ricontrolla cosa hai scritto dopo l'uguale.";
           feedback("ko", "<b>Non ancora.</b> " + why + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
@@ -686,20 +891,20 @@ const STEPS = [
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 8,
-    practice: ["Prova veloce: eta contiene 30. Cosa mostra print(eta)?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette, print mostra il valore dentro la scatola: 30."],
+    kind: "spiegazione", skipTo: 12,
+    practice: ["Prova veloce: eta è collegato a 30. Cosa mostra print(eta)?", ["30", "La parola eta", "Un errore"], 0, "Senza virgolette, print(eta) vuol dire «mostrami il valore collegato al nome eta»: mostra 30."],
     render() {
-      return `<h2>Spiegazione: mostrare il contenuto</h2>
-      <p>Creare la scatola non basta: per vedere cosa c'è dentro usi <code>print()</code> con il nome della scatola tra parentesi.</p>
+      return `<h2>Spiegazione: mostrare un valore con print</h2>
+      <p>Collegare un nome a un valore non basta a vederlo: il computer lo ricorda in silenzio. Per <b>vedere</b> il valore sullo schermo usi <code>print()</code>, con il nome tra parentesi. Ricorda: print è inglese e vuol dire «mostra sullo schermo».</p>
       <pre class="code">eta = 30\nprint(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
-      <p>Attenzione alla differenza: <code>print(eta)</code> mostra il valore dentro la scatola (30), mentre <code>print("eta")</code> con le virgolette mostrerebbe la parola eta. Le virgolette significano testo letterale.</p>
+      <p>Attenzione alla differenza: <code>print(eta)</code> vuol dire «mostrami il valore collegato al nome eta» e mostra 30. Invece <code>print("eta")</code>, con le virgolette, mostra la parola eta, perché le virgolette significano: «questo è testo da mostrare così com'è, non è un nome da cercare».</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 8,
+    kind: "simulazione", skipTo: 12,
     render() {
       return `<h2>Simulazione: con e senza virgolette</h2>
       <p>Premi i due pulsanti e guarda la differenza nel risultato.</p>
@@ -712,7 +917,7 @@ const STEPS = [
     },
     mount() {
       $("demoPrintVar").addEventListener("click", () => {
-        $("demoPrintOut").textContent = "30  (il valore dentro la scatola)";
+        $("demoPrintOut").textContent = "30  (il valore collegato al nome eta)";
       });
       $("demoPrintText").addEventListener("click", () => {
         $("demoPrintOut").textContent = "eta  (la parola, perché ci sono le virgolette)";
@@ -723,10 +928,10 @@ const STEPS = [
   {
     exercise: true,
     exerciseId: "scrivi-print",
-    hint: "Scrivi print, poi tra parentesi il nome della scatola: eta, senza virgolette.",
+    hint: "Scrivi print, poi tra parentesi il nome eta, senza virgolette: così chiedi il valore collegato a quel nome.",
     render() {
       return `<h2>Scrivi tu il codice</h2>
-      <p>La scatola <code>eta</code> contiene già 30. Scrivi la riga per <b>mostrare il suo contenuto</b>, poi premi <b>Verifica</b>.</p>
+      <p>Il nome <code>eta</code> è già collegato al valore 30. Scrivi la riga per <b>mostrare quel valore</b> sullo schermo, poi premi <b>Verifica</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
@@ -741,15 +946,15 @@ const STEPS = [
           stepDone = true;
           input.disabled = true;
           $("codeCheck").disabled = true;
-          feedback("ok", "<b>Giusto!</b> <code>print(eta)</code> mostra il valore dentro la scatola: il computer mostrerebbe 30.");
+          feedback("ok", "<b>Giusto!</b> <code>print(eta)</code> vuol dire «mostrami il valore collegato al nome eta»: il computer mostrerebbe 30.");
         } else {
           recordAnswer("scrivi-print", "Scrivere il codice: print(eta)", false);
           let why;
-          if (!raw) why = "Non hai scritto niente: serve il comando per mostrare, con il nome della scatola tra parentesi.";
-          else if (compact.includes('"') || compact.includes("'")) why = "Hai usato le virgolette: così il computer mostra la parola, non il valore. Il nome della scatola va senza virgolette.";
-          else if (!compact.startsWith("print")) why = "Per mostrare qualcosa si usa <code>print</code>, con il nome della scatola tra parentesi.";
-          else if (!compact.includes("(") || !compact.includes(")")) why = "Mancano le parentesi: il nome della scatola va tra parentesi, subito dopo print.";
-          else why = "Tra parentesi deve esserci esattamente il nome della scatola: <code>eta</code>.";
+          if (!raw) why = "Non hai scritto niente: serve print, con il nome eta tra parentesi.";
+          else if (compact.includes('"') || compact.includes("'")) why = "Hai usato le virgolette: così il computer mostra la parola eta, non il valore collegato. Il nome va senza virgolette.";
+          else if (!compact.startsWith("print")) why = "Per mostrare un valore si usa <code>print</code>, con il nome tra parentesi.";
+          else if (!compact.includes("(") || !compact.includes(")")) why = "Mancano le parentesi: il nome va tra parentesi, subito dopo print.";
+          else why = "Tra parentesi deve esserci esattamente il nome: <code>eta</code>.";
           feedback("ko", "<b>Non ancora.</b> " + why + "<br><b>Riprova:</b> correggi la riga e premi di nuovo Verifica.");
         }
         refreshNext();
@@ -760,20 +965,20 @@ const STEPS = [
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 11,
-    practice: ["Prova veloce: la scatola si chiama punti. Cosa succede con print(punto)?", ["Errore: la scatola punto non esiste", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico: punto e punti sono due scatole diverse per il computer."],
+    kind: "spiegazione", skipTo: 15,
+    practice: ["Prova veloce: il nome salvato è punti. Cosa succede con print(punto)?", ["Errore: il nome punto non esiste", "Mostra i punti", "Mostra 0"], 0, "Il nome deve essere identico, lettera per lettera: punto e punti sono due nomi diversi, come due contatti diversi in rubrica. Il contatto punto non esiste: errore."],
     render() {
       return `<h2>Spiegazione: il nome deve essere identico</h2>
-      <p>Quando crei una scatola, il computer registra il suo nome esatto. Quando poi la cerchi, deve trovare <b>lo stesso nome, lettera per lettera</b>.</p>
+      <p>Quando colleghi un nome a un valore, il computer registra quel nome esatto, come salvi un contatto in rubrica. Quando poi usi quel nome, deve essere <b>lo stesso nome, lettera per lettera</b>.</p>
       <pre class="code">eta = 30\nprint(eta)</pre>
       <div class="output"><small>IL COMPUTER MOSTRA</small>30</div>
-      <p>Se scrivi il nome anche solo un po' diverso, per il computer è un'altra scatola, che non esiste: il programma si blocca con un errore. Non è cattiveria: il computer non indovina, esegue alla lettera.</p>
+      <p>Se scrivi il nome anche solo un po' diverso, per il computer è un altro nome, che non esiste: come cercare in rubrica un contatto che non hai mai salvato. Il programma si blocca con un <b>errore</b>, cioè si ferma e segnala che qualcosa non va. Non è cattiveria: il computer non indovina, esegue alla lettera.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 11,
+    kind: "simulazione", skipTo: 15,
     render() {
       return `<h2>Simulazione: cosa succede con un nome sbagliato</h2>
       <p>Guarda la simulazione: premi <b>Esegui</b> e osserva cosa fa il computer quando il nome è scritto male. Poi correggi e riesegui.</p>
@@ -787,7 +992,7 @@ const STEPS = [
       let fixed = false;
       $("demoRun").addEventListener("click", () => {
         if (!fixed) {
-          $("demoOut").textContent = "ERRORE: la scatola etaa non esiste";
+          $("demoOut").textContent = "ERRORE: il nome etaa non esiste";
           $("demoRun").textContent = "Correggi il nome in eta ed esegui";
           fixed = true;
         } else {
@@ -803,7 +1008,7 @@ const STEPS = [
   {
     exercise: true,
     exerciseId: "trova-errore",
-    hint: "Confronta il nome della scatola con il nome usato in print: sono identici, lettera per lettera?",
+    hint: "Confronta il nome collegato al valore con il nome usato in print: sono identici, lettera per lettera?",
     render() {
       return `<h2>Trova l'errore</h2>
       <p>Questo programma si blocca con un errore. Tocca la riga sbagliata.</p>
@@ -813,31 +1018,31 @@ const STEPS = [
       </div>`;
     },
     mount() { mountOptions("trova-errore", "Trovare l'errore: nome scritto male (etaa)", {
-      right: "<b>Trovato!</b> La scatola si chiama <code>eta</code>, ma il programma cerca <code>etaa</code>, che non esiste. Il computer è preciso: una lettera in più e non capisce più. È l'errore più comune di chi inizia, succede a tutti.",
-      wrong1: "<b>Questa riga va bene:</b> crea la scatola eta con dentro 30. L'errore è nell'altra riga: guarda bene il nome usato in print."
+      right: "<b>Trovato!</b> Il nome salvato è <code>eta</code>, ma il programma cerca <code>etaa</code>, che non esiste: come un contatto mai salvato in rubrica. Il computer è preciso: una lettera in più e non trova più niente. È l'errore più comune di chi inizia, succede a tutti.",
+      wrong1: "<b>Questa riga va bene:</b> collega il nome eta al valore 30. L'errore è nell'altra riga: guarda bene il nome usato in print."
     }); },
     ready: () => stepDone
   },
   {
-    kind: "spiegazione", skipTo: 14,
-    practice: ["Prova veloce: punti vale 0, poi punti = punti + 10. Quanto vale punti?", ["10", "0", "20"], 0, "Prendi il valore attuale (0), aggiungi 10 e rimetti il risultato nella scatola: 10."],
+    kind: "spiegazione", skipTo: 18,
+    practice: ["Prova veloce: punti vale 0, poi punti = punti + 10. Quanto vale punti?", ["10", "0", "20"], 0, "Prendi il valore attuale collegato a punti (0), aggiungi 10 e collega punti al nuovo valore: 10."],
     render() {
       return `<h2>Spiegazione: aggiornare un valore</h2>
-      <p>Spesso vuoi partire dal valore che c'è già nella scatola e modificarlo. In Python si scrive così:</p>
+      <p>Spesso vuoi partire dal valore già collegato a un nome e cambiarlo. Esempio: i punti di un gioco che aumentano. In Python si scrive così:</p>
       <pre class="code">punti = punti + 10</pre>
-      <p>Leggila da destra a sinistra: <b>prendi il valore attuale di punti, aggiungi 10, rimetti il risultato nella stessa scatola</b>. Se punti valeva 0, dopo questa riga vale 10.</p>
-      <p>E l'ordine delle righe conta: il computer le esegue una dopo l'altra, dall'alto in basso. Non puoi aggiungere punti a una scatola che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.</p>
+      <p>Leggila da destra a sinistra: <b>prendi il valore attuale di punti, aggiungi 10, e collega punti a questo nuovo valore</b>. Se punti valeva 0, dopo questa riga vale 10. Il nome resta punti, come un contatto in rubrica a cui cambi il numero.</p>
+      <p>E l'ordine delle righe conta: il computer le esegue una dopo l'altra, dall'alto in basso. Non puoi aggiungere punti a un nome che non esiste ancora, e mostrare il risultato prima di averlo calcolato non ha senso.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 14,
+    kind: "simulazione", skipTo: 18,
     render() {
       return `<h2>Simulazione: i punti che crescono</h2>
-      <p>Premi <b>Aggiungi 10 punti</b> qualche volta e guarda la scatola, il codice e il risultato muoversi insieme.</p>
+      <p>Premi <b>Aggiungi 10 punti</b> qualche volta e guarda il valore collegato al nome punti, il codice e il risultato muoversi insieme.</p>
       <div class="demo-stage">
-        <div class="var-box"><div class="var-name">punti</div><div class="var-value" id="demoPoints">0</div><div class="var-label">valore attuale</div></div>
+        <div class="contact-card"><div class="var-name">punti</div><div class="var-value" id="demoPoints">0</div><div class="var-label">valore attuale</div></div>
         <pre class="code">punti = punti + 10\nprint(punti)</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoPointsOut">0</span></div>
         <p><button type="button" class="btn primary" id="demoAdd">+ Aggiungi 10 punti</button></p>
@@ -856,7 +1061,7 @@ const STEPS = [
   {
     exercise: true,
     exerciseId: "riordina",
-    hint: "Prima crei la scatola con 0 punti, poi aggiungi 10, solo alla fine mostri il risultato.",
+    hint: "Prima colleghi punti a 0, poi aggiungi 10, solo alla fine mostri il risultato.",
     render() {
       return `<h2>Riordina i passaggi</h2>
       <p>Un gioco assegna punti. Metti le righe nell'ordine giusto con le frecce ↑, poi premi <b>Verifica</b>.</p>
@@ -867,24 +1072,24 @@ const STEPS = [
     verifyLabel: "Verifica"
   },
   {
-    kind: "spiegazione", skipTo: 17,
-    practice: ["Prova veloce: x = 2, poi x = 9, poi print(x). Cosa mostra?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: nella scatola resta solo 9."],
+    kind: "spiegazione", skipTo: 21,
+    practice: ["Prova veloce: x = 2, poi x = 9, poi print(x). Cosa mostra?", ["9", "2", "11"], 0, "Il nuovo valore sostituisce il vecchio: x è collegato solo a 9, come un contatto con un solo numero alla volta."],
     render() {
       return `<h2>Spiegazione: un solo valore alla volta</h2>
-      <p>Una scatola contiene <b>un solo valore alla volta</b>: l'ultimo che ci hai messo. Se ci metti un nuovo valore, il vecchio sparisce, non si somma.</p>
+      <p>Un nome è collegato a <b>un solo valore alla volta</b>: l'ultimo che gli hai collegato. Come un contatto in rubrica ha un numero alla volta: se lo cambi, il vecchio numero sparisce e resta il nuovo. Non si sommano.</p>
       <pre class="code">x = 5\nx = 8\nprint(x)</pre>
-      <p>Alla fine nella scatola x c'è solo 8. Per sommare davvero dovresti scrivere <code>x = x + 8</code>, come hai visto con i punti.</p>
+      <p>Alla fine x è collegato solo a 8. Per sommare davvero dovresti scrivere <code>x = x + 8</code>, come hai visto con i punti.</p>
       <p class="muted">Se è già chiaro, salta spiegazione e simulazione e vai all'esercizio.</p>`;
     },
     ready: () => true
   },
   {
-    kind: "simulazione", skipTo: 17,
+    kind: "simulazione", skipTo: 21,
     render() {
       return `<h2>Simulazione: il valore viene sostituito</h2>
-      <p>Premi <b>Passo successivo</b> e guarda la scatola x mentre il programma esegue una riga alla volta.</p>
+      <p>Premi <b>Passo successivo</b> e guarda il valore collegato al nome x mentre il programma esegue una riga alla volta.</p>
       <div class="demo-stage">
-        <div class="var-box"><div class="var-name">x</div><div class="var-value" id="demoX">?</div><div class="var-label" id="demoXLabel">scatola non ancora creata</div></div>
+        <div class="contact-card"><div class="var-name">x</div><div class="var-value" id="demoX">?</div><div class="var-label" id="demoXLabel">nome non ancora creato</div></div>
         <pre class="code" id="demoXCode">x = 5\nx = 8\nprint(x)</pre>
         <div class="output"><small>IL COMPUTER MOSTRA</small><span id="demoXOut">— niente, per ora —</span></div>
         <p><button type="button" class="btn primary" id="demoNext">Passo successivo →</button></p>
@@ -913,7 +1118,7 @@ const STEPS = [
   {
     exercise: true,
     exerciseId: "prevedi-risultato",
-    hint: "La scatola x prima contiene 5, poi ci metti 8: il vecchio valore viene sostituito.",
+    hint: "x prima è collegato a 5, poi lo colleghi a 8: il vecchio valore viene sostituito, come cambiare il numero di un contatto.",
     render() {
       return `<h2>Ultima prova: cosa mostra il computer?</h2>
       <pre class="code">x = 5\nx = 8\nprint(x)</pre>
@@ -924,8 +1129,8 @@ const STEPS = [
       </div>`;
     },
     mount() { mountOptions("prevedi-risultato", "Prevedere il risultato: il valore viene sostituito", {
-      right: "<b>Esatto!</b> Nella scatola x prima c'è 5, poi metti 8 e il 5 sparisce: una scatola contiene un solo valore alla volta, l'ultimo che ci hai messo.",
-      wrong1: "<b>Non ancora.</b> Il 5 c'era all'inizio, ma poi <code>x = 8</code> lo ha sostituito. La scatola contiene sempre l'ultimo valore.",
+      right: "<b>Esatto!</b> x prima è collegato a 5, poi lo colleghi a 8 e il 5 sparisce: un nome ha un solo valore alla volta, l'ultimo collegato.",
+      wrong1: "<b>Non ancora.</b> Il 5 c'era all'inizio, ma poi <code>x = 8</code> lo ha sostituito. Il nome x è collegato sempre all'ultimo valore.",
       wrong2: "<b>Non ancora.</b> <code>x = 8</code> non aggiunge 8 al vecchio valore: lo sostituisce. Per aggiungere si scrive <code>x = x + 8</code>, lo vedrai presto."
     }); },
     ready: () => stepDone
@@ -942,10 +1147,10 @@ const STEPS = [
   },
   {
     exercise: true, test: true, exerciseId: "test-1",
-    hint: "La forma è: nome della scatola, segno =, valore. print serve a mostrare, non a creare.",
+    hint: "La forma è: nome a sinistra, segno =, valore a destra. print serve a mostrare, non a collegare.",
     render() {
       return `<h2>Test · Domanda 1 di 5</h2>
-      <p>Quale riga crea la scatola <code>punti</code> con dentro il numero 15?</p>
+      <p>Quale riga collega il nome <code>punti</code> al valore 15?</p>
       <div class="options">
         <button type="button" class="option" data-opt="right">punti = 15</button>
         <button type="button" class="option" data-opt="wrong1">15 = punti</button>
@@ -953,31 +1158,31 @@ const STEPS = [
       </div>`;
     },
     mount() { mountOptions("test-1", "Test finale 1: creare una variabile", {
-      right: "<b>Giusto!</b> Nome della scatola, segno =, valore: punti = 15.",
-      wrong1: "<b>Non ancora.</b> Il nome della scatola va a sinistra dell'uguale, il valore a destra.",
-      wrong2: "<b>Non ancora.</b> print mostra il contenuto, ma qui la scatola non esiste ancora: prima va creata con =."
+      right: "<b>Giusto!</b> Nome a sinistra, segno =, valore a destra: punti = 15.",
+      wrong1: "<b>Non ancora.</b> Il nome va a sinistra dell'uguale, il valore a destra, come nome e numero di un contatto.",
+      wrong2: "<b>Non ancora.</b> print mostra un valore, ma qui il nome punti non esiste ancora: prima va collegato a un valore con =."
     }); },
     ready: () => stepDone
   },
   {
     exercise: true, test: true, exerciseId: "test-2",
-    hint: "Il comando per mostrare è print, con il nome della scatola tra parentesi e senza virgolette.",
+    hint: "Per mostrare un valore si usa print, con il nome tra parentesi e senza virgolette.",
     render() {
       return `<h2>Test · Domanda 2 di 5</h2>
-      <p>La scatola <code>punti</code> contiene 15. Scrivi tu la riga per <b>mostrare il suo contenuto</b>.</p>
+      <p>Il nome <code>punti</code> è collegato al valore 15. Scrivi tu la riga per <b>mostrare quel valore</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
     mount() { mountWriteCode("test-2", "Test finale 2: scrivere print(punti)", "print(punti)",
-      "<b>Giusto!</b> print(punti) mostra il valore dentro la scatola: 15.",
-      raw => !raw ? "Non hai scritto niente: serve il comando per mostrare, con il nome della scatola tra parentesi."
+      "<b>Giusto!</b> print(punti) vuol dire «mostrami il valore collegato al nome punti»: 15.",
+      raw => !raw ? "Non hai scritto niente: serve print, con il nome punti tra parentesi."
         : (raw.includes('"') || raw.includes("'")) ? "Con le virgolette mostreresti la parola punti, non il valore. Il nome va senza virgolette."
-        : "Serve print con il nome della scatola tra parentesi: print(punti)."); },
+        : "Serve print con il nome tra parentesi: print(punti)."); },
     ready: () => stepDone
   },
   {
     exercise: true, test: true, exerciseId: "test-3",
-    hint: "Confronta il nome dentro print con il nome della scatola creata: devono essere identici, lettera per lettera.",
+    hint: "Confronta il nome dentro print con il nome salvato: devono essere identici, lettera per lettera.",
     render() {
       return `<h2>Test · Domanda 3 di 5</h2>
       <p>Questo programma si blocca. Tocca la riga con l'errore.</p>
@@ -988,15 +1193,15 @@ const STEPS = [
       </div>`;
     },
     mount() { mountOptions("test-3", "Test finale 3: trovare l'errore nel nome", {
-      right: "<b>Trovato!</b> La scatola si chiama punti, ma il programma cerca puntii, che non esiste.",
-      wrong1: "<b>Questa riga va bene:</b> crea la scatola punti con dentro 15. Guarda il nome usato in print.",
+      right: "<b>Trovato!</b> Il nome salvato è punti, ma il programma cerca puntii, che non esiste: come un contatto mai salvato.",
+      wrong1: "<b>Questa riga va bene:</b> collega il nome punti al valore 15. Guarda il nome usato in print.",
       wrong2: "<b>Questa riga va bene:</b> aggiorna punti aggiungendo 5. L'errore è nel nome dentro print."
     }); },
     ready: () => stepDone
   },
   {
     exercise: true, test: true, exerciseId: "test-4",
-    hint: "Segui le righe in ordine: y parte da 4, poi y = y + 1 aggiorna la scatola prima della stampa.",
+    hint: "Segui le righe in ordine: y parte da 4, poi y = y + 1 collega y al nuovo valore prima della stampa.",
     render() {
       return `<h2>Test · Domanda 4 di 5</h2>
       <p>Cosa mostra il computer?</p>
@@ -1010,23 +1215,23 @@ const STEPS = [
     mount() { mountOptions("test-4", "Test finale 4: prevedere il risultato", {
       right: "<b>Esatto!</b> y parte da 4, y = y + 1 lo porta a 5, print mostra 5.",
       wrong1: "<b>Non ancora.</b> Il 4 è il valore iniziale, ma la seconda riga lo aggiorna prima della stampa.",
-      wrong2: "<b>Non ancora.</b> y = y + 1 non mette 1 nella scatola: prende il valore attuale (4), aggiunge 1 e rimette il risultato (5)."
+      wrong2: "<b>Non ancora.</b> y = y + 1 non collega y a 1: prende il valore attuale (4), aggiunge 1 e collega y al risultato (5)."
     }); },
     ready: () => stepDone
   },
   {
     exercise: true, test: true, exerciseId: "test-5",
-    hint: "Nome della scatola a sinistra dell'uguale, numero a destra: eta, =, 41.",
+    hint: "Nome a sinistra dell'uguale, valore a destra: eta, =, 41.",
     render() {
       return `<h2>Test · Domanda 5 di 5</h2>
-      <p>Scrivi tu la riga per creare la scatola <code>eta</code> con dentro il numero <b>41</b>.</p>
+      <p>Scrivi tu la riga per collegare il nome <code>eta</code> al valore <b>41</b>.</p>
       <input id="codeInput" class="code-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Scrivi qui il codice" aria-label="Scrivi il codice">
       <p><button type="button" class="btn primary" id="codeCheck">Verifica</button></p>`;
     },
     mount() { mountWriteCode("test-5", "Test finale 5: scrivere eta = 41", "eta=41",
-      "<b>Giusto!</b> eta = 41: nome della scatola, segno =, valore.",
-      raw => !raw ? "Non hai scritto niente: nome della scatola, segno =, numero 41."
-        : !raw.includes("=") ? "Manca il segno =: è lui che mette il valore nella scatola."
+      "<b>Giusto!</b> eta = 41: nome a sinistra, segno =, valore a destra.",
+      raw => !raw ? "Non hai scritto niente: nome eta, segno =, valore 41."
+        : !raw.includes("=") ? "Manca il segno =: è lui che collega il nome al valore."
         : "Forma giusta: eta a sinistra dell'uguale, 41 a destra."); },
     ready: () => stepDone
   }
@@ -1038,7 +1243,7 @@ let finalReview = null;        // {queue:[id...], pos:n} durante il ripasso fina
 let reviewWrongCurrent = false;
 function saveResume() {
   if (singleExercise) return;
-  state.resume = { step, answered, testAnswers,
+  state.resume = { v: 2, step, answered, testAnswers,
     finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
   saveState();
 }
@@ -1061,20 +1266,20 @@ function mountSymbolKeys() {
 }
 function mountPractice(practice) {
   const [question, options, correct, explain] = practice;
-  const box = document.createElement("div");
-  box.className = "practice";
-  box.innerHTML = "<h3>✏️ Esercizio di prova</h3><p>" + question + "</p>" +
+  const wrap = document.createElement("div");
+  wrap.className = "practice";
+  wrap.innerHTML = "<h3>✏️ Esercizio di prova</h3><p>" + question + "</p>" +
     '<div class="options">' + options.map((o, i) =>
       '<button type="button" class="option" data-practice="' + i + '">' + o + "</button>").join("") + "</div>" +
     '<p class="muted">È solo una prova: non conta nel punteggio. Puoi anche saltarla e premere Continua.</p>';
-  $("stepContent").appendChild(box);
-  shuffleChildren(box.querySelector(".options"));
-  box.querySelectorAll("[data-practice]").forEach(btn =>
+  $("stepContent").appendChild(wrap);
+  shuffleChildren(wrap.querySelector(".options"));
+  wrap.querySelectorAll("[data-practice]").forEach(btn =>
     btn.addEventListener("click", () => {
       const ok = Number(btn.dataset.practice) === correct;
       if (ok) { addXp(2); playTone(880, 160); } else playTone(220, 180);
       btn.classList.add(ok ? "correct" : "wrong");
-      if (ok) box.querySelectorAll("[data-practice]").forEach(b => b.disabled = true);
+      if (ok) wrap.querySelectorAll("[data-practice]").forEach(b => b.disabled = true);
       else btn.disabled = true;
       feedback(ok ? "ok" : "ko", (ok ? "<b>Giusto!</b> " : "<b>Non ancora.</b> ") + explain +
         (ok ? "" : "<br><b>Riprova:</b> tocca un'altra opzione."));
@@ -1102,8 +1307,8 @@ function mountWriteCode(id, label, expectedCompact, okHtml, whyFn) {
   input.addEventListener("keydown", e => { if (e.key === "Enter") check(); });
 }
 function mountOptions(id, label, messages) {
-  const box = document.querySelector(".options");
-  if (box) shuffleChildren(box);
+  const opts = document.querySelector(".options");
+  if (opts) shuffleChildren(opts);
   document.querySelectorAll(".option").forEach(btn => {
     btn.addEventListener("click", () => {
       if (stepDone) return;
@@ -1172,9 +1377,9 @@ function renderStep() {
   $("tutorFab").hidden = false;
   const skip = $("skipBtn");
   skip.hidden = STEPS[step].skipTo === undefined || !!finalReview;
-  skip.textContent = STEPS[step].kind === "spiegazione"
+  skip.textContent = STEPS[step].skipLabel || (STEPS[step].kind === "spiegazione"
     ? "Ho già capito, salta spiegazione e simulazione →"
-    : "Ho già capito, salta la simulazione →";
+    : "Ho già capito, salta la simulazione →");
   $("stepBar").style.width = (finalReview
     ? (finalReview.pos / finalReview.queue.length * 100)
     : ((step + 1) / STEPS.length * 100)) + "%";
@@ -1227,8 +1432,8 @@ function finishLesson() {
   launchConfetti();
 }
 function launchConfetti() {
-  const box = $("confetti");
-  box.innerHTML = "";
+  const layer = $("confetti");
+  layer.innerHTML = "";
   const colors = ["#b9f36a", "#ffd93d", "#6bcbef", "#ff8fab", "#b197fc"];
   for (let i = 0; i < 40; i++) {
     const piece = document.createElement("span");
@@ -1236,7 +1441,7 @@ function launchConfetti() {
     piece.style.background = colors[i % colors.length];
     piece.style.animationDelay = (Math.random() * 0.6) + "s";
     piece.style.transform = "rotate(" + Math.random() * 360 + "deg)";
-    box.appendChild(piece);
+    layer.appendChild(piece);
   }
 }
 
@@ -1247,9 +1452,9 @@ $("nextBtn").addEventListener("click", () => {
     recordAnswer("riordina", "Riordinare i passaggi dei punti", correct);
     if (correct) {
       stepDone = true;
-      feedback("ok", "<b>Ordine giusto!</b> Prima crei la scatola con 0, poi aggiungi 10 (<code>punti = punti + 10</code> significa: prendi il valore attuale, aggiungi 10 e rimetti il risultato nella scatola), infine mostri 10.");
+      feedback("ok", "<b>Ordine giusto!</b> Prima colleghi punti a 0, poi aggiungi 10 (<code>punti = punti + 10</code> significa: prendi il valore attuale, aggiungi 10 e collega punti al nuovo valore), infine mostri 10.");
     } else {
-      feedback("ko", "<b>Ordine non ancora giusto.</b> Pensa alla storia: la scatola deve esistere prima di aggiungere punti, e il risultato si mostra alla fine. Sposta le righe e verifica di nuovo.");
+      feedback("ko", "<b>Ordine non ancora giusto.</b> Pensa alla storia: il nome punti deve esistere prima di aggiungere punti, e il risultato si mostra alla fine. Sposta le righe e verifica di nuovo.");
     }
     refreshNext();
     return;
@@ -1314,12 +1519,18 @@ $("backHome").addEventListener("click", () => { $("tutorFab").hidden = false; re
 
 // ---------- Tutor guidato ----------
 const TUTOR_QA = [
+  ["Cos'è un programma?",
+   "È una lista di istruzioni che il computer esegue in ordine, una riga alla volta, dall'alto in basso. Un'istruzione è un singolo ordine, per esempio «ricorda questo numero» o «mostra questo risultato»."],
+  ["Cos'è Python?",
+   "È una lingua per scrivere le istruzioni per il computer. Noi scriviamo le istruzioni in Python e Python le fa eseguire al computer. In questa lezione lo provi qui dentro l'app: non devi scaricare niente."],
+  ["Cos'è il codice?",
+   "Sono le istruzioni scritte, riga per riga. Si legge dall'alto in basso, perché è in quell'ordine che il computer le esegue."],
   ["Cos'è una variabile, in parole semplici?",
-   "È una scatola con un nome scritto sopra. Dentro ci metti un valore (un numero, un testo...). Quando nel programma scrivi il nome, il computer guarda dentro la scatola e usa il valore che trova."],
+   "È un nome che dai a un valore per farlo ricordare al computer, come un contatto in rubrica: il nome «Mamma» è collegato a un numero. Quando usi il nome, il computer ritrova il valore collegato. Se cambi il valore, il nome resta ma il valore è nuovo."],
   ["Perché = non significa «uguale»?",
-   "In Python = è un'azione: «metti questo valore in quella scatola». Per chiedere «sono uguali?» si usa ==, con due segni. Lo vedrai nelle prossime lezioni."],
+   "In Python = è un'azione: «collega questo nome a questo valore», cioè «ricorda che eta vale 30». A sinistra c'è il nome, a destra il valore. Per chiedere «sono uguali?» si usa ==, con due segni: lo vedrai nelle prossime lezioni."],
   ["A cosa serve print()?",
-   "A mostrare qualcosa sullo schermo: il contenuto di una scatola, un messaggio, un risultato. Senza print, il programma lavora in silenzio e tu non vedi niente."],
+   "Print è inglese e vuol dire «mostra sullo schermo». print(eta) vuol dire «mostrami il valore collegato al nome eta». Senza print, il programma lavora in silenzio e tu non vedi niente."],
   ["Se sbaglio un esercizio, cosa succede?",
    "Niente di grave: l'app ti spiega perché e ti fa riprovare subito. L'esercizio finisce in «Da ripassare» nella home, così lo rivedi finché non lo fai giusto al primo colpo. Sbagliare qui è parte del metodo."]
 ];

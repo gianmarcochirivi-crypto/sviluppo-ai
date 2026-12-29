@@ -2,7 +2,7 @@
 
 App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facendo**, non solo leggendo: lezioni senza limite di tempo: ha la priorità il livello di apprendimento, non il tempo per apprendere, un concetto alla volta, esercizi interattivi con correzione immediata che spiega il perché.
 
-**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=17
+**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=18
 
 ## Per chi è
 
@@ -31,7 +31,7 @@ App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facend
 
 ## Stato attuale
 
-**Solo la prima lezione del Livello 1** («Le variabili — scatole con un nome»), costruita come prova del metodo. Il resto si costruisce dopo l'ok di Gianmarco sulla lezione di prova.
+**Solo la prima lezione del Livello 1** («Le variabili — un nome collegato a un valore»), con introduzione esaustiva per chi parte da zero (cos'è un programma, cos'è Python, cos'è il codice), costruita come prova del metodo. Il resto si costruisce dopo l'ok di Gianmarco sulla lezione di prova.
 
 ## Struttura
 
