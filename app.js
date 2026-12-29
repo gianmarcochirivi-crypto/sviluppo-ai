@@ -836,7 +836,10 @@ function finishLesson() {
   saveState();
   $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total +
     ". Test finale: " + testScore + " su 5." +
-    " Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti. Lezione completata al 100%.";
+    (Object.values(answered).some(v => !v)
+      ? " Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti."
+      : " Nessun errore al primo colpo: nessun ripasso necessario.") +
+    " Lezione completata al 100%.";
   show("done");
   launchConfetti();
 }
