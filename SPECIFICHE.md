@@ -30,7 +30,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Regole di lavoro
 
-1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=31`, in testo copiabile).
+1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=32`, in testo copiabile).
 2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
 3. Una lezione alla volta, nessun limite di tempo (mai scrivere durate tipo «5 minuti», in nessuna lezione, anche futura), un concetto solo. Prima di ogni esercizio: una spiegazione semplice e una simulazione guidata da guardare/toccare, entrambe saltabili con «Ho già capito, salta» se è già tutto chiaro (richiesta di Gianmarco del 29 dicembre 2026). Mai teoria lunga.
 4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare. Una parte degli esercizi deve essere a risposta aperta (scrivere codice o risposte libere, accettando spazi diversi), non solo a scelta tra opzioni. Ogni spiegazione ha un suo esercizio di prova veloce (non conta nel punteggio) e ogni lezione finisce con un test finale senza aiuti, con punteggio separato (richieste di Gianmarco del 29 dicembre 2026).
@@ -112,3 +112,11 @@ Gianmarco ha scelto la grafica **«quaderno di laboratorio» fatta da ChatGPT**,
 - Schede tipo foglio di quaderno con nastro in alto, timbri e bordi tratteggiati; codice su fondo crema con bordo sinistro petrolio.
 - Pulsante VERIFICA petrolio con ombra dura; pannelli di correzione coerenti col quaderno (verde tenue se giusto, rosso mattone tenue se sbagliato).
 - Restano tutte le regole precedenti: Verifica in basso visibile, Tutor nell'intestazione mai sopra i contenuti, niente sovrapposizioni su telefono, leggibilità e contrasto.
+
+## Residui prova telefono grafica quaderno (30 dicembre 2026, ?v=32)
+
+1. **Linea della strada dietro il testo**: la linea verticale tratteggiata sta dietro cerchi ed etichette e viene interrotta dal fondo carta dell'etichetta; non passa mai sopra le lettere barrandole.
+2. **Cerchi irregolari**: raggio e rotazione dei cerchi delle tappe variano da tappa a tappa, come nel riferimento «quaderno di laboratorio» di ChatGPT.
+3. **Etichette simmetriche**: a sinistra e a destra stesso formato «Tappa N: nome» con stato sotto, stessa struttura e leggibilità (niente trasparenza sull'intera riga).
+4. **Header su una riga**: brand, lingua, audio e Tutor restano sulla stessa riga su telefono; il Tutor non va a capo sulla seconda riga.
+5. **Opzioni disabilitate leggibili**: dopo Verifica le opzioni disabilitate mantengono testo pieno e contrasto forte, senza grigio del browser né trasparenza.
