@@ -30,7 +30,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Regole di lavoro
 
-1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=30`, in testo copiabile).
+1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=31`, in testo copiabile).
 2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
 3. Una lezione alla volta, nessun limite di tempo (mai scrivere durate tipo «5 minuti», in nessuna lezione, anche futura), un concetto solo. Prima di ogni esercizio: una spiegazione semplice e una simulazione guidata da guardare/toccare, entrambe saltabili con «Ho già capito, salta» se è già tutto chiaro (richiesta di Gianmarco del 29 dicembre 2026). Mai teoria lunga.
 4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare. Una parte degli esercizi deve essere a risposta aperta (scrivere codice o risposte libere, accettando spazi diversi), non solo a scelta tra opzioni. Ogni spiegazione ha un suo esercizio di prova veloce (non conta nel punteggio) e ogni lezione finisce con un test finale senza aiuti, con punteggio separato (richieste di Gianmarco del 29 dicembre 2026).
@@ -96,8 +96,19 @@ Dalla prova dal vivo su schermo da telefono, da rispettare sempre:
 5. **Scelta sbagliata marcata in rosso**: dopo Verifica l'opzione scelta dall'utente, se sbagliata, diventa rossa; quella giusta diventa verde.
 6. **Test di fine livello senza correzione immediata**: durante le domande del test, dopo Verifica si vede solo «Risposta registrata» e Continua, senza soluzione, senza perché e senza segnare giusta/sbagliata l'opzione scelta (è un esame senza aiuti). Soluzione e perché compaiono alla fine: nel ripasso finale delle domande sbagliate e nella schermata finale. Punteggio e passaggio solo con il 100% invariati; nel ripasso finale la correzione completa torna visibile.
 
-## Correzioni residui prova su telefono (29 dicembre 2026, sesta tornata, ?v=30)
+## Correzioni residui prova su telefono (29 dicembre 2026, sesta tornata, ?v=31)
 
 1. **Scelta neutra nel test cieco**: durante il test di fine livello l'opzione selezionata ha bordo e sfondo grigio/blu neutri, anche dopo Verifica. Mai verde o rosso prima della correzione finale, così il colore non sembra dire se la risposta è giusta o sbagliata.
 2. **Traguardo test solo al primo colpo**: «Test di livello al 100% al primo colpo» si assegna solo se nella stessa run tutte e 5 le domande del test sono giuste al primo tentativo. Rifare giusta una domanda nel ripasso finale completa la lezione al 100%, ma non fa guadagnare il traguardo. I testi di completamento e home distinguono «100% dopo il ripasso finale, non al primo colpo» da «100% al primo colpo». Un traguardo già guadagnato in una run precedente resta nei progressi salvati.
 3. **Domanda 3 del test senza doppio errore**: il programma mostrato definisce prima `punti = 10`, poi lo aggiorna con `punti = punti + 5`; l'unico errore da trovare è il nome sbagliato in `print(puntii)`.
+
+## Grafica scelta (30 dicembre 2026, ?v=31)
+
+Gianmarco ha scelto la grafica **«quaderno di laboratorio» fatta da ChatGPT**, vista tra le grafiche fatte direttamente da chi le aveva proposte (Freebuff «blueprint blu notte», ChatGPT «quaderno di laboratorio»; Claude non ancora interpellato per messaggi gratuiti esauriti). È il riferimento visivo di tutta l'app, layout compreso, non solo colori:
+
+- Carta crema con righe e margine rosso verticale; serif Georgia per i testi, Courier per etichette maiuscole spaziate e codice.
+- Inchiostro blu petrolio `#315c66`, accento rosso mattone `#9a4f3c`/`#b85c48`.
+- Strada a cerchi irregolari e ruotati: tappa fatta piena petrolio, in corso con anello rosso mattone, chiusa tratteggiata.
+- Schede tipo foglio di quaderno con nastro in alto, timbri e bordi tratteggiati; codice su fondo crema con bordo sinistro petrolio.
+- Pulsante VERIFICA petrolio con ombra dura; pannelli di correzione coerenti col quaderno (verde tenue se giusto, rosso mattone tenue se sbagliato).
+- Restano tutte le regole precedenti: Verifica in basso visibile, Tutor nell'intestazione mai sopra i contenuti, niente sovrapposizioni su telefono, leggibilità e contrasto.
