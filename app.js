@@ -1,6 +1,5 @@
 // Sviluppo AI — app di studio personale.
-// Per ora: solo la prima lezione del Livello 1, da provare.
-// Il resto del percorso si costruisce dopo l'ok di Gianmarco.
+// Livello 1 completo: 10 lezioni (contenuti 2-10 in lessons-2-5.js e lessons-6-10.js).
 const STATE_KEY = "sviluppo-ai-app-v1";
 let state = loadState();
 let step = 0;
@@ -81,16 +80,20 @@ function loadState() {
              scheduledReviewsDone: raw.scheduledReviewsDone || 0,
              testPerfect: !!raw.testPerfect, miniDone: !!raw.miniDone,
              lastTestFirstTryScore: typeof raw.lastTestFirstTryScore === "number" ? raw.lastTestFirstTryScore : null,
-             lastLessonAfterReview: typeof raw.lastLessonAfterReview === "boolean" ? raw.lastLessonAfterReview : null };
+             lastLessonAfterReview: typeof raw.lastLessonAfterReview === "boolean" ? raw.lastLessonAfterReview : null,
+             lessonsDone: Array.isArray(raw.lessonsDone) ? raw.lessonsDone : (raw.completed ? [1] : []),
+             stagesDoneByLesson: raw.stagesDoneByLesson && typeof raw.stagesDoneByLesson === "object" ? raw.stagesDoneByLesson : (Array.isArray(raw.stagesDone) && raw.stagesDone.length ? { "1": raw.stagesDone } : {}),
+             levelDone: !!raw.levelDone };
     // Migrazione ripasso programmato: tappe già fatte senza data salvata
     // partono da oggi, così non diventano subito dovute e non si perde niente.
+    Object.keys(st.topicSeen).forEach(k => { if (/^\d+$/.test(k)) { st.topicSeen["1-" + k] = st.topicSeen[k]; delete st.topicSeen[k]; } });
     if (!Object.keys(st.topicSeen).length && (st.stagesDone.length || st.completed)) {
       const seenDay = st.lastDay || todayKey();
-      (st.completed ? [0,1,2,3,4,5,6] : st.stagesDone).forEach(i => { st.topicSeen[i] = seenDay; });
+      (st.completed ? [0,1,2,3,4,5,6] : st.stagesDone).forEach(i => { st.topicSeen["1-" + i] = seenDay; });
       if (st.completed) st.miniDone = true;
     }
     return st;
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null }; }
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null, lessonsDone: [], stagesDoneByLesson: {}, levelDone: false }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // ---------- Lingua / Language (italiano / English) ----------
@@ -396,6 +399,35 @@ const I18N_EN = [
 [". Scrivi la riga qui sotto, poi premi", "inside it. Write the line below, then press"],
 ["Scrivi qui il codice", "Write the code here"],
 ["Scrivi il codice", "Write the code"],
+["Le 10 lezioni del Livello 1", "The 10 lessons of Level 1"],
+["Una lezione alla volta: la successiva si apre solo quando finisci quella prima al 100%, test incluso. Senza limiti di tempo.", "One lesson at a time: the next one opens only when you finish the previous one at 100%, test included. No time limits."],
+["La strada della Lezione", "The road of Lesson"],
+["Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta.", "Lesson in progress: pick up where you left off, calmly. What matters is understanding well, not rushing."],
+["Livello 1 completato al 100%! Conta il livello di apprendimento, non il tempo", "Level 1 completed at 100%! What matters is the level of learning, not time"],
+["lezioni fatte su 10. Conta capire bene, non fare in fretta.", "lessons done of 10. What matters is understanding well, not rushing."],
+["Ottimo:", "Great:"],
+["Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.", "Hello! What matters is understanding well, not rushing: take all the time you need."],
+["Livello 1 ·", "Level 1 ·"],
+["lezioni su 10", "lessons of 10"],
+["Livello 1 completato al 100%, test finale di livello incluso. I livelli successivi restano chiusi finché non saranno costruiti: si passa solo con il 100% del test di livello, e tu ce l'hai.", "Level 1 completed at 100%, final level test included. The next levels stay closed until they are built: you pass only with 100% on the level test, and you have it."],
+["in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso.", "in progress: your place is saved, pick up where you left off. It is complete only when everything is right, final review included."],
+["Prossima lezione:", "Next lesson:"],
+["Le lezioni successive sono chiuse finché non finisci quella prima. Nessun limite di tempo.", "The next lessons are closed until you finish the previous one. No time limit."],
+["LIVELLO 1 · LEZIONE", "LEVEL 1 · LESSON"],
+["Riprendi la lezione", "Resume lesson"],
+["Rifai la lezione", "Redo lesson"],
+["Inizia la lezione", "Start lesson"],
+["Rifai", "Redo"],
+["Apri", "Open"],
+["da fare", "to do"],
+["Cinque lezioni completate", "Five lessons completed"],
+["Livello 1 completato al 100%", "Level 1 completed at 100%"],
+["10 lezioni, test finale di livello al 100%", "10 lessons, final level test at 100%"],
+["Cosa sono if ed else?", "What are if and else?"],
+["Cos'è un ciclo?", "What is a loop?"],
+["Cos'è una lista?", "What is a list?"],
+["Cos'è una funzione?", "What is a function?"],
+["Cos'è un dizionario?", "What is a dictionary?"],
 ["Verifica", "Check"],
 ["Scrivi tre pezzi in fila: il nome eta, il segno =, il numero 30. Gli spazi non contano.", "Write three pieces in a row: the name eta, the = sign, the number 30. Spaces do not matter."],
 ["Hai scritto tu la riga", "You wrote the line"],
@@ -936,16 +968,21 @@ function show(screen) {
 }
 
 function currentStageIndex() {
-  if (state.completed && !state.resume) return LESSON_STAGES.length;
-  if (state.resume && typeof state.resume.step === "number") return stageIndexForStep(state.resume.step);
+  const n = homeLessonN(), stages = stagesForLesson(n);
+  if (state.lessonsDone.includes(n) && !state.resume) return stages.length;
+  if (state.resume && typeof state.resume.step === "number") {
+    let idx = 0; stages.forEach((st, j) => { if (state.resume.step >= st.start) idx = j; }); return idx;
+  }
   return 0;
 }
+function stagesDoneFor(n) { return (state.stagesDoneByLesson && state.stagesDoneByLesson[n]) || (n === 1 ? state.stagesDone : []); }
 function renderStages() {
   const list = $("stageList");
   if (!list) return;
   const current = currentStageIndex();
-  list.innerHTML = LESSON_STAGES.map((stage, i) => {
-    const done = state.stagesDone.includes(i) || i < current || current >= LESSON_STAGES.length;
+  const hn = homeLessonN();
+  list.innerHTML = stagesForLesson(hn).map((stage, i) => {
+    const done = stagesDoneFor(hn).includes(i) || i < current || current >= stagesForLesson(hn).length;
     const locked = !done && i > current;
     const status = done ? "fatta ✓" : i === current ? "in corso" : "chiusa 🔒";
     return '<li class="stage-item road-item' + (done ? " done" : i === current ? " current" : " locked") + '">' +
@@ -956,28 +993,40 @@ function renderStages() {
 function markStagesBefore(stepIndex) {
   const current = stageIndexForStep(stepIndex);
   let changed = false;
+  state.stagesDoneByLesson[currentLesson] = state.stagesDoneByLesson[currentLesson] || [];
   for (let i = 0; i < current; i++) {
-    if (!state.stagesDone.includes(i)) { state.stagesDone.push(i); changed = true; }
-    if (!state.topicSeen[i]) { state.topicSeen[i] = todayKey(); changed = true; }
+    if (!state.stagesDoneByLesson[currentLesson].includes(i)) { state.stagesDoneByLesson[currentLesson].push(i); changed = true; }
+    if (currentLesson === 1 && !state.stagesDone.includes(i)) state.stagesDone.push(i);
+    const key = currentLesson + "-" + i;
+    if (!state.topicSeen[key]) { state.topicSeen[key] = todayKey(); changed = true; }
   }
   if (changed) saveState();
 }
 // Ripasso programmato: argomenti visti riproposti dopo 1, 3 e 7 giorni.
 const REVIEW_INTERVALS = [1, 3, 7];
 const STAGE_REVIEW_EXERCISE = ["completa-codice","scrivi-codice","scrivi-print","trova-errore","riordina","prevedi-risultato","mini-progetto"];
+function stageReviewExercise(lesson, stage) {
+  if (lesson === 1) return STAGE_REVIEW_EXERCISE[stage];
+  const def = lessonDef(lesson);
+  if (stage < def.topics.length) return "l" + lesson + "-t" + (stage + 1) + "-choice";
+  if (stage === def.topics.length) return "l" + lesson + "-mini";
+  return null;
+}
 function scheduledDue(today) {
   const due = [];
-  Object.entries(state.topicSeen || {}).forEach(([stage, seenDay]) => {
+  Object.entries(state.topicSeen || {}).forEach(([key, seenDay]) => {
+    const m = String(key).match(/^(\d+)-(\d+)$/); if (!m) return;
+    const lesson = Number(m[1]), stage = Number(m[2]);
     const diff = daysBetweenKeys(seenDay, today || todayKey());
     if (diff === null) return;
-    const doneList = (state.scheduledDone || {})[stage] || [];
+    const doneList = (state.scheduledDone || {})[key] || [];
     const interval = REVIEW_INTERVALS.find(d => diff >= d && !doneList.includes(d));
-    if (interval && STAGE_REVIEW_EXERCISE[Number(stage)])
-      due.push({ stage: Number(stage), interval, seenDay });
+    if (interval && stageReviewExercise(lesson, stage))
+      due.push({ lesson, stage, key, interval, seenDay });
   });
   // Mescolati, in modo stabile dentro la stessa giornata.
   const seed = (today || todayKey()).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-  return due.sort((a, b) => ((a.stage * 31 + seed) % 7) - ((b.stage * 31 + seed) % 7));
+  return due.sort((a, b) => (((a.lesson * 10 + a.stage) * 31 + seed) % 7) - (((b.lesson * 10 + b.stage) * 31 + seed) % 7));
 }
 let scheduledReview = null;
 function renderScheduled() {
@@ -986,12 +1035,13 @@ function renderScheduled() {
   const due = scheduledDue();
   panel.hidden = due.length === 0;
   $("scheduledList").innerHTML = due.map(d =>
-    '<li><button type="button" class="review-item" data-scheduled="' + d.stage + '" data-interval="' + d.interval + '">' +
-    LESSON_STAGES[d.stage].name + ' <span>Ripassa →</span></button></li>').join("");
+    '<li><button type="button" class="review-item" data-scheduled="' + d.key + '" data-interval="' + d.interval + '">' +
+    (state.lang === "en" ? "Lesson " : "Lezione ") + d.lesson + " · " + stagesForLesson(d.lesson)[d.stage].name + ' <span>Ripassa →</span></button></li>').join("");
   document.querySelectorAll("[data-scheduled]").forEach(btn =>
     btn.addEventListener("click", () => {
-      scheduledReview = { stage: Number(btn.dataset.scheduled), interval: Number(btn.dataset.interval) };
-      startReview(STAGE_REVIEW_EXERCISE[scheduledReview.stage]);
+      const parts = btn.dataset.scheduled.split("-").map(Number);
+      scheduledReview = { lesson: parts[0], stage: parts[1], key: btn.dataset.scheduled, interval: Number(btn.dataset.interval) };
+      startReview(stageReviewExercise(parts[0], parts[1]));
     }));
 }
 function renderAchievements() {
@@ -1004,11 +1054,28 @@ function renderAchievements() {
     ["Serie di 3 giorni", state.streak >= 3],
     ["100 XP", state.xp >= 100],
     ["500 XP", state.xp >= 500],
-    ["Primo ripasso programmato fatto", state.scheduledReviewsDone >= 1]
+    ["Primo ripasso programmato fatto", state.scheduledReviewsDone >= 1],
+    ["Cinque lezioni completate", state.lessonsDone.length >= 5],
+    ["Livello 1 completato al 100%", !!state.levelDone]
   ];
   list.innerHTML = items.map(([label, done]) =>
     '<li class="' + (done ? "done" : "todo") + '">' + (done ? "🏆" : "○") + " " + label +
     ' <small>' + (done ? "raggiunto" : "da raggiungere") + "</small></li>").join("");
+}
+function renderLessonRoad() {
+  const list = $("lessonList"); if (!list) return;
+  const hn = homeLessonN();
+  list.innerHTML = lessonDefs().map(def => {
+    const done = state.lessonsDone.includes(def.n);
+    const locked = def.n > 1 && !state.lessonsDone.includes(def.n - 1) && def.n !== hn;
+    const status = done ? "fatta ✓" : locked ? "chiusa 🔒" : def.n === hn ? "in corso" : "da fare";
+    return '<li class="stage-item road-item' + (done ? " done" : locked ? " locked" : def.n === hn ? " current" : "") + '">' +
+      '<span class="stage-dot road-circle" aria-hidden="true">' + (done ? "✓" : locked ? "🔒" : def.n) + "</span><div><b>" +
+      (state.lang === "en" ? "Lesson " : "Lezione ") + def.n + ": " + L(def.title) + "</b><small>" + status + "</small></div>" +
+      (locked ? "" : '<button type="button" class="btn ghost lesson-start" data-lesson="' + def.n + '">' + (done ? "Rifai" : "Apri") + "</button>") + "</li>";
+  }).join("");
+  list.querySelectorAll("[data-lesson]").forEach(btn =>
+    btn.addEventListener("click", () => startLesson(Number(btn.dataset.lesson))));
 }
 function renderHome() {
   $("xpCount").textContent = state.xp;
@@ -1019,32 +1086,33 @@ function renderHome() {
   rechargeFreeze();
   $("freezeCount").textContent = state.freezeAvailable;
   const inProgress = !!state.resume;
+  const hn = homeLessonN(), hdef = lessonDef(hn);
+  const doneCount = state.lessonsDone.length;
   $("mascotBubble").textContent = inProgress
     ? "Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta."
-    : state.completed && state.lastLessonAfterReview === true
-    ? "Lezione 1 completata al 100% dopo il ripasso finale. Conta il livello di apprendimento, non il tempo 🔥"
-    : state.completed && state.lastLessonAfterReview === false
-    ? "Lezione 1 fatta al 100% al primo colpo! Conta il livello di apprendimento, non il tempo 🔥"
-    : state.completed
-    ? "Lezione 1 fatta al 100%! Conta il livello di apprendimento, non il tempo 🔥"
+    : state.levelDone
+    ? "Livello 1 completato al 100%! Conta il livello di apprendimento, non il tempo 🔥"
+    : doneCount
+    ? "Ottimo: " + doneCount + " lezioni fatte su 10. Conta capire bene, non fare in fretta."
     : "Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.";
-  $("progressPercent").textContent = inProgress ? "Lezione 1 · in corso"
-    : state.completed ? "Lezione 1 · 100%" : "Inizio";
-  $("progressBar").style.width = inProgress
-    ? Math.round((state.stagesDone || []).length / LESSON_STAGES.length * 100) + "%"
-    : state.completed ? "100%" : "0%";
-  $("progressText").textContent = inProgress
-    ? "Lezione in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso."
-    : state.completed && state.lastLessonAfterReview === true
-    ? "Lezione 1 completata al 100% dopo il ripasso finale, non al primo colpo: gli errori del primo tentativo sono stati rifatti giusti. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
-    : state.completed && state.lastLessonAfterReview === false
-    ? "Lezione 1 completata al 100% al primo colpo, senza ripasso finale. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
-    : state.completed
-    ? "Lezione 1 completata al 100%, ripasso finale incluso. Il Livello 1 è appena iniziato: i livelli successivi restano chiusi finché non superi il test di livello al 100%."
-    : "Nessuna lezione completata, per ora. Nessun limite di tempo: vai con calma.";
-  $("startLesson").textContent = state.resume ? "Riprendi la lezione"
-    : state.completed ? "Rifai la lezione 1" : "Inizia la lezione 1";
+  $("progressPercent").textContent = "Livello 1 · " + doneCount + " lezioni su 10";
+  $("progressBar").style.width = (doneCount * 10) + "%";
+  $("progressText").textContent = state.levelDone
+    ? "Livello 1 completato al 100%, test finale di livello incluso. I livelli successivi restano chiusi finché non saranno costruiti: si passa solo con il 100% del test di livello, e tu ce l'hai."
+    : inProgress
+    ? "Lezione " + hn + " in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso."
+    : "Prossima lezione: " + hn + " · " + L(hdef.title) + ". Le lezioni successive sono chiuse finché non finisci quella prima. Nessun limite di tempo.";
+  $("unitEyebrow").textContent = "LIVELLO 1 · LEZIONE " + hn;
+  $("unitObjective").textContent = L(hdef.objective);
+  if (hn !== 1 && hdef.guide && hdef.guide.length)
+    $("guideList").innerHTML = hdef.guide.map(g => "<li>" + L(g) + "</li>").join("");
+  $("stageHeading").textContent = "La strada della Lezione " + hn;
+  renderLessonRoad();
+  $("startLesson").textContent = state.resume ? "Riprendi la lezione " + hn
+    : state.levelDone ? "Rifai la lezione 10" : "Inizia la lezione " + hn;
+  $("startLesson").dataset.lesson = state.levelDone && !state.resume ? 10 : hn;
   $("restartLesson").hidden = !state.resume;
+  $("lessonCaption").innerHTML = "Lezione " + hn + ": <b>" + L(hdef.title) + "</b>";
   renderStages();
   renderScheduled();
   renderAchievements();
@@ -1081,7 +1149,7 @@ function recordAnswer(id, label, correctFirstTry) {
   }
   if (answered[id] !== undefined) return;
   answered[id] = correctFirstTry;
-  if (id.startsWith("test-")) {
+  if (/(^|-)test-/.test(id)) {
     testAnswers[id] = correctFirstTry;
     if (correctFirstTry) addXp(20);
   } else if (correctFirstTry) addXp(10);
@@ -1103,9 +1171,38 @@ const LESSON_STAGES = [
 ];
 function stageIndexForStep(i) {
   let idx = 0;
-  LESSON_STAGES.forEach((s, j) => { if (i >= s.start) idx = j; });
+  curStages().forEach((s, j) => { if (i >= s.start) idx = j; });
   return idx;
 }
+// ---------- Motore multi-lezione Livello 1 ----------
+let currentLesson = 1;
+function L(pair) { if (!Array.isArray(pair)) return pair || ""; return state.lang === "en" ? (pair[1] || pair[0]) : pair[0]; }
+function lessonDefs() {
+  const a = typeof LESSON_DEFS_2_5 !== "undefined" ? LESSON_DEFS_2_5 : [];
+  const b = typeof LESSON_DEFS_6_10 !== "undefined" ? LESSON_DEFS_6_10 : [];
+  return [{ n: 1, title: ["Le variabili", "Variables"], objective: ["Salvare nome ed età in memoria e mostrarli con un piccolo programma.", "Save a name and an age in memory and show them with a small program."], guide: [] }]
+    .concat(a, b).sort((x, y) => x.n - y.n);
+}
+function lessonDef(n) { return lessonDefs().find(d => d.n === n) || lessonDefs()[0]; }
+function nextLessonN() { for (let n = 1; n <= 10; n++) if (!state.lessonsDone.includes(n)) return n; return 10; }
+function homeLessonN() { return state.resume && state.resume.lesson ? state.resume.lesson : nextLessonN(); }
+const _stepsCache = {};
+function curSteps() { return stepsForLesson(currentLesson); }
+function stepsForLesson(n) {
+  if (n === 1) return STEPS;
+  if (!_stepsCache[n]) _stepsCache[n] = buildLessonSteps(lessonDef(n));
+  return _stepsCache[n];
+}
+function stagesForLesson(n) {
+  if (n === 1) return LESSON_STAGES;
+  const def = lessonDef(n), stages = [];
+  def.topics.forEach((t, i) => stages.push({ name: L(t.name), start: i * 5 }));
+  stages.push({ name: L(["Mini-progetto", "Mini-project"]), start: def.topics.length * 5 });
+  stages.push({ name: n === 10 ? L(["Test finale di livello", "Final level test"]) : L(["Test di fine lezione", "End-of-lesson test"]), start: def.topics.length * 5 + 1 });
+  return stages;
+}
+function curStages() { return stagesForLesson(currentLesson); }
+function curTestIds() { return curSteps().filter(st => st.test && st.exerciseId).map(st => st.exerciseId); }
 const STEPS = [
   {
     stage: 0, kind: "spiegazione", skipTo: 3, skipLabel: "Ho già capito, salta l'introduzione →",
@@ -1686,12 +1783,135 @@ print(y)</pre>
     ready: () => stepDone
   }
 ];
+
+// Costruisce i passi di una lezione 2-10 dai dati bilingui:
+// per argomento spiegazione -> simulazione -> scelta -> componi -> scrivi,
+// poi mini-progetto e test cieco di 5 domande.
+function genericValidator(check, solution) {
+  return function (raw) {
+    const en = state.lang === "en";
+    if (!raw.trim()) return emptyFeedback("scrivi il codice richiesto e premi Verifica.", "write the requested code and press Check.");
+    const res = runMiniPython(raw, {}, { inputs: (check && check.inputs) || [] });
+    if (res.error) return codeErrorFeedback(res);
+    let ok = true; const missing = [];
+    if (check && check.env) Object.entries(check.env).forEach(([k, v]) => {
+      if (JSON.stringify(res.env[k]) !== JSON.stringify(v)) { ok = false; missing.push(k); }
+    });
+    if (check && check.output) {
+      const norm = a => a.map(x => { const n = Number(x); return String(x).trim() !== "" && !isNaN(n) ? String(n) : String(x); });
+      if (JSON.stringify(norm(res.output)) !== JSON.stringify(norm(check.output))) ok = false;
+    }
+    if (check && check.outputContains) check.outputContains.forEach(o => {
+      const joined = res.output.join("\n");
+      const alt = /^-?\d+\.0$/.test(String(o)) ? String(o).slice(0, -2) : null;
+      if (!joined.includes(String(o)) && !(alt && joined.split("\n").includes(alt))) ok = false;
+    });
+    if (check && check.contains && !(new RegExp(check.contains)).test(normalizeQuotes(raw))) ok = false;
+    if (check && check.minOutput && res.output.length < check.minOutput) ok = false;
+    if (ok) return { ok: true, html: en
+      ? "<b>Correct!</b> The computer shows: <b>" + escapeHtml(res.output.join(" · ") || "—") + "</b>. Equivalent correct forms are always accepted: what matters is that it works."
+      : "<b>Giusto!</b> Il computer mostra: <b>" + escapeHtml(res.output.join(" · ") || "—") + "</b>. Le forme equivalenti corrette sono sempre accettate: conta che funzioni." };
+    return { ok: false, html: en
+      ? "<b>Your code runs</b>, but it does not yet do everything asked. The computer shows: <b>" + escapeHtml(res.output.join(" · ") || "nothing") + "</b>. Compare with the request, fix it and press Check again."
+      : "<b>Il codice gira</b>, ma non fa ancora tutto quello che è chiesto. Il computer mostra: <b>" + escapeHtml(res.output.join(" · ") || "niente") + "</b>. Confronta con la richiesta, correggi e premi di nuovo Verifica." };
+  };
+}
+function writeStepHtml(q, examples) {
+  const en = state.lang === "en";
+  return "<h2>" + (en ? "Now write it yourself" : "Ora scrivi tu") + "</h2><p>" + q + "</p>" +
+    (examples && examples.length ? "<p><b>" + (en ? "Ready-made code: tap an example and I write it for you, then change it." : "Codici già scritti: tocca un esempio e te lo scrivo io, poi cambialo.") + "</b></p>" +
+      '<div class="example-buttons">' + examples.map((ex, i) => '<button type="button" class="example-btn" data-write-example="' + i + '">' + (en ? "Example " : "Esempio ") + (i + 1) + "</button>").join("") + "</div>" : "") +
+    '<textarea id="codeInput" class="code-input code-area" rows="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' +
+    (en ? "Write your code here" : "Scrivi qui il tuo codice") + '" aria-label="' + (en ? "Write your code" : "Scrivi il codice") + '"></textarea>';
+}
+function mountGenericWrite(id, label, check, solution, examples) {
+  document.querySelectorAll("[data-write-example]").forEach(btn =>
+    btn.addEventListener("click", () => {
+      const input = $("codeInput");
+      input.value = examples[Number(btn.dataset.writeExample)];
+      input.dispatchEvent(new Event("input", { bubbles: true })); input.focus();
+    }));
+  mountWriteCode(id, label, genericValidator(check, solution));
+}
+function buildLessonSteps(def) {
+  const en = state.lang === "en";
+  const steps = [];
+  def.topics.forEach((t, ti) => {
+    const base = ti * 5, idp = "l" + def.n + "-t" + (ti + 1);
+    steps.push({ stage: ti, kind: "spiegazione", skipTo: base + 2,
+      practice: t.practice ? [L(t.practice.q), t.practice.options.map(o => L(o)), t.practice.correct, L(t.practice.why)] : null,
+      playground: { code: t.code, invite: en ? "Now that the new words are explained, try it: press Run, change something and press Run again. Mistakes here cost nothing." : "Ora che le parole nuove sono spiegate, prova tu: premi Esegui, cambia qualcosa e premi di nuovo Esegui. Qui sbagliare non costa niente.", examples: t.write.examples },
+      render() { return "<h2>" + L(t.name) + "</h2>" + t.explain.map(p => "<p>" + L(p) + "</p>").join("") +
+        '<pre class="code">' + escapeHtml(t.code) + "</pre>"; },
+      ready: () => true });
+    steps.push({ stage: ti, kind: "simulazione", skipTo: base + 2,
+      playground: { code: t.simCode || t.code, invite: L(t.sim), examples: t.write.examples },
+      render() { return "<h2>" + (en ? "Simulation: watch it run" : "Simulazione: guardala girare") + "</h2><p>" + L(t.sim) + "</p>" +
+        '<pre class="code">' + escapeHtml(t.simCode || t.code) + "</pre><p class=\"muted\">" +
+        (en ? "Press Run below and watch what the computer shows. Then press Continue." : "Premi Esegui qui sotto e guarda cosa mostra il computer. Poi premi Continua.") + "</p>"; },
+      ready: () => true });
+    const ch = t.choice;
+    steps.push({ stage: ti, exercise: true, exerciseId: idp + "-choice", hint: L(ch.hint),
+      render() { return "<h2>" + (en ? "Choose the right answer" : "Scegli la risposta giusta") + "</h2><p>" + L(ch.q) + "</p>" +
+        (ch.code ? '<pre class="code">' + escapeHtml(ch.code) + "</pre>" : "") +
+        '<div class="options">' + ch.options.map((o, i) =>
+          '<button type="button" class="option" data-opt="' + (o.right ? "right" : "wrong" + i) + '">' + escapeHtml(L(o.t)) + "</button>").join("") + "</div>"; },
+      mount() { const msgs = {}; ch.options.forEach((o, i) => { msgs[o.right ? "right" : "wrong" + i] = L(o.why); });
+        mountOptions(idp + "-choice", L(def.title) + ": " + L(t.name), msgs); },
+      ready: () => stepDone });
+    const cp = t.compose;
+    steps.push({ stage: ti, exercise: true, compose: true, exerciseId: idp + "-compose", solution: cp.solution,
+      hint: en ? "Read the pieces slowly: each one has its place in the line." : "Leggi i pezzi con calma: ognuno ha il suo posto nella riga.",
+      render() { return "<h2>" + (en ? "Build the line from ready pieces" : "Componi la riga con i pezzi pronti") + "</h2><p>" + L(cp.q) + "</p>" +
+        '<div class="compose-answer" id="composeAnswer" aria-live="polite"></div><div class="compose-pieces" id="composePieces"></div>'; },
+      mount() { mountCompose(idp + "-compose", L(def.title) + ": " + L(t.name), cp.pieces, cp.correct, L(cp.why)); },
+      ready: () => stepDone });
+    const w = t.write;
+    steps.push({ stage: ti, exercise: true, exerciseId: idp + "-write", solution: w.solution, hint: L(w.hint),
+      render() { return writeStepHtml(L(w.q), w.examples); },
+      mount() { mountGenericWrite(idp + "-write", L(def.title) + ": " + L(t.name), w.check, w.solution, w.examples); },
+      ready: () => stepDone });
+  });
+  const miniStage = def.topics.length, miniId = "l" + def.n + "-mini";
+  steps.push({ stage: miniStage, exercise: true, miniProject: true, exerciseId: miniId, solution: def.mini.solution, hint: L(def.mini.hint),
+    render() { return "<h2>" + (en ? "Mini-project" : "Mini-progetto") + "</h2><p>" + L(def.mini.q) + "</p>" +
+      writeStepHtml(en ? "Write the whole small program here, then press Check." : "Scrivi qui tutto il piccolo programma, poi premi Verifica.", def.mini.examples).replace(/<h2>.*?<\/h2>/, ""); },
+    mount() { mountGenericWrite(miniId, L(def.title) + ": mini-progetto", def.mini.check, def.mini.solution, def.mini.examples); },
+    ready: () => stepDone });
+  const testStage = miniStage + 1;
+  steps.push({ stage: testStage, kind: "test-intro",
+    render() { return "<h2>" + (def.n === 10 ? (en ? "Final level test" : "Test finale di livello") : (en ? "End-of-lesson test" : "Test di fine lezione")) + "</h2>" +
+      "<p>" + (en ? "<b>5 questions</b> on everything in this lesson. It is a real check, like a small exam: <b>no help, no Tutor, no hearts</b>. You pass only with <b>100%</b>: wrong questions come back shuffled at the end, until they are right." :
+      "<b>5 domande</b> su tutto quello che hai visto in questa lezione. È la verifica vera, come un piccolo esame: <b>niente aiuti, niente Tutor, niente cuori</b>. Si passa solo con il <b>100%</b>: le domande sbagliate tornano mescolate alla fine, finché sono giuste.") + "</p>" +
+      "<p>" + (en ? "After each answer you will only see «Answer recorded»: the correction arrives at the end." : "Dopo ogni risposta vedrai solo «Risposta registrata»: la correzione arriva alla fine.") + "</p>"; },
+    ready: () => true });
+  def.test.forEach((q, qi) => {
+    const id = "l" + def.n + "-test-" + (qi + 1);
+    if (q.type === "choice") {
+      steps.push({ stage: testStage, exercise: true, test: true, exerciseId: id,
+        render() { return "<h2>Test · " + (en ? "Question " : "Domanda ") + (qi + 1) + " " + (en ? "of" : "di") + " 5</h2><p>" + L(q.q) + "</p>" +
+          (q.code ? '<pre class="code">' + escapeHtml(q.code) + "</pre>" : "") +
+          '<div class="options">' + q.options.map((o, i) =>
+            '<button type="button" class="option" data-opt="' + (o.right ? "right" : "wrong" + i) + '">' + escapeHtml(L(o.t)) + "</button>").join("") + "</div>"; },
+        mount() { const msgs = {}; q.options.forEach((o, i) => { msgs[o.right ? "right" : "wrong" + i] = L(o.why); });
+          mountOptions(id, "Test " + def.n + " " + (qi + 1), msgs); },
+        ready: () => stepDone });
+    } else {
+      steps.push({ stage: testStage, exercise: true, test: true, exerciseId: id, solution: q.solution,
+        render() { return "<h2>Test · " + (en ? "Question " : "Domanda ") + (qi + 1) + " " + (en ? "of" : "di") + " 5</h2>" +
+          writeStepHtml(L(q.q), []).replace(/<h2>.*?<\/h2>/, ""); },
+        mount() { mountGenericWrite(id, "Test " + def.n + " " + (qi + 1), q.check, q.solution, []); },
+        ready: () => stepDone });
+    }
+  });
+  return steps;
+}
 let testAnswers = {};
 let finalReview = null;        // {queue:[id...], pos:n} durante il ripasso finale
 let reviewWrongCurrent = false;
 function saveResume() {
   if (singleExercise) return;
-  state.resume = { v: 5, step, answered, testAnswers,
+  state.resume = { v: 6, lesson: currentLesson, step, answered, testAnswers,
     finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
   saveState();
 }
@@ -1700,7 +1920,7 @@ function mountSymbolKeys() {
   if (!input) return;
   const bar = document.createElement("div");
   bar.className = "symbol-keys";
-  bar.innerHTML = ["=", "(", ")", '"'].map(sym =>
+  bar.innerHTML = ["=", "(", ")", '"', ":", "[", "]", "{", "}", "<", ">", "+", "-", "*", "/"].map(sym =>
     '<button type="button" class="symbol-key" data-sym="' + (sym === '"' ? "&quot;" : sym) + '">' + sym + "</button>").join("");
   input.insertAdjacentElement("afterend", bar);
   bar.querySelectorAll("[data-sym]").forEach(btn =>
@@ -1718,81 +1938,1110 @@ function mountSymbolKeys() {
 // Supporta solo: nome = numero, nome = "testo", nome = nome + 10,
 // print(nome), print("testo"), print(numero). Riga per riga, in ordine.
 // BEGIN runMiniPython
-function runMiniPython(source, initialEnv) {
-  const env = Object.assign({}, initialEnv || {});
-  const output = [];
-  const lines = String(source).replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2018\u2019]/g, "'").split("\n");
-  const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
-  const NUM = /^-?\d+(\.\d+)?$/;
-  function fmt(v) { return typeof v === "number" ? String(Math.round(v * 1e10) / 1e10) : String(v); }
-  function term(tok) {
-    tok = tok.trim();
-    if (/^\(.*\)$/.test(tok)) return expr(tok.slice(1, -1));
-    if (/^\+\d/.test(tok)) tok = tok.slice(1);
-    if (NUM.test(tok)) return { value: Number(tok) };
-    const q = tok.match(/^"([^"]*)"$/) || tok.match(/^'([^']*)'$/);
-    if (q) return { value: q[1] };
-    if (tok.startsWith('"') || tok.startsWith("'")) return { error: "missingQuotes" };
-    if (NAME.test(tok)) {
-      if (tok in env) return { value: env[tok] };
-      return { error: "unknownName", name: tok };
-    }
-    if (/^[A-Za-z_][A-Za-z0-9_ ]*$/.test(tok)) return { error: "missingQuotes", name: tok };
-    return { error: "badLine" };
+// MiniPython: interprete sicuro (senza eseguire codice JS) per le lezioni.
+// runMiniPython(source, initialEnv, options) ->
+//   { output: [stringhe], env: {}, prompts: [stringhe],
+//     error: null | { line, code, name } }
+// options.inputs: valori simulati consumati da input(), in ordine.
+function runMiniPython(source, initialEnv, options) {
+  const output = [], prompts = [];
+  const inputs = options && Array.isArray(options.inputs) ? options.inputs.slice() : [];
+  let inputPos = 0, whileCount = 0, forCount = 0, steps = 0, callDepth = 0;
+  const WHILE_LIMIT = 1000;
+
+  class Err extends Error {
+    constructor(code, line, name) { super(code); this.code = code; this.line = line || 1; this.name = name; }
   }
-  function expr(src) {
-    // Somme e differenze di termini semplici: punti + 10, eta + 1, "Ciao " + nome
-    const parts = [];
-    let cur = "", quote = null;
-    for (const ch of src) {
-      if (quote) { cur += ch; if (ch === quote) quote = null; }
-      else if (ch === '"' || ch === "'") { quote = ch; cur += ch; }
-      else if (ch === "+" || ch === "-") { parts.push(cur); parts.push(ch); cur = ""; }
-      else cur += ch;
+  class Ret { constructor(v) { this.v = v; } }
+  class BreakSig {}
+  class ContinueSig {}
+  const err = (code, line, name) => { throw new Err(code, line, name); };
+
+  // ---------- valori ----------
+  const isNum = v => typeof v === "number";
+  const numVal = v => isNum(v) ? v : typeof v === "boolean" ? (v ? 1 : 0) : null;
+  const truthy = v => !(v === null || v === undefined || v === false || v === 0 || v === "" ||
+    (Array.isArray(v) && !v.length) ||
+    (v && typeof v === "object" && !Array.isArray(v) && !v.__fn && !v.__builtin && !Object.keys(v).length));
+  function clone(v) {
+    if (Array.isArray(v)) return v.map(clone);
+    if (v && typeof v === "object" && !v.__fn && !v.__builtin) {
+      const o = {}; for (const k of Object.keys(v)) setKey(o, k, clone(v[k])); return o;
     }
-    if (quote) return { error: "missingQuotes" };
-    parts.push(cur);
-    let acc = term(parts[0]);
-    if (acc.error) return acc;
-    acc = acc.value;
-    for (let i = 1; i < parts.length; i += 2) {
-      const op = parts[i], rhs = term(parts[i + 1] || "");
-      if (rhs.error) return rhs;
-      if (typeof acc === "string" || typeof rhs.value === "string") {
-        if (op === "+" && typeof acc === "string" && typeof rhs.value === "string") acc = acc + rhs.value;
-        else return { error: "typeError" };
-      } else acc = op === "+" ? acc + rhs.value : acc - rhs.value;
-    }
-    return { value: acc };
+    return v;
   }
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim().replace(/;\s*$/, "").trim();
-    if (!line || line.startsWith("#")) continue;
-    const fail = (code2, name) => ({ output, env, error: { line: i + 1, code: code2, name } });
-    if (/^print\b/.test(line)) {
-      const m = line.match(/^print\s*\((.*)\)\s*$/);
-      if (!m) return fail("missingParens");
-      if (!m[1].trim()) return fail("missingValue");
-      const r = expr(m[1]);
-      if (r.error) return fail(r.error, r.name);
-      output.push(fmt(r.value));
-      continue;
-    }
-    const assign = line.match(/^([A-Za-z_][A-Za-z0-9_]*)\s*=(?!=)\s*(.*)$/);
-    if (assign) {
-      if (assign[1] === "print") return fail("badLine");
-      if (!assign[2].trim()) return fail("missingValue");
-      const r = expr(assign[2]);
-      if (r.error) return fail(r.error, r.name);
-      env[assign[1]] = r.value;
-      continue;
-    }
-    if (/^[A-Za-z_][A-Za-z0-9_]*(\s+\S+)?$/.test(line) && !line.includes("=")) return fail("missingEquals");
-    if (line.includes("=")) return fail("badLine");
-    return fail("badLine");
+  function setKey(o, k, v) {
+    if (k === "__proto__") Object.defineProperty(o, k, { value: v, enumerable: true, writable: true, configurable: true });
+    else o[k] = v;
   }
-  return { output, env, error: null };
+  function fmtNum(v) {
+    if (!isFinite(v)) return v > 0 ? "inf" : v < 0 ? "-inf" : "nan";
+    if (Number.isInteger(v) && Math.abs(v) < 1e16) return String(v);
+    if (v !== 0 && Math.abs(v) < 1e-10) return String(parseFloat(v.toPrecision(10)));
+    return String(parseFloat(v.toFixed(10)));
+  }
+  function fmt(v) {
+    if (v === null || v === undefined) return "None";
+    if (typeof v === "boolean") return v ? "True" : "False";
+    if (isNum(v)) return fmtNum(v);
+    if (typeof v === "string") return v;
+    if (Array.isArray(v)) return "[" + v.map(repr).join(", ") + "]";
+    if (v.__fn) return "<funzione " + v.name + ">";
+    if (v.__builtin) return "<funzione " + v.__builtin + ">";
+    return "{" + Object.keys(v).map(k => repr(k) + ": " + repr(v[k])).join(", ") + "}";
+  }
+  function repr(v) {
+    if (typeof v === "string")
+      return "'" + v.replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\n/g, "\\n").replace(/\t/g, "\\t") + "'";
+    return fmt(v);
+  }
+  function deepEq(a, b) {
+    if (a === b) return true;
+    if (typeof a === "boolean" || typeof b === "boolean") {
+      const x = numVal(a), y = numVal(b); return x !== null && y !== null && x === y;
+    }
+    if (Array.isArray(a) && Array.isArray(b))
+      return a.length === b.length && a.every((x, i) => deepEq(x, b[i]));
+    if (a && b && typeof a === "object" && typeof b === "object" && !Array.isArray(a) && !Array.isArray(b)) {
+      const ka = Object.keys(a), kb = Object.keys(b);
+      return ka.length === kb.length && ka.every(k => k in b && deepEq(a[k], b[k]));
+    }
+    return false;
+  }
+
+  // ---------- scope ----------
+  const BUILTINS = new Set(["print", "input", "int", "float", "str", "len", "range",
+    "bool", "list", "abs", "min", "max", "sum"]);
+  function makeScope(parent) { return { vars: new Map(), parent: parent || null }; }
+  const globalScope = makeScope(null);
+  if (initialEnv && typeof initialEnv === "object")
+    for (const k of Object.keys(initialEnv)) globalScope.vars.set(k, clone(initialEnv[k]));
+  function lookup(scope, name, line) {
+    for (let s = scope; s; s = s.parent) if (s.vars.has(name)) return s.vars.get(name);
+    if (BUILTINS.has(name)) return { __builtin: name };
+    err("unknownName", line, name);
+  }
+  function finalEnv() {
+    const env = {};
+    for (const [k, v] of globalScope.vars)
+      if (!(v && typeof v === "object" && (v.__fn || v.__builtin))) setKey(env, k, v);
+    return env;
+  }
+
+  // ---------- stringhe / commenti ----------
+  // Virgolette diritte, curve e singole sono equivalenti.
+  const DQ = "\"\u201C\u201D\u00AB\u00BB", SQ = "'\u2018\u2019";
+  const quoteFamily = ch => DQ.includes(ch) ? DQ : SQ.includes(ch) ? SQ : null;
+  function unescape(s) {
+    return s.replace(/\\(.)/g, (m, c) =>
+      c === "n" ? "\n" : c === "t" ? "\t" : c === "r" ? "\r" : c);
+  }
+  // Da text[i] (virgoletta) trova la chiusura; ritorna {raw, end} (end dopo la chiusura).
+  function scanString(text, i, isF, line) {
+    const fam = quoteFamily(text[i]);
+    let depth = 0, innerFam = null;
+    for (let j = i + 1; j < text.length; j++) {
+      const ch = text[j];
+      if (ch === "\\") { j++; continue; }
+      if (isF && depth > 0) {
+        if (innerFam) { if (innerFam.includes(ch)) innerFam = null; }
+        else if (quoteFamily(ch)) innerFam = quoteFamily(ch);
+        else if (ch === "{") depth++;
+        else if (ch === "}") depth--;
+        continue;
+      }
+      if (isF && ch === "{" ) {
+        if (text[j + 1] === "{") { j++; continue; }
+        depth = 1; continue;
+      }
+      if (isF && ch === "}" && text[j + 1] === "}") { j++; continue; }
+      if (fam.includes(ch)) return { raw: text.slice(i + 1, j), end: j + 1 };
+    }
+    err("missingQuotes", line);
+  }
+  function stripComment(text, line) {
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (ch === "#") return text.slice(0, i);
+      if (quoteFamily(ch)) {
+        const isF = (text[i - 1] === "f" || text[i - 1] === "F") &&
+          !/[A-Za-z0-9_]/.test(text[i - 2] || "");
+        i = scanString(text, i, isF, line).end - 1;
+      }
+    }
+    return text;
+  }
+
+  // ---------- tokenizer (una riga logica) ----------
+  const OPS = ["**=", "//=", "**", "//", "==", "!=", "<=", ">=", "+=", "-=", "*=", "/=", "%=",
+    "+", "-", "*", "/", "%", "<", ">", "=", "(", ")", "[", "]", "{", "}", ",", ":", ".", ";"];
+  const NAME_START = /[A-Za-z_\u00C0-\u024F]/, NAME_CHAR = /[A-Za-z0-9_\u00C0-\u024F]/;
+  function tokenize(text, line) {
+    const toks = [];
+    let i = 0;
+    while (i < text.length) {
+      const ch = text[i];
+      if (ch === " " || ch === "\t" || ch === "\r") { i++; continue; }
+      // f-string: f"..." f'...' f“...”
+      if ((ch === "f" || ch === "F") && quoteFamily(text[i + 1] || "")) {
+        const s = scanString(text, i + 1, true, line);
+        toks.push({ t: "fstr", v: s.raw, line }); i = s.end; continue;
+      }
+      if (quoteFamily(ch)) {
+        const s = scanString(text, i, false, line);
+        toks.push({ t: "str", v: unescape(s.raw), line }); i = s.end; continue;
+      }
+      if (/[0-9]/.test(ch) || (ch === "." && /[0-9]/.test(text[i + 1] || ""))) {
+        const m = text.slice(i).match(/^(?:\d[\d_]*(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/);
+        toks.push({ t: "num", v: Number(m[0].replace(/_/g, "")), line }); i += m[0].length; continue;
+      }
+      if (NAME_START.test(ch)) {
+        let j = i; while (j < text.length && NAME_CHAR.test(text[j])) j++;
+        toks.push({ t: "name", v: text.slice(i, j), line }); i = j; continue;
+      }
+      const op = OPS.find(o => text.startsWith(o, i));
+      if (op) { toks.push({ t: "op", v: op, line }); i += op.length; continue; }
+      err("badLine", line);
+    }
+    return toks;
+  }
+
+  // ---------- parser espressioni ----------
+  const KEYWORDS = new Set(["if", "elif", "else", "for", "while", "def", "return",
+    "and", "or", "not", "in", "is", "pass", "break", "continue"]);
+  class ExprParser {
+    constructor(toks, line) { this.toks = toks; this.pos = 0; this.line = line; }
+    peek(k) { return this.toks[this.pos + (k || 0)]; }
+    next() { return this.toks[this.pos++]; }
+    atOp(v) { const t = this.peek(); return t && t.t === "op" && t.v === v; }
+    atName(v) { const t = this.peek(); return t && t.t === "name" && t.v === v; }
+    expectOp(v, code) {
+      if (!this.atOp(v)) err(code || "badLine", this.line);
+      this.pos++;
+    }
+    ensureEnd() {
+      const t = this.peek();
+      if (!t) return;
+      if (t.t === "name" && !KEYWORDS.has(t.v)) {
+        const nx = this.peek(1);
+        if (nx && nx.t === "op" && nx.v === "(") err("missingParens", this.line);
+        err("missingQuotes", this.line, t.v);
+      }
+      if (t.t === "op" && (t.v === ")" || t.v === "]" || t.v === "}")) err("missingParens", this.line);
+      err("badLine", this.line);
+    }
+    parse() { const n = this.parseOr(); return n; }
+    parseOr() {
+      let l = this.parseAnd();
+      while (this.atName("or")) { this.pos++; l = { k: "or", l, r: this.parseAnd(), line: this.line }; }
+      return l;
+    }
+    parseAnd() {
+      let l = this.parseNot();
+      while (this.atName("and")) { this.pos++; l = { k: "and", l, r: this.parseNot(), line: this.line }; }
+      return l;
+    }
+    parseNot() {
+      if (this.atName("not") && !(this.peek(1) && this.peek(1).t === "name" && this.peek(1).v === "in")) {
+        this.pos++; return { k: "not", a: this.parseNot(), line: this.line };
+      }
+      return this.parseCmp();
+    }
+    parseCmp() {
+      const first = this.parseAdd(), ops = [], rest = [];
+      for (;;) {
+        const t = this.peek();
+        let op = null;
+        if (t && t.t === "op" && ["==", "!=", "<", "<=", ">", ">="].includes(t.v)) { op = t.v; this.pos++; }
+        else if (this.atName("in")) { op = "in"; this.pos++; }
+        else if (this.atName("not") && this.peek(1) && this.peek(1).v === "in") { op = "not in"; this.pos += 2; }
+        else if (this.atName("is") && this.peek(1) && this.peek(1).v === "not") { op = "is not"; this.pos += 2; }
+        else if (this.atName("is")) { op = "is"; this.pos++; }
+        else break;
+        ops.push(op); rest.push(this.parseAdd());
+      }
+      return ops.length ? { k: "cmp", first, ops, rest, line: this.line } : first;
+    }
+    parseAdd() {
+      let l = this.parseMul();
+      while (this.atOp("+") || this.atOp("-")) {
+        const op = this.next().v;
+        l = { k: "bin", op, l, r: this.parseMul(), line: this.line };
+      }
+      return l;
+    }
+    parseMul() {
+      let l = this.parseFactor();
+      while (this.peek() && this.peek().t === "op" && ["*", "/", "//", "%"].includes(this.peek().v)) {
+        const op = this.next().v;
+        l = { k: "bin", op, l, r: this.parseFactor(), line: this.line };
+      }
+      return l;
+    }
+    parseFactor() {
+      if (this.atOp("-") || this.atOp("+")) {
+        const op = this.next().v;
+        return { k: "un", op, a: this.parseFactor(), line: this.line };
+      }
+      return this.parsePower();
+    }
+    parsePower() {
+      const base = this.parsePostfix();
+      if (this.atOp("**")) {
+        this.pos++;
+        return { k: "bin", op: "**", l: base, r: this.parseFactor(), line: this.line };
+      }
+      return base;
+    }
+    parseArgs() { // dopo '(' ; consuma ')'
+      const args = [], kwargs = [];
+      if (this.atOp(")")) { this.pos++; return { args, kwargs }; }
+      for (;;) {
+        const t = this.peek(), t2 = this.peek(1);
+        if (t && t.t === "name" && !KEYWORDS.has(t.v) && t2 && t2.t === "op" && t2.v === "=") {
+          this.pos += 2; kwargs.push([t.v, this.parseOr()]);
+        } else args.push(this.parseOr());
+        if (this.atOp(",")) {
+          this.pos++;
+          if (this.atOp(")")) { this.pos++; break; }
+          continue;
+        }
+        if (this.atOp(")")) { this.pos++; break; }
+        const n = this.peek();
+        if (!n) err("missingParens", this.line);
+        if (n.t === "name" && !KEYWORDS.has(n.v)) {
+          const nx = this.peek(1);
+          if (nx && nx.t === "op" && nx.v === "(") err("missingParens", this.line);
+          err("missingQuotes", this.line, n.v);
+        }
+        err("badLine", this.line);
+      }
+      return { args, kwargs };
+    }
+    parsePostfix() {
+      let node = this.parsePrimary();
+      for (;;) {
+        if (this.atOp("[")) {
+          this.pos++;
+          let lo = null, hi = null, isSlice = false, index = null;
+          if (!this.atOp(":") && !this.atOp("]")) index = this.parseOr();
+          if (this.atOp(":")) {
+            isSlice = true; lo = index; this.pos++;
+            if (!this.atOp("]") && !this.atOp(":")) hi = this.parseOr();
+            if (this.atOp(":")) { // passo di slice: non supportato
+              this.pos++; if (!this.atOp("]")) this.parseOr();
+              err("badLine", this.line);
+            }
+          }
+          if (!this.atOp("]")) err("missingParens", this.line);
+          this.pos++;
+          if (!isSlice && index === null) err("missingValue", this.line);
+          node = isSlice
+            ? { k: "slice", obj: node, lo, hi, line: this.line }
+            : { k: "index", obj: node, index, line: this.line };
+        } else if (this.atOp("(")) {
+          this.pos++;
+          const { args, kwargs } = this.parseArgs();
+          node = { k: "call", fn: node, args, kwargs, line: this.line };
+        } else if (this.atOp(".")) {
+          this.pos++;
+          const t = this.next();
+          if (!t || t.t !== "name") err("badLine", this.line);
+          if (!this.atOp("(")) err("badLine", this.line);
+          this.pos++;
+          const { args, kwargs } = this.parseArgs();
+          node = { k: "method", obj: node, name: t.v, args, kwargs, line: this.line };
+        } else break;
+      }
+      return node;
+    }
+    parsePrimary() {
+      const t = this.next();
+      if (!t) err("missingValue", this.line);
+      if (t.t === "num") return { k: "lit", v: t.v, line: this.line };
+      if (t.t === "str" || t.t === "fstr") {
+        // concatenazione implicita "a" "b" / f".." ".."
+        const parts = [t];
+        while (this.peek() && (this.peek().t === "str" || this.peek().t === "fstr")) parts.push(this.next());
+        if (parts.length === 1 && t.t === "str") return { k: "lit", v: t.v, line: this.line };
+        return { k: "fstr", parts, line: this.line };
+      }
+      if (t.t === "name") {
+        if (t.v === "True") return { k: "lit", v: true, line: this.line };
+        if (t.v === "False") return { k: "lit", v: false, line: this.line };
+        if (t.v === "None") return { k: "lit", v: null, line: this.line };
+        if (KEYWORDS.has(t.v)) err("missingValue", this.line);
+        return { k: "name", name: t.v, line: this.line };
+      }
+      if (t.t === "op" && t.v === "(") {
+        if (this.atOp(")")) { this.pos++; return { k: "list", items: [], line: this.line }; }
+        const inner = this.parseOr();
+        if (this.atOp(",")) { // tupla -> lista
+          const items = [inner];
+          while (this.atOp(",")) {
+            this.pos++;
+            if (this.atOp(")")) break;
+            items.push(this.parseOr());
+          }
+          this.expectOp(")", "missingParens");
+          return { k: "list", items, line: this.line };
+        }
+        this.expectOp(")", "missingParens");
+        return inner;
+      }
+      if (t.t === "op" && t.v === "[") {
+        const items = [];
+        if (this.atOp("]")) { this.pos++; return { k: "list", items, line: this.line }; }
+        for (;;) {
+          items.push(this.parseOr());
+          if (this.atOp(",")) {
+            this.pos++;
+            if (this.atOp("]")) { this.pos++; break; }
+            continue;
+          }
+          if (this.atOp("]")) { this.pos++; break; }
+          const n = this.peek();
+          if (!n) err("missingParens", this.line);
+          if (n.t === "name" && !KEYWORDS.has(n.v)) {
+          const nx = this.peek(1);
+          if (nx && nx.t === "op" && nx.v === "(") err("missingParens", this.line);
+          err("missingQuotes", this.line, n.v);
+        }
+          err("badLine", this.line);
+        }
+        return { k: "list", items, line: this.line };
+      }
+      if (t.t === "op" && t.v === "{") {
+        const entries = [];
+        if (this.atOp("}")) { this.pos++; return { k: "dict", entries, line: this.line }; }
+        for (;;) {
+          const key = this.parseOr();
+          if (!this.atOp(":")) err("badLine", this.line);
+          this.pos++;
+          entries.push([key, this.parseOr()]);
+          if (this.atOp(",")) {
+            this.pos++;
+            if (this.atOp("}")) { this.pos++; break; }
+            continue;
+          }
+          if (this.atOp("}")) { this.pos++; break; }
+          if (!this.peek()) err("missingParens", this.line);
+          err("badLine", this.line);
+        }
+        return { k: "dict", entries, line: this.line };
+      }
+      if (t.t === "op" && [")", "]", "}", ","].includes(t.v)) err("missingValue", this.line);
+      err("badLine", this.line);
+    }
+  }
+  function parseExprTokens(toks, line) {
+    if (!toks.length) err("missingValue", line);
+    const p = new ExprParser(toks, line);
+    const node = p.parse();
+    p.ensureEnd();
+    return node;
+  }
+
+  // ---------- parser istruzioni / blocchi ----------
+  const lines = [];
+  function bracketDelta(text, line) { // parentesi aperte meno chiuse, fuori dalle stringhe
+    let depth = 0;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (quoteFamily(ch)) {
+        const isF = (text[i - 1] === "f" || text[i - 1] === "F") &&
+          !/[A-Za-z0-9_]/.test(text[i - 2] || "");
+        i = scanString(text, i, isF, line).end - 1;
+      } else if ("([{".includes(ch)) depth++;
+      else if (")]}".includes(ch)) depth--;
+    }
+    return depth;
+  }
+  function prepareLines() { // dentro il try: anche missingQuotes va restituito, non lanciato
+    const rawLines = String(source === null || source === undefined ? "" : source).split("\n");
+    let pending = null; // riga logica spezzata dentro parentesi o con \ finale
+    for (let i = 0; i < rawLines.length; i++) {
+      const noComment = stripComment(rawLines[i].replace(/\r$/, ""), i + 1);
+      if (!noComment.trim() && !pending) continue;
+      const lead = noComment.match(/^[ \t]*/)[0];
+      const indent = lead.replace(/\t/g, "    ").length;
+      let text = noComment.trim();
+      const continued = text.endsWith("\\");
+      if (continued) text = text.slice(0, -1).trim();
+      if (pending) { pending.text += " " + text; pending.depth += bracketDelta(text, i + 1); }
+      else pending = { text, indent, line: i + 1, depth: bracketDelta(text, i + 1) };
+      if (pending.depth <= 0 && !continued) { lines.push(pending); pending = null; }
+    }
+    if (pending) lines.push(pending);
+  }
+
+  function splitTop(toks, sep) { // divide su op sep a profondita' 0
+    const parts = [[]]; let depth = 0;
+    for (const t of toks) {
+      if (t.t === "op" && ["(", "[", "{"].includes(t.v)) depth++;
+      if (t.t === "op" && [")", "]", "}"].includes(t.v)) depth--;
+      if (depth === 0 && t.t === "op" && t.v === sep) parts.push([]);
+      else parts[parts.length - 1].push(t);
+    }
+    return parts;
+  }
+  function splitColon(toks, line) {
+    let depth = 0;
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      if (t.t === "op" && ["(", "[", "{"].includes(t.v)) depth++;
+      else if (t.t === "op" && [")", "]", "}"].includes(t.v)) depth--;
+      else if (depth === 0 && t.t === "op" && t.v === ":")
+        return [toks.slice(0, i), toks.slice(i + 1)];
+    }
+    err("missingColon", line);
+  }
+
+  function parseTarget(toks, line) {
+    if (toks.length === 1 && toks[0].t === "name" && !KEYWORDS.has(toks[0].v) &&
+        !["True", "False", "None"].includes(toks[0].v))
+      return { k: "name", name: toks[0].v, line };
+    const node = parseExprTokens(toks, line);
+    if (node.k === "index") return node;
+    err("badLine", line);
+  }
+
+  function parseSimple(toks, line, ctx) {
+    if (!toks.length) return { k: "pass", line };
+    const first = toks[0];
+    if (first.t === "name") {
+      if (first.v === "pass" && toks.length === 1) return { k: "pass", line };
+      if (first.v === "break" && toks.length === 1) {
+        if (!ctx.inLoop) err("badLine", line);
+        return { k: "break", line };
+      }
+      if (first.v === "continue" && toks.length === 1) {
+        if (!ctx.inLoop) err("badLine", line);
+        return { k: "continue", line };
+      }
+      if (first.v === "return") {
+        if (!ctx.inFunction) err("badLine", line);
+        return { k: "return", expr: toks.length > 1 ? parseExprTokens(toks.slice(1), line) : null, line };
+      }
+      if (["if", "elif", "else", "for", "while", "def"].includes(first.v)) err("badLine", line);
+      if (first.v === "print" && !(toks[1] && toks[1].t === "op" &&
+          ["(", "=", "+=", "-=", "*="].includes(toks[1].v)))
+        err("missingParens", line);
+    }
+    // assegnazione (anche a catena a = b = 5) / aggiornamento (+= ecc.)
+    const ASSIGN = ["=", "+=", "-=", "*=", "/=", "%=", "//=", "**="];
+    let depth = 0; const assignAt = [];
+    for (let i = 0; i < toks.length; i++) {
+      const t = toks[i];
+      if (t.t === "op" && ["(", "[", "{"].includes(t.v)) depth++;
+      else if (t.t === "op" && [")", "]", "}"].includes(t.v)) depth--;
+      else if (depth === 0 && t.t === "op" && ASSIGN.includes(t.v)) assignAt.push(i);
+    }
+    if (assignAt.length) {
+      const op = toks[assignAt[0]].v;
+      if (op !== "=" && assignAt.length > 1) err("badLine", line);
+      const targets = [];
+      let prev = 0;
+      for (const at of assignAt) { targets.push(parseTarget(toks.slice(prev, at), line)); prev = at + 1; }
+      const rhs = toks.slice(prev);
+      if (!rhs.length) err("missingValue", line);
+      const expr = parseExprTokens(rhs, line);
+      return op === "="
+        ? { k: "assign", targets, expr, line }
+        : { k: "augassign", target: targets[0], op: op.slice(0, -1), expr, line };
+    }
+    // nome da solo o "nome valore": manca l'uguale (come nella versione attuale)
+    if (first.t === "name" && !KEYWORDS.has(first.v) &&
+        !["True", "False", "None"].includes(first.v)) {
+      if (toks.length === 1) err("missingEquals", line, first.v);
+      const second = toks[1];
+      if (second.t === "num" || second.t === "str" || second.t === "fstr" ||
+          (second.t === "name" && !KEYWORDS.has(second.v)) ||
+          (second.t === "op" && second.v === ":"))
+        err("missingEquals", line, first.v);
+    }
+    return { k: "expr", expr: parseExprTokens(toks, line), line };
+  }
+  function parseSimpleLine(toks, line, ctx) {
+    return splitTop(toks, ";").filter(p => p.length).map(p => parseSimple(p, line, ctx));
+  }
+
+  // idx: {i} cursore sulle righe
+  function parseSuite(header, inlineToks, idx, ctx) {
+    if (inlineToks.length) return parseSimpleLine(inlineToks, header.line, ctx);
+    const next = lines[idx.i];
+    if (!next || next.indent <= header.indent) err("indentError", header.line);
+    return parseBlock(idx, next.indent, ctx);
+  }
+  function headerOf(idx) {
+    const ln = lines[idx.i];
+    return { ln, toks: tokenize(ln.text, ln.line) };
+  }
+  function parseBlock(idx, indent, ctx) {
+    const stmts = [];
+    while (idx.i < lines.length) {
+      const ln = lines[idx.i];
+      if (ln.indent < indent) break;
+      if (ln.indent > indent) err("indentError", ln.line);
+      const toks = tokenize(ln.text, ln.line);
+      const head = toks[0] && toks[0].t === "name" ? toks[0].v : null;
+      if (head === "if") {
+        const branches = [];
+        let elseBody = null;
+        for (;;) {
+          const cur = headerOf(idx); idx.i++;
+          const [before, after] = splitColon(cur.toks, cur.ln.line);
+          const kw = before[0].v;
+          if (kw === "else") {
+            if (before.length > 1) err("badLine", cur.ln.line);
+            elseBody = parseSuite(cur.ln, after, idx, ctx);
+            break;
+          }
+          if (before.length < 2) err("missingValue", cur.ln.line);
+          const cond = parseExprTokens(before.slice(1), cur.ln.line);
+          branches.push([cond, parseSuite(cur.ln, after, idx, ctx)]);
+          const nxt = lines[idx.i];
+          if (!nxt || nxt.indent !== indent) break;
+          const nt = tokenize(nxt.text, nxt.line);
+          if (!(nt[0] && nt[0].t === "name" && (nt[0].v === "elif" || nt[0].v === "else"))) break;
+        }
+        stmts.push({ k: "if", branches, elseBody, line: ln.line });
+      } else if (head === "while") {
+        idx.i++;
+        const [before, after] = splitColon(toks, ln.line);
+        if (before.length < 2) err("missingValue", ln.line);
+        const cond = parseExprTokens(before.slice(1), ln.line);
+        const body = parseSuite(ln, after, idx, { inFunction: ctx.inFunction, inLoop: true });
+        stmts.push({ k: "while", cond, body, line: ln.line });
+      } else if (head === "for") {
+        idx.i++;
+        const [before, after] = splitColon(toks, ln.line);
+        if (!(before[1] && before[1].t === "name" && !KEYWORDS.has(before[1].v) &&
+              before[2] && before[2].t === "name" && before[2].v === "in"))
+          err("badLine", ln.line);
+        if (before.length < 4) err("missingValue", ln.line);
+        const iter = parseExprTokens(before.slice(3), ln.line);
+        const body = parseSuite(ln, after, idx, { inFunction: ctx.inFunction, inLoop: true });
+        stmts.push({ k: "for", name: before[1].v, iter, body, line: ln.line });
+      } else if (head === "def") {
+        idx.i++;
+        const [before, after] = splitColon(toks, ln.line);
+        if (!(before[1] && before[1].t === "name" && !KEYWORDS.has(before[1].v)))
+          err("badLine", ln.line);
+        if (!(before[2] && before[2].t === "op" && before[2].v === "("))
+          err("missingParens", ln.line);
+        if (!(before[before.length - 1].t === "op" && before[before.length - 1].v === ")"))
+          err("missingParens", ln.line);
+        const paramToks = before.slice(3, -1);
+        const params = [];
+        if (paramToks.length) {
+          for (const part of splitTop(paramToks, ",")) {
+            if (!part.length) err("badLine", ln.line);
+            if (!(part[0].t === "name" && !KEYWORDS.has(part[0].v))) err("badLine", ln.line);
+            if (params.some(p => p.name === part[0].v)) err("badLine", ln.line);
+            let def = null;
+            if (part.length > 1) {
+              if (!(part[1].t === "op" && part[1].v === "=")) err("badLine", ln.line);
+              def = parseExprTokens(part.slice(2), ln.line);
+            }
+            params.push({ name: part[0].v, def });
+          }
+        }
+        const body = parseSuite(ln, after, idx, { inFunction: true, inLoop: false });
+        stmts.push({ k: "def", name: before[1].v, params, body, line: ln.line });
+      } else if (head === "elif" || head === "else") {
+        err("badLine", ln.line);
+      } else {
+        idx.i++;
+        stmts.push(...parseSimpleLine(toks, ln.line, ctx));
+      }
+    }
+    return stmts;
+  }
+
+  // ---------- valutazione ----------
+  function dictKey(v, line) {
+    if (typeof v === "string") return v;
+    if (isNum(v)) return fmtNum(v);
+    if (typeof v === "boolean") return v ? "True" : "False";
+    if (v === null) return "None";
+    err("typeError", line);
+  }
+  function arith(op, l, r, line) {
+    if (op === "+" && typeof l === "string" && typeof r === "string") return l + r;
+    if (op === "+" && Array.isArray(l) && Array.isArray(r)) return l.concat(r);
+    if (op === "*" && ((typeof l === "string" || Array.isArray(l)) && numVal(r) !== null && Number.isInteger(numVal(r))) ||
+        op === "*" && ((typeof r === "string" || Array.isArray(r)) && numVal(l) !== null && Number.isInteger(numVal(l)))) {
+      const seq = (typeof l === "string" || Array.isArray(l)) ? l : r;
+      const n = numVal(seq === l ? r : l);
+      if (n <= 0) return typeof seq === "string" ? "" : [];
+      if (seq.length * n > 100000) err("loopLimit", line);
+      return typeof seq === "string" ? seq.repeat(n)
+        : Array.from({ length: n }, () => clone(seq)).flat();
+    }
+    const a = numVal(l), b = numVal(r);
+    if (a === null || b === null) err("typeError", line);
+    switch (op) {
+      case "+": return a + b;
+      case "-": return a - b;
+      case "*": return a * b;
+      case "/": if (b === 0) err("divisionByZero", line); return a / b;
+      case "//": if (b === 0) err("divisionByZero", line); return Math.floor(a / b);
+      case "%": if (b === 0) err("divisionByZero", line); return ((a % b) + b) % b;
+      case "**":
+        if (a === 0 && b < 0) err("divisionByZero", line);
+        { const v = Math.pow(a, b); if (Number.isNaN(v)) err("typeError", line); return v; }
+    }
+    err("badLine", line);
+  }
+  function compare(op, l, r, line) {
+    if (op === "is") return l === r;
+    if (op === "is not") return l !== r;
+    if (op === "==") return deepEq(l, r);
+    if (op === "!=") return !deepEq(l, r);
+    if (op === "in" || op === "not in") {
+      let found;
+      if (Array.isArray(r)) found = r.some(x => deepEq(x, l));
+      else if (typeof r === "string") {
+        if (typeof l !== "string") err("typeError", line);
+        found = r.includes(l);
+      } else if (r && typeof r === "object" && !r.__fn && !r.__builtin)
+        found = dictKey(l, line) in r;
+      else err("typeError", line);
+      return op === "in" ? found : !found;
+    }
+    const a = numVal(l), b = numVal(r);
+    if (a !== null && b !== null)
+      return op === "<" ? a < b : op === "<=" ? a <= b : op === ">" ? a > b : a >= b;
+    if (typeof l === "string" && typeof r === "string")
+      return op === "<" ? l < r : op === "<=" ? l <= r : op === ">" ? l > r : l >= r;
+    err("typeError", line);
+  }
+  function calcFString(parts, scope, line) {
+    let out = "";
+    for (const part of parts) {
+      if (part.t === "str") { out += part.v; continue; }
+      const raw = part.v;
+      let lit = "";
+      for (let i = 0; i < raw.length; i++) {
+        if (raw[i] === "{" && raw[i + 1] === "{") { lit += "{"; i++; continue; }
+        if (raw[i] === "}" && raw[i + 1] === "}") { lit += "}"; i++; continue; }
+        if (raw[i] === "{") {
+          out += unescape(lit); lit = "";
+          let depth = 1, j = i + 1, innerFam = null;
+          for (; j < raw.length; j++) {
+            const ch = raw[j];
+            if (innerFam) { if (innerFam.includes(ch)) innerFam = null; continue; }
+            if (quoteFamily(ch)) { innerFam = quoteFamily(ch); continue; }
+            if (ch === "{") depth++;
+            else if (ch === "}" && --depth === 0) break;
+          }
+          if (depth !== 0) err("badLine", line);
+          let exprText = raw.slice(i + 1, j), spec = null;
+          // formato semplice {x:.2f}
+          let d = 0, fam = null;
+          for (let q = 0; q < exprText.length; q++) {
+            const ch = exprText[q];
+            if (fam) { if (fam.includes(ch)) fam = null; continue; }
+            if (quoteFamily(ch)) fam = quoteFamily(ch);
+            else if ("([{".includes(ch)) d++;
+            else if (")]}".includes(ch)) d--;
+            else if (ch === ":" && d === 0) { spec = exprText.slice(q + 1); exprText = exprText.slice(0, q); break; }
+          }
+          if (!exprText.trim()) err("missingValue", line);
+          const v = calcExpr(parseExprTokens(tokenize(exprText, line), line), scope);
+          const m = spec && spec.trim().match(/^\.(\d+)f$/);
+          out += m && numVal(v) !== null ? numVal(v).toFixed(Number(m[1])) : fmt(v);
+          i = j; continue;
+        }
+        lit += raw[i];
+      }
+      out += unescape(lit);
+    }
+    return out;
+  }
+  function calcExpr(node, scope) {
+    switch (node.k) {
+      case "lit": return node.v;
+      case "name": return lookup(scope, node.name, node.line);
+      case "fstr": return calcFString(node.parts, scope, node.line);
+      case "list": return node.items.map(n => calcExpr(n, scope));
+      case "dict": {
+        const o = {};
+        for (const [kn, vn] of node.entries)
+          setKey(o, dictKey(calcExpr(kn, scope), node.line), calcExpr(vn, scope));
+        return o;
+      }
+      case "not": return !truthy(calcExpr(node.a, scope));
+      case "and": { const l = calcExpr(node.l, scope); return truthy(l) ? calcExpr(node.r, scope) : l; }
+      case "or": { const l = calcExpr(node.l, scope); return truthy(l) ? l : calcExpr(node.r, scope); }
+      case "un": {
+        const a = numVal(calcExpr(node.a, scope));
+        if (a === null) err("typeError", node.line);
+        return node.op === "-" ? -a : a;
+      }
+      case "bin": return arith(node.op, calcExpr(node.l, scope), calcExpr(node.r, scope), node.line);
+      case "cmp": {
+        let l = calcExpr(node.first, scope);
+        for (let i = 0; i < node.ops.length; i++) {
+          const r = calcExpr(node.rest[i], scope);
+          if (!compare(node.ops[i], l, r, node.line)) return false;
+          l = r;
+        }
+        return true;
+      }
+      case "index": {
+        const obj = calcExpr(node.obj, scope), idx = calcExpr(node.index, scope);
+        if (Array.isArray(obj) || typeof obj === "string") {
+          const n = numVal(idx);
+          if (n === null || !Number.isInteger(n)) err("typeError", node.line);
+          const at = n < 0 ? obj.length + n : n;
+          if (at < 0 || at >= obj.length) err("indexError", node.line);
+          return obj[at];
+        }
+        if (obj && typeof obj === "object" && !obj.__fn && !obj.__builtin) {
+          const key = dictKey(idx, node.line);
+          if (!(key in obj)) err("keyError", node.line, key);
+          return obj[key];
+        }
+        err("typeError", node.line);
+      }
+      case "slice": {
+        const obj = calcExpr(node.obj, scope);
+        if (!Array.isArray(obj) && typeof obj !== "string") err("typeError", node.line);
+        const bound = (n, dflt) => {
+          if (!n) return dflt;
+          const v = numVal(calcExpr(n, scope));
+          if (v === null || !Number.isInteger(v)) err("typeError", node.line);
+          return v < 0 ? Math.max(obj.length + v, 0) : Math.min(v, obj.length);
+        };
+        return obj.slice(bound(node.lo, 0), bound(node.hi, obj.length));
+      }
+      case "call": return calcCall(node, scope);
+      case "method": return calcMethod(node, scope);
+    }
+    err("badLine", node.line);
+  }
+  function calcArgs(node, scope) {
+    return {
+      args: node.args.map(n => calcExpr(n, scope)),
+      kwargs: node.kwargs.map(([k, n]) => [k, calcExpr(n, scope)])
+    };
+  }
+  function needArgs(name, args, kwargs, min, max, line) {
+    if (kwargs.length || args.length < min || args.length > max) err("typeError", line, name);
+  }
+  function calcCall(node, scope) {
+    const fn = calcExpr(node.fn, scope);
+    const { args, kwargs } = calcArgs(node, scope);
+    if (fn && fn.__builtin) return callBuiltin(fn.__builtin, args, kwargs, node.line);
+    if (fn && fn.__fn) return callFunction(fn, args, kwargs, node.line);
+    err("typeError", node.line);
+  }
+  function callFunction(fn, args, kwargs, line) {
+    if (args.length > fn.params.length) err("typeError", line, fn.name);
+    const local = makeScope(fn.scope);
+    fn.params.forEach((p, i) => {
+      if (i < args.length) local.vars.set(p.name, args[i]);
+    });
+    for (const [k, v] of kwargs) {
+      if (!fn.params.some(p => p.name === k) || local.vars.has(k)) err("typeError", line, k);
+      local.vars.set(k, v);
+    }
+    for (const p of fn.params) {
+      if (!local.vars.has(p.name)) {
+        if (p.defValue === undefined) err("typeError", line, p.name);
+        local.vars.set(p.name, clone(p.defValue));
+      }
+    }
+    if (++callDepth > 100) { callDepth--; err("loopLimit", line, fn.name); }
+    try {
+      execBlock(fn.body, local);
+    } catch (e) {
+      if (e instanceof Ret) return e.v;
+      throw e;
+    } finally { callDepth--; }
+    return null;
+  }
+  function callBuiltin(name, args, kwargs, line) {
+    switch (name) {
+      case "print": {
+        if (!args.length && !kwargs.length) err("missingValue", line);
+        let sep = " ", end = null;
+        for (const [k, v] of kwargs) {
+          if (k === "sep") sep = fmt(v);
+          else if (k === "end") end = fmt(v);
+          else err("typeError", line, k);
+        }
+        output.push(args.map(fmt).join(sep) + (end === null ? "" : end));
+        if (output.length > 10000) err("loopLimit", line);
+        return null;
+      }
+      case "input": {
+        needArgs(name, args, kwargs, 0, 1, line);
+        prompts.push(args.length ? fmt(args[0]) : "");
+        if (inputPos >= inputs.length) err("inputMissing", line);
+        const v = inputs[inputPos++];
+        return v === null || v === undefined ? "" : String(v);
+      }
+      case "int": {
+        needArgs(name, args, kwargs, 1, 1, line);
+        const v = args[0];
+        if (typeof v === "boolean") return v ? 1 : 0;
+        if (isNum(v)) return Math.trunc(v);
+        if (typeof v === "string" && /^[+-]?\d+$/.test(v.trim())) return Number(v.trim());
+        err("typeError", line);
+      }
+      case "float": {
+        needArgs(name, args, kwargs, 1, 1, line);
+        const v = args[0];
+        if (typeof v === "boolean") return v ? 1 : 0;
+        if (isNum(v)) return v;
+        if (typeof v === "string" && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(v.trim()))
+          return Number(v.trim());
+        err("typeError", line);
+      }
+      case "str":
+        needArgs(name, args, kwargs, 0, 1, line);
+        return args.length ? fmt(args[0]) : "";
+      case "bool":
+        needArgs(name, args, kwargs, 0, 1, line);
+        return args.length ? truthy(args[0]) : false;
+      case "len": {
+        needArgs(name, args, kwargs, 1, 1, line);
+        const v = args[0];
+        if (typeof v === "string" || Array.isArray(v)) return v.length;
+        if (v && typeof v === "object" && !v.__fn && !v.__builtin) return Object.keys(v).length;
+        err("typeError", line);
+      }
+      case "range": {
+        needArgs(name, args, kwargs, 1, 3, line);
+        const ns = args.map(v => numVal(v));
+        if (ns.some(v => v === null || !Number.isInteger(v))) err("typeError", line);
+        const [start, stop, step] = ns.length === 1 ? [0, ns[0], 1]
+          : ns.length === 2 ? [ns[0], ns[1], 1] : ns;
+        if (step === 0) err("typeError", line);
+        const out = [];
+        for (let x = start; step > 0 ? x < stop : x > stop; x += step) {
+          out.push(x);
+          if (out.length > 100000) err("loopLimit", line);
+        }
+        return out;
+      }
+      case "list": {
+        needArgs(name, args, kwargs, 0, 1, line);
+        if (!args.length) return [];
+        const v = args[0];
+        if (Array.isArray(v)) return v.slice();
+        if (typeof v === "string") return v.split("");
+        if (v && typeof v === "object") return Object.keys(v);
+        err("typeError", line);
+      }
+      case "abs": {
+        needArgs(name, args, kwargs, 1, 1, line);
+        const v = numVal(args[0]);
+        if (v === null) err("typeError", line);
+        return Math.abs(v);
+      }
+      case "min": case "max": case "sum": {
+        needArgs(name, args, kwargs, 1, 100000, line);
+        const items = args.length === 1 && Array.isArray(args[0]) ? args[0] : args;
+        if (!items.length && name !== "sum") err("typeError", line);
+        const ns = items.map(v => numVal(v));
+        if (ns.some(v => v === null)) err("typeError", line);
+        return name === "sum" ? ns.reduce((a, b) => a + b, 0)
+          : name === "min" ? Math.min(...ns) : Math.max(...ns);
+      }
+    }
+    err("unknownName", line, name);
+  }
+  function calcMethod(node, scope) {
+    const obj = calcExpr(node.obj, scope);
+    const { args, kwargs } = calcArgs(node, scope);
+    const m = node.name, line = node.line;
+    const noKw = () => { if (kwargs.length) err("typeError", line, m); };
+    if (Array.isArray(obj)) {
+      noKw();
+      if (m === "append") { if (args.length !== 1) err("typeError", line, m); obj.push(args[0]); return null; }
+      if (m === "extend") {
+        if (args.length !== 1 || !Array.isArray(args[0])) err("typeError", line, m);
+        obj.push(...args[0]); return null;
+      }
+      if (m === "insert") {
+        const n = numVal(args[0]);
+        if (args.length !== 2 || n === null || !Number.isInteger(n)) err("typeError", line, m);
+        obj.splice(n < 0 ? Math.max(obj.length + n, 0) : Math.min(n, obj.length), 0, args[1]);
+        return null;
+      }
+      if (m === "pop") {
+        if (args.length > 1) err("typeError", line, m);
+        const n = args.length ? numVal(args[0]) : -1;
+        if (n === null || !Number.isInteger(n)) err("typeError", line, m);
+        const at = n < 0 ? obj.length + n : n;
+        if (at < 0 || at >= obj.length) err("indexError", line);
+        return obj.splice(at, 1)[0];
+      }
+      if (m === "remove") {
+        if (args.length !== 1) err("typeError", line, m);
+        const at = obj.findIndex(x => deepEq(x, args[0]));
+        if (at < 0) err("typeError", line, m);
+        obj.splice(at, 1); return null;
+      }
+      if (m === "index") {
+        const at = obj.findIndex(x => deepEq(x, args[0]));
+        if (at < 0) err("typeError", line, m);
+        return at;
+      }
+      if (m === "count") return obj.filter(x => deepEq(x, args[0])).length;
+    }
+    if (obj && typeof obj === "object" && !obj.__fn && !obj.__builtin) {
+      noKw();
+      if (m === "get") {
+        if (args.length < 1 || args.length > 2) err("typeError", line, m);
+        const key = dictKey(args[0], line);
+        return key in obj ? obj[key] : (args.length === 2 ? args[1] : null);
+      }
+      if (m === "keys") return Object.keys(obj);
+      if (m === "values") return Object.values(obj);
+      if (m === "items") return Object.keys(obj).map(k => [k, obj[k]]);
+      if (m === "pop") {
+        const key = dictKey(args[0], line);
+        if (!(key in obj)) {
+          if (args.length === 2) return args[1];
+          err("keyError", line, key);
+        }
+        const v = obj[key]; delete obj[key]; return v;
+      }
+    }
+    if (typeof obj === "string") {
+      noKw();
+      const strArg = () => {
+        if (args.length !== 1 || typeof args[0] !== "string") err("typeError", line, m);
+        return args[0];
+      };
+      if (m === "upper") return obj.toUpperCase();
+      if (m === "lower") return obj.toLowerCase();
+      if (m === "strip") return obj.trim();
+      if (m === "title") return obj.replace(/\S+/g, w => w[0].toUpperCase() + w.slice(1).toLowerCase());
+      if (m === "capitalize") return obj ? obj[0].toUpperCase() + obj.slice(1).toLowerCase() : obj;
+      if (m === "replace") {
+        if (args.length !== 2 || typeof args[0] !== "string" || typeof args[1] !== "string")
+          err("typeError", line, m);
+        return obj.split(args[0]).join(args[1]);
+      }
+      if (m === "split") return args.length ? obj.split(strArg()) : obj.split(/\s+/).filter(Boolean);
+      if (m === "join") {
+        if (args.length !== 1 || !Array.isArray(args[0]) || args[0].some(x => typeof x !== "string"))
+          err("typeError", line, m);
+        return args[0].join(obj);
+      }
+      if (m === "startswith") return obj.startsWith(strArg());
+      if (m === "endswith") return obj.endsWith(strArg());
+    }
+    err("typeError", line, m);
+  }
+
+  // ---------- esecuzione istruzioni ----------
+  function getTarget(target, scope) {
+    if (target.k === "name") return lookup(scope, target.name, target.line);
+    return calcExpr(target, scope);
+  }
+  function setTarget(target, value, scope) {
+    if (target.k === "name") { scope.vars.set(target.name, value); return; }
+    const obj = calcExpr(target.obj, scope), idx = calcExpr(target.index, scope);
+    if (Array.isArray(obj)) {
+      const n = numVal(idx);
+      if (n === null || !Number.isInteger(n)) err("typeError", target.line);
+      const at = n < 0 ? obj.length + n : n;
+      if (at < 0 || at >= obj.length) err("indexError", target.line);
+      obj[at] = value; return;
+    }
+    if (obj && typeof obj === "object" && !obj.__fn && !obj.__builtin) {
+      setKey(obj, dictKey(idx, target.line), value); return;
+    }
+    err("typeError", target.line);
+  }
+  function execBlock(stmts, scope) {
+    for (const st of stmts) execStmt(st, scope);
+  }
+  function execStmt(st, scope) {
+    if (++steps > 500000) err("loopLimit", st.line);
+    switch (st.k) {
+      case "pass": return;
+      case "break": throw new BreakSig();
+      case "continue": throw new ContinueSig();
+      case "return": throw new Ret(st.expr ? calcExpr(st.expr, scope) : null);
+      case "expr": calcExpr(st.expr, scope); return;
+      case "assign": {
+        const v = calcExpr(st.expr, scope);
+        for (const t of st.targets) setTarget(t, v, scope);
+        return;
+      }
+      case "augassign": {
+        const cur = getTarget(st.target, scope);
+        setTarget(st.target, arith(st.op, cur, calcExpr(st.expr, scope), st.line), scope);
+        return;
+      }
+      case "if":
+        for (const [cond, body] of st.branches)
+          if (truthy(calcExpr(cond, scope))) { execBlock(body, scope); return; }
+        if (st.elseBody) execBlock(st.elseBody, scope);
+        return;
+      case "while":
+        while (truthy(calcExpr(st.cond, scope))) {
+          if (++whileCount > WHILE_LIMIT) err("loopLimit", st.line);
+          try { execBlock(st.body, scope); }
+          catch (e) {
+            if (e instanceof BreakSig) break;
+            if (!(e instanceof ContinueSig)) throw e;
+          }
+        }
+        return;
+      case "for": {
+        const iter = calcExpr(st.iter, scope);
+        let items;
+        if (Array.isArray(iter)) items = iter;
+        else if (typeof iter === "string") items = iter.split("");
+        else if (iter && typeof iter === "object" && !iter.__fn && !iter.__builtin)
+          items = Object.keys(iter);
+        else err("typeError", st.line);
+        for (let i = 0; i < items.length; i++) {
+          if (++forCount > 100000) err("loopLimit", st.line);
+          scope.vars.set(st.name, items[i]);
+          try { execBlock(st.body, scope); }
+          catch (e) {
+            if (e instanceof BreakSig) break;
+            if (!(e instanceof ContinueSig)) throw e;
+          }
+        }
+        return;
+      }
+      case "def": {
+        const params = st.params.map(p => ({
+          name: p.name,
+          defValue: p.def ? calcExpr(p.def, scope) : undefined
+        }));
+        scope.vars.set(st.name, { __fn: true, name: st.name, params, body: st.body, scope });
+        return;
+      }
+    }
+    err("badLine", st.line);
+  }
+
+  try {
+    prepareLines();
+    const idx = { i: 0 };
+    const program = parseBlock(idx, 0, { inFunction: false, inLoop: false });
+    execBlock(program, globalScope);
+    return { output, env: finalEnv(), prompts, error: null };
+  } catch (e) {
+    if (e instanceof Err)
+      return { output, env: finalEnv(), prompts, error: { line: e.line, code: e.code, name: e.name } };
+    return { output, env: finalEnv(), prompts, error: { line: 1, code: "badLine", name: undefined } };
+  }
 }
+
+if (typeof globalThis !== "undefined") globalThis.runMiniPython = runMiniPython;
 // END runMiniPython
 function playgroundErrorText(err) {
   const en = state.lang === "en";
@@ -1804,6 +3053,13 @@ function playgroundErrorText(err) {
     missingParens: "print needs brackets: print(eta) or print(\"Ciao\"). The thing to show goes inside the brackets.",
     missingValue: "a value is missing. After = goes the value to link, for example eta = 30; inside print(...) goes what to show.",
     typeError: "you cannot add a number and a word together. Numbers add to numbers, words join to words (both in quotes).",
+    indentError: "the spaces at the start of the line are wrong. Lines inside if, for, while or def start with 4 spaces, all aligned.",
+    divisionByZero: "you cannot divide by zero: no number comes out of it. Check the number after the / sign.",
+    indexError: "that position does not exist in the list. Remember: the first position is 0.",
+    keyError: "that key is not in the dictionary. Check the spelling, letter by letter.",
+    inputMissing: "input needs a value: in this app the value is given to you in the exercise text.",
+    loopLimit: "the loop ran too many times and I stopped it, so the app does not freeze. Check the condition: it must become false at some point.",
+    missingColon: "the colon : is missing at the end of the line (if, else, for, while and def lines end with :).",
     badLine: "I cannot run this line yet. For now I understand lines like: eta = 30, nome = \"Marco\", punti = punti + 10, print(eta), print(\"Ciao\")."
   } : {
     unknownName: "il nome «" + err.name + "» non c'è nella memoria del computer. Prima collegalo a un valore, così il computer lo ricorda, per esempio " + err.name + " = 30. Se invece volevi proprio la parola, mettila tra virgolette: \"" + err.name + "\".",
@@ -1812,11 +3068,18 @@ function playgroundErrorText(err) {
     missingParens: "print vuole le parentesi: print(eta) oppure print(\"Ciao\"). Dentro le parentesi va la cosa da mostrare.",
     missingValue: "manca un valore. Dopo l'= va il valore da collegare, per esempio eta = 30; dentro print(...) va la cosa da mostrare.",
     typeError: "non puoi sommare un numero e una parola. I numeri si sommano ai numeri, le parole si uniscono alle parole (entrambe tra virgolette).",
+    indentError: "gli spazi a inizio riga sono sbagliati. Le righe dentro if, for, while o def iniziano con 4 spazi, tutte allineate.",
+    divisionByZero: "non si può dividere per zero: non viene fuori nessun numero. Controlla il numero dopo il segno /.",
+    indexError: "quella posizione non esiste nella lista. Ricorda: la prima posizione è 0.",
+    keyError: "quella chiave non c'è nel dizionario. Controlla come è scritta, lettera per lettera.",
+    inputMissing: "input ha bisogno di un valore: in questa app il valore te lo dà il testo dell'esercizio.",
+    loopLimit: "il ciclo ha girato troppe volte e l'ho fermato, così l'app non si blocca. Controlla la condizione: a un certo punto deve diventare falsa.",
+    missingColon: "manca il segno : alla fine della riga (le righe if, else, for, while e def finiscono con :).",
     badLine: "questa riga non riesco ancora a eseguirla. Per ora capisco righe come: eta = 30, nome = \"Marco\", punti = punti + 10, print(eta), print(\"Ciao\")."
   };
   return line + (msgs[err.code] || msgs.badLine);
 }
-const PLAYGROUND_EXAMPLES = [
+const PLAYGROUND_EXAMPLES_L1 = [
   { it: "Mostra una parola", en: "Show a word", code: 'print("Ciao Gianmarco")' },
   { it: "Nome e numero", en: "Name and number", code: "eta = 30\nprint(eta)" },
   { it: "Nome e parola", en: "Name and word", code: 'nome = "Gianmarco"\nprint(nome)' },
@@ -1832,13 +3095,13 @@ function mountPlayground(cfg) {
     "<p>" + cfg.invite + "</p>" +
     "<p><b>" + (en ? "Ready-made code: tap an example and I write it for you."
                    : "Codici già scritti: tocca un esempio e te lo scrivo io.") + "</b></p>" +
-    '<div class="example-buttons">' + PLAYGROUND_EXAMPLES.map((ex, i) =>
-      '<button type="button" class="example-btn" data-example="' + i + '">' +
-      (en ? ex.en : ex.it) + "</button>").join("") + "</div>" +
+    '<div class="example-buttons">' + (cfg.examples && cfg.examples.length
+      ? cfg.examples.map((code, i) => '<button type="button" class="example-btn" data-example="' + i + '">' + (en ? "Example " : "Esempio ") + (i + 1) + "</button>").join("")
+      : PLAYGROUND_EXAMPLES_L1.map((ex, i) => '<button type="button" class="example-btn" data-example="' + i + '">' + (en ? ex.en : ex.it) + "</button>").join("")) + "</div>" +
     '<p class="muted example-hint"></p>' +
     '<textarea class="playground-code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="' +
       (en ? "Write your code here" : "Scrivi qui il tuo codice") + '"></textarea>' +
-    '<div class="symbol-keys">' + ["=", "(", ")", '"'].map(sym =>
+    '<div class="symbol-keys">' + ["=", "(", ")", '"', ":", "[", "]", "{", "}", "<", ">", "+", "-", "*", "/"].map(sym =>
       '<button type="button" class="symbol-key" data-sym="' + (sym === '"' ? "&quot;" : sym) + '">' + sym + "</button>").join("") + "</div>" +
     '<p><button type="button" class="btn primary playground-run">▶ ' + (en ? "Run" : "Esegui") + "</button></p>" +
     '<div class="output playground-out" aria-live="polite"><small>' +
@@ -1852,7 +3115,7 @@ function mountPlayground(cfg) {
   area.value = cfg.code;
   wrap.querySelectorAll("[data-example]").forEach(btn =>
     btn.addEventListener("click", () => {
-      area.value = PLAYGROUND_EXAMPLES[Number(btn.dataset.example)].code;
+      area.value = cfg.examples && cfg.examples.length ? cfg.examples[Number(btn.dataset.example)] : PLAYGROUND_EXAMPLES_L1[Number(btn.dataset.example)].code;
       const out = wrap.querySelector(".playground-result");
       out.textContent = en ? "— press Run —" : "— premi Esegui —";
       wrap.querySelector(".playground-out").classList.remove("has-error");
@@ -1869,7 +3132,11 @@ function mountPlayground(cfg) {
       area.setSelectionRange(at + 1, at + 1);
     }));
   wrap.querySelector(".playground-run").addEventListener("click", () => {
-    const res = runMiniPython(area.value);
+    const smartInputs = [];
+    (area.value.match(/(int|float)?\s*\(?\s*input\s*\(/g) || []).forEach(m => {
+      smartInputs.push(/int|float/.test(m) ? "30" : "Marco");
+    });
+    const res = runMiniPython(area.value, {}, { inputs: cfg.inputs || smartInputs.concat(["Marco", "30", "5", "10"]) });
     const out = wrap.querySelector(".playground-result");
     const lines = res.output.slice();
     if (res.error) lines.push("⚠️ " + playgroundErrorText(res.error));
@@ -2058,7 +3325,7 @@ const SOLUTION_BY_ID = {
 function isBlindTest() {
   // Durante il test di fine livello nessuna correzione immediata:
   // soluzione e perché arrivano nel ripasso finale (o a fine lezione).
-  return !!(STEPS[step] && STEPS[step].test && !finalReview && !singleExercise);
+  return !!(curSteps()[step] && curSteps()[step].test && !finalReview && !singleExercise);
 }
 function solutionPanel(ok, whyHtml, solution) {
   const en = state.lang === "en";
@@ -2115,7 +3382,7 @@ function mountMiniProject() {
     if (result.ok) state.miniDone = true;
     stepDone = true;
     input.disabled = true;
-    solutionPanel(result.ok, result.html, STEPS[step].solution);
+    solutionPanel(result.ok, result.html, curSteps()[step].solution);
     saveState(); refreshNext();
   };
 }
@@ -2158,7 +3425,7 @@ function mountCompose(id, label, pieces, correct, whyHtml) {
       (state.lang === "en"
         ? "The pieces in the right order make the line below. Read it slowly: each piece has its place."
         : "I pezzi nell'ordine giusto formano la riga qui sotto. Leggila con calma: ogni pezzo ha il suo posto."),
-      STEPS[step].solution);
+      curSteps()[step].solution);
     draw(); refreshNext();
   };
   draw();
@@ -2167,7 +3434,7 @@ function mountWriteCode(id, label, validator) {
   const input = $("codeInput");
   input.addEventListener("input", () => { canVerify = !!input.value.trim() && !stepDone; refreshNext(); });
   input.addEventListener("keydown", e => {
-    if (e.key === "Enter" && canVerify && currentVerify) currentVerify();
+    if (e.key === "Enter" && input.tagName !== "TEXTAREA" && canVerify && currentVerify) currentVerify();
   });
   currentVerify = () => {
     if (stepDone) return;
@@ -2175,7 +3442,7 @@ function mountWriteCode(id, label, validator) {
     recordAnswer(id, label, result.ok);
     stepDone = true;
     input.disabled = true;
-    solutionPanel(result.ok, result.html, SOLUTION_BY_ID[id]);
+    solutionPanel(result.ok, result.html, (curSteps()[step] && curSteps()[step].solution) || SOLUTION_BY_ID[id]);
     refreshNext();
   };
 }
@@ -2249,7 +3516,7 @@ function renderOrder() {
 }
 
 function refreshNext() {
-  const s = STEPS[step];
+  const s = curSteps()[step];
   const next = $("nextBtn");
   if (s.exercise && !stepDone) {
     next.textContent = "Verifica";
@@ -2271,48 +3538,52 @@ function renderStep() {
   currentVerify = null;
   selectedOption = null;
   clearFeedback();
-  const inTest = STEPS[step].test || STEPS[step].kind === "test-intro";
+  const inTest = curSteps()[step].test || curSteps()[step].kind === "test-intro";
   const kindLabel = finalReview ? "Ripasso finale"
-    : STEPS[step].kind === "spiegazione" ? "Spiegazione"
-    : STEPS[step].kind === "simulazione" ? "Simulazione"
-    : STEPS[step].compose ? "Componi la riga"
-    : STEPS[step].miniProject ? "Mini-progetto"
-    : inTest ? "Test di fine livello" : "Esercizio";
-  const stageIdx = STEPS[step].stage !== undefined ? STEPS[step].stage : stageIndexForStep(step);
+    : curSteps()[step].kind === "spiegazione" ? "Spiegazione"
+    : curSteps()[step].kind === "simulazione" ? "Simulazione"
+    : curSteps()[step].compose ? "Componi la riga"
+    : curSteps()[step].miniProject ? "Mini-progetto"
+    : inTest ? (currentLesson === 10 ? "Test finale di livello" : "Test di fine lezione") : "Esercizio";
+  const stageIdx = curSteps()[step].stage !== undefined ? curSteps()[step].stage : stageIndexForStep(step);
+  const stageName = (curStages()[stageIdx] || {}).name || "";
   $("stepLabel").textContent = finalReview
     ? kindLabel + " · " + (finalReview.pos + 1) + " di " + finalReview.queue.length + " da rifare"
-    : "Tappa " + (stageIdx + 1) + ": " + LESSON_STAGES[stageIdx].name + " · " + kindLabel + " · Passo " + (step + 1) + " di " + STEPS.length;
+    : "Lezione " + currentLesson + " · Tappa " + (stageIdx + 1) + ": " + stageName + " · " + kindLabel + " · Passo " + (step + 1) + " di " + curSteps().length;
   // Test di fine livello: Tutor nascosto (anche il pannello se aperto),
   // niente Aiuto e niente cuori.
   $("tutorFab").hidden = !!inTest;
   if (inTest) $("tutorPanel").hidden = true;
   if (!finalReview && !singleExercise) markStagesBefore(step);
   const skip = $("skipBtn");
-  skip.hidden = STEPS[step].skipTo === undefined || !!finalReview;
-  skip.textContent = STEPS[step].skipLabel || (STEPS[step].kind === "spiegazione"
+  skip.hidden = curSteps()[step].skipTo === undefined || !!finalReview;
+  skip.textContent = curSteps()[step].skipLabel || (curSteps()[step].kind === "spiegazione"
     ? "Ho già capito, salta spiegazione e simulazione →"
     : "Ho già capito, salta la simulazione →");
   $("stepBar").style.width = (finalReview
     ? (finalReview.pos / finalReview.queue.length * 100)
-    : ((step + 1) / STEPS.length * 100)) + "%";
-  $("stepContent").innerHTML = STEPS[step].render();
-  if (STEPS[step].mount) STEPS[step].mount();
-  if (STEPS[step].playground) mountPlayground(STEPS[step].playground);
-  if (STEPS[step].practice) mountPractice(STEPS[step].practice);
+    : ((step + 1) / curSteps().length * 100)) + "%";
+  $("stepContent").innerHTML = curSteps()[step].render();
+  if (curSteps()[step].mount) curSteps()[step].mount();
+  if (curSteps()[step].playground) mountPlayground(curSteps()[step].playground);
+  if (curSteps()[step].practice) mountPractice(curSteps()[step].practice);
   mountSymbolKeys();
   refreshNext();
   saveResume();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function startLesson() {
+function startLesson(lessonN) {
   touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
-  if (state.resume) {
+  const resumeLesson = state.resume && state.resume.lesson ? state.resume.lesson : 1;
+  if (state.resume && (lessonN === undefined || lessonN === resumeLesson)) {
+    currentLesson = resumeLesson;
     step = state.resume.step;
     answered = state.resume.answered || {};
     testAnswers = state.resume.testAnswers || {};
     finalReview = state.resume.finalReview || null;
   } else {
+    currentLesson = lessonN || homeLessonN();
     step = 0; answered = {}; testAnswers = {}; finalReview = null;
   }
   reviewWrongCurrent = false;
@@ -2320,44 +3591,61 @@ function startLesson() {
   renderStep();
 }
 function restartLesson() {
+  const n = state.resume && state.resume.lesson ? state.resume.lesson : currentLesson;
   state.resume = null;
-  state.stagesDone = [];
+  state.stagesDoneByLesson[n] = [];
+  if (n === 1) state.stagesDone = [];
   saveState();
-  startLesson();
+  startLesson(n);
 }
 
-const TEST_IDS = ["test-1", "test-2", "test-3", "test-4", "test-5"];
 function testPerfectFirstTryFrom(answers) {
-  return TEST_IDS.every(id => !!answers && answers[id] === true);
+  const ids = curTestIds();
+  return ids.length > 0 && ids.every(id => !!answers && answers[id] === true);
 }
 function finishLesson() {
-  const lessonIds = ["completa-codice","componi-codice","scrivi-codice","scegli-print","componi-print","scrivi-print","trova-errore","componi-nome-identico","scrivi-nome-identico","riordina","componi-aggiorna","scrivi-aggiorna","prevedi-risultato","componi-sostituisci","scrivi-sostituisci","mini-progetto"];
+  const steps = curSteps();
+  const lessonIds = steps.filter(st => st.exerciseId && !st.test).map(st => st.exerciseId);
+  const testIds = curTestIds();
   const total = lessonIds.length;
   const firstTry = lessonIds.filter(id => answered[id]).length;
-  const testScore = TEST_IDS.filter(id => testAnswers[id] === true).length;
+  const testScore = testIds.filter(id => testAnswers[id] === true).length;
   const testPerfectFirstTry = testPerfectFirstTryFrom(testAnswers);
   const completedAfterReview = !(firstTry === total && testPerfectFirstTry);
-  state.completed = true;
+  if (!state.lessonsDone.includes(currentLesson)) state.lessonsDone.push(currentLesson);
+  state.lessonsDone.sort((a, b) => a - b);
+  if (currentLesson === 1) state.completed = true;
+  if (currentLesson === 10) state.levelDone = true;
   state.miniDone = true;
-  // Il traguardo si assegna solo con 5/5 al primo colpo in questa run:
-  // rifare giusta una domanda nel ripasso non lo fa guadagnare. Un
-  // traguardo già guadagnato in una run precedente resta nei progressi.
   if (testPerfectFirstTry) state.testPerfect = true;
   state.lastTestFirstTryScore = testScore;
   state.lastLessonAfterReview = completedAfterReview;
-  LESSON_STAGES.forEach((_, i) => { if (!state.topicSeen[i]) state.topicSeen[i] = todayKey(); });
+  curStages().forEach((_, i) => { const k = currentLesson + "-" + i; if (!state.topicSeen[k]) state.topicSeen[k] = todayKey(); });
   state.best = Math.max(state.best, firstTry);
   state.resume = null;
-  state.stagesDone = LESSON_STAGES.map((_, i) => i);
+  state.stagesDoneByLesson[currentLesson] = curStages().map((_, i) => i);
+  if (currentLesson === 1) state.stagesDone = LESSON_STAGES.map((_, i) => i);
   finalReview = null;
   saveState();
-  $("doneScore").textContent = "Esercizi giusti al primo colpo: " + firstTry + " su " + total +
-    ". Test di fine livello al primo colpo: " + testScore + " su 5." +
+  const def = lessonDef(currentLesson), en = state.lang === "en";
+  $("doneEyebrow").textContent = currentLesson === 10
+    ? (en ? "LEVEL 1 COMPLETED" : "LIVELLO 1 COMPLETATO")
+    : (en ? "LESSON " + currentLesson + " COMPLETED" : "LEZIONE " + currentLesson + " COMPLETATA");
+  $("doneTitle").textContent = currentLesson === 10
+    ? (en ? "Level 1 done at 100%. 🎉" : "Livello 1 finito al 100%. 🎉")
+    : L(def.title) + (en ? ": done. 🎉" : ": fatta. 🎉");
+  $("doneRecap").innerHTML = (def.guide && def.guide.length ? def.guide : []).map(g => "<li>" + L(g) + "</li>").join("") ||
+    "<li>" + L(def.objective) + "</li>";
+  $("doneLead").textContent = currentLesson === 10
+    ? (en ? "You finished all 10 lessons and the final level test at 100%. The next level opens only from here." : "Hai finito tutte le 10 lezioni e il test finale di livello al 100%. Il livello successivo si apre solo da qui.")
+    : (en ? "Next lesson is unlocked on the road. Go at your own pace: understanding matters, not speed." : "La prossima lezione è sbloccata sulla strada. Vai con calma: conta capire, non la velocità.");
+  $("doneScore").textContent = (en ? "Exercises right first try: " : "Esercizi giusti al primo colpo: ") + firstTry + (en ? " of " : " su ") + total +
+    (en ? ". Test right first try: " : ". Test al primo colpo: ") + testScore + (en ? " of 5." : " su 5.") +
     (completedAfterReview
-      ? " Ripasso finale completato: tutti gli esercizi e le domande sbagliati sono stati rifatti giusti." +
-        " Lezione completata al 100% dopo il ripasso finale, non al primo colpo."
-      : " Nessun errore al primo colpo: nessun ripasso necessario." +
-        " Lezione completata al 100% al primo colpo.");
+      ? (en ? " Final review completed: everything wrong was redone right. Lesson completed at 100% after the final review, not first try."
+            : " Ripasso finale completato: tutto quello che era sbagliato è stato rifatto giusto. Lezione completata al 100% dopo il ripasso finale, non al primo colpo.")
+      : (en ? " No first-try mistakes: no review needed. Lesson completed at 100% first try."
+            : " Nessun errore al primo colpo: nessun ripasso necessario. Lezione completata al 100% al primo colpo."));
   show("done");
   launchConfetti();
 }
@@ -2376,7 +3664,7 @@ function launchConfetti() {
 }
 
 $("nextBtn").addEventListener("click", () => {
-  const s = STEPS[step];
+  const s = curSteps()[step];
   if (s.exercise && !stepDone) {
     if (canVerify && currentVerify) currentVerify();
     return;
@@ -2404,17 +3692,17 @@ $("nextBtn").addEventListener("click", () => {
     finalReview.pos++;
     reviewWrongCurrent = false;
     if (finalReview.pos < finalReview.queue.length) {
-      step = STEPS.findIndex(st => st.exerciseId === finalReview.queue[finalReview.pos]);
+      step = curSteps().findIndex(st => st.exerciseId === finalReview.queue[finalReview.pos]);
       order = shuffledOrder();
       renderStep();
     } else finishLesson();
     return;
   }
-  if (step < STEPS.length - 1) { step++; renderStep(); }
+  if (step < curSteps().length - 1) { step++; renderStep(); }
   else {
     // Fine test: tornano, mescolati, tutti gli esercizi e le domande
     // sbagliati al primo colpo, finché sono giusti.
-    const allIds = STEPS.filter(st => st.exerciseId).map(st => st.exerciseId);
+    const allIds = curSteps().filter(st => st.exerciseId).map(st => st.exerciseId);
     const wrong = allIds.filter(id => !answered[id]);
     for (let i = wrong.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -2423,22 +3711,28 @@ $("nextBtn").addEventListener("click", () => {
     if (wrong.length === 0) { finishLesson(); return; }
     finalReview = { queue: wrong, pos: 0 };
     reviewWrongCurrent = false;
-    step = STEPS.findIndex(st => st.exerciseId === wrong[0]);
+    step = curSteps().findIndex(st => st.exerciseId === wrong[0]);
     order = shuffledOrder();
     renderStep();
     feedback("hint", "🔁 <b>Ripasso finale:</b> tornano, mescolati, gli esercizi e le domande sbagliati al primo colpo (" + wrong.length + "). Se ne sbagli uno anche qui, torna in coda. La lezione è completata al 100% solo quando sono tutti giusti.");
   }
 });
 $("skipBtn").addEventListener("click", () => {
-  const target = STEPS[step].skipTo;
-  if (target !== undefined && target < STEPS.length) { step = target; renderStep(); }
+  const target = curSteps()[step].skipTo;
+  if (target !== undefined && target < curSteps().length) { step = target; renderStep(); }
 });
 $("hintBtn").addEventListener("click", () => {
-  if (STEPS[step].hint) feedback("hint", "💡 <b>Aiuto:</b> " + STEPS[step].hint);
+  if (curSteps()[step].hint) feedback("hint", "💡 <b>Aiuto:</b> " + curSteps()[step].hint);
 });
 function startReview(id) {
-  const idx = STEPS.findIndex(st => st.exerciseId === id);
+  let foundLesson = null, idx = -1;
+  for (const def of lessonDefs()) {
+    const steps = stepsForLesson(def.n);
+    const i = steps.findIndex(st => st.exerciseId === id);
+    if (i >= 0) { foundLesson = def.n; idx = i; break; }
+  }
   if (idx < 0) return;
+  currentLesson = foundLesson;
   answered = {}; touched = false; eta = 30; order = shuffledOrder();
   singleExercise = id;
   step = idx;
@@ -2449,9 +3743,9 @@ $("guideToggle").addEventListener("click", () => {
   const panel = $("guidePanel");
   panel.hidden = !panel.hidden;
 });
-$("startLesson").addEventListener("click", startLesson);
+$("startLesson").addEventListener("click", () => startLesson(state.resume ? undefined : Number($("startLesson").dataset.lesson || homeLessonN())));
 $("restartLesson").addEventListener("click", restartLesson);
-$("redoLesson").addEventListener("click", startLesson);
+$("redoLesson").addEventListener("click", () => startLesson(currentLesson));
 $("exitLesson").addEventListener("click", () => { saveResume(); $("tutorFab").hidden = false; renderHome(); show("home"); });
 $("backHome").addEventListener("click", () => { $("tutorFab").hidden = false; renderHome(); show("home"); });
 
@@ -2470,7 +3764,17 @@ const TUTOR_QA = [
   ["A cosa serve print()?",
    "Print è inglese e vuol dire «mostra sullo schermo». print(eta) vuol dire «cerca eta nella memoria e mostrami il suo valore». print non salva niente nella memoria: guarda soltanto. Senza virgolette un nome va cercato nella memoria; con le virgolette, print(\"eta\") mostra la parola eta così com'è. Senza print, il programma lavora in silenzio e tu non vedi niente."],
   ["Se sbaglio un esercizio, cosa succede?",
-   "Niente di grave: l'app ti spiega perché e ti fa riprovare subito. L'esercizio finisce in «Da ripassare» nella home, così lo rivedi finché non lo fai giusto al primo colpo. Sbagliare qui è parte del metodo."]
+   "Niente di grave: l'app ti spiega perché e ti fa riprovare subito. L'esercizio finisce in «Da ripassare» nella home, così lo rivedi finché non lo fai giusto al primo colpo. Sbagliare qui è parte del metodo."],
+  ["Cosa sono if ed else?",
+   "If vuol dire «se»: se una condizione è vera, il computer esegue le righe rientrate sotto if. Else vuol dire «altrimenti»: se la condizione è falsa, esegue le righe sotto else. Le righe dentro iniziano con 4 spazi."],
+  ["Cos'è un ciclo?",
+   "Un ciclo ripete le stesse righe più volte. For ripete per ogni elemento o per un numero di volte con range. While ripete finché la condizione è vera: deve diventare falsa, altrimenti gira per sempre."],
+  ["Cos'è una lista?",
+   "È un valore che contiene più valori in fila, tra parentesi quadre. Le posizioni partono da 0: lista[0] è il primo. Con append aggiungi un valore in fondo."],
+  ["Cos'è una funzione?",
+   "È un piccolo programma con un nome: lo scrivi una volta con def e lo richiami quando serve. I parametri sono i valori che gli passi; return è il valore che ti restituisce."],
+  ["Cos'è un dizionario?",
+   "È un valore che collega chiavi a valori, tra parentesi graffe: dizionario[chiave] ritrova il valore collegato a quella chiave, come un nome ritrova il suo valore in memoria."]
 ];
 $("tutorQuestions").innerHTML = TUTOR_QA.map((qa, i) =>
   `<button type="button" class="tutor-q" data-tutor="${i}">${qa[0]}</button>`).join("");

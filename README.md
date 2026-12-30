@@ -2,7 +2,7 @@
 
 App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facendo**, non solo leggendo: lezioni senza limite di tempo: ha la priorità il livello di apprendimento, non il tempo per apprendere, un concetto alla volta, esercizi interattivi con correzione immediata che spiega il perché.
 
-**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=32
+**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=33
 
 ## Per chi è
 
@@ -31,13 +31,15 @@ App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facend
 
 ## Stato attuale
 
-**Solo la prima lezione del Livello 1** («Le variabili — un nome collegato a un valore»), con introduzione esaustiva per chi parte da zero (cos'è un programma, cos'è Python, cos'è il codice), costruita come prova del metodo. Il resto si costruisce dopo l'ok di Gianmarco sulla lezione di prova.
+**Livello 1 completo: 10 lezioni** (1 Variabili, 2 Numeri e calcoli, 3 Testo e f-string, 4 Input e conversioni, 5 if/else, 6 Cicli for/while, 7 Liste, 8 Funzioni, 9 Dizionari, 10 Mini-progetto finale del livello). Ogni lezione: 3 argomenti con spiegazione, simulazione, scelta, componi con pezzi pronti, scrittura libera, mini-progetto e test cieco di 5 domande senza aiuti/Tutor/cuori. Le lezioni successive sono chiuse finché la precedente non è completata al 100%; il test della lezione 10 è il test finale di livello e il Livello 1 è completato solo con il suo 100% (ripasso finale delle sbagliate incluso). Grafica «quaderno di laboratorio».
 
 ## Struttura
 
 - `index.html` — schermate: home con percorso e progressi, lezione, fine lezione, tutor.
 - `styles.css` — design semplice e chiaro, pensato per il telefono.
-- `app.js` — passi della lezione, esercizi, correzione, ripasso errori, progressi.
+- `app.js` — motore multi-lezione, Lezione 1, interprete mini-Python sicuro (niente eval), esercizi, correzione, ripasso errori e programmato 1/3/7 giorni, progressi.
+- `lessons-2-5.js`, `lessons-6-10.js` — contenuti bilingui IT/EN delle lezioni 2-10 (dati: argomenti, esercizi, mini-progetti, test).
+- `interpreter-new.js`, `interpreter-test.js` — sorgente e prove dell'interprete (112 controlli con `node interpreter-test.js`).
 - `SPECIFICHE.md` — specifica completa e regole di lavoro per chi sviluppa (persone o AI).
 
 - Prima schermata di selezione lingua (Italiano / English): scelta ricordata, cambiabile dal tasto IT/EN in alto, app interamente tradotta nella lingua scelta (il codice Python resta uguale).

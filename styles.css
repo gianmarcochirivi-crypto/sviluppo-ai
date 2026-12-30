@@ -399,3 +399,7 @@ footer{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#8c7f6e}
    niente grigio del browser né trasparenza. */
 .option:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);cursor:default}
 .option:disabled:not(.correct):not(.wrong):not(.selected):not(.blind-selected){background:#f3ead7}
+
+/* Livello 1 completo: strada lezioni e campi codice multilinea */
+.lesson-start{margin-left:auto;flex:none}
+.code-area{width:100%;min-height:7.5rem;resize:vertical;line-height:1.5;white-space:pre}

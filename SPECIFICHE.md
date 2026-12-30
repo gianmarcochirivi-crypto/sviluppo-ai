@@ -30,7 +30,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Regole di lavoro
 
-1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=32`, in testo copiabile).
+1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=33`, in testo copiabile).
 2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
 3. Una lezione alla volta, nessun limite di tempo (mai scrivere durate tipo «5 minuti», in nessuna lezione, anche futura), un concetto solo. Prima di ogni esercizio: una spiegazione semplice e una simulazione guidata da guardare/toccare, entrambe saltabili con «Ho già capito, salta» se è già tutto chiaro (richiesta di Gianmarco del 29 dicembre 2026). Mai teoria lunga.
 4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare. Una parte degli esercizi deve essere a risposta aperta (scrivere codice o risposte libere, accettando spazi diversi), non solo a scelta tra opzioni. Ogni spiegazione ha un suo esercizio di prova veloce (non conta nel punteggio) e ogni lezione finisce con un test finale senza aiuti, con punteggio separato (richieste di Gianmarco del 29 dicembre 2026).
@@ -120,3 +120,15 @@ Gianmarco ha scelto la grafica **«quaderno di laboratorio» fatta da ChatGPT**,
 3. **Etichette simmetriche**: a sinistra e a destra stesso formato «Tappa N: nome» con stato sotto, stessa struttura e leggibilità (niente trasparenza sull'intera riga).
 4. **Header su una riga**: brand, lingua, audio e Tutor restano sulla stessa riga su telefono; il Tutor non va a capo sulla seconda riga.
 5. **Opzioni disabilitate leggibili**: dopo Verifica le opzioni disabilitate mantengono testo pieno e contrasto forte, senza grigio del browser né trasparenza.
+
+## Livello 1 completo (30 dicembre 2026, ?v=33)
+
+Autorizzazione di Gianmarco: «Se la lezione 1 è perfetta andate avanti con le altre lezioni» e «Quando le lezioni sono finite avvisatemi». Costruite le lezioni 2-10, in ordine: 2 Numeri e calcoli, 3 Testo e f-string, 4 Input e conversioni, 5 if/else, 6 Cicli for/while, 7 Liste, 8 Funzioni, 9 Dizionari, 10 Mini-progetto finale del livello.
+
+- **Motore multi-lezione**: home con strada a cerchi delle 10 lezioni; la successiva è chiusa finché la precedente non è completata al 100% (test e ripasso finale inclusi). Obiettivo pratico e guida da rileggere per lezione. Salvataggio dopo ogni passo con lezione e passo (ripresa v6); progressi Lezione 1 migrati senza cancellazione (`lessonsDone`, `stagesDoneByLesson`, chiavi ripasso `lezione-tappa`).
+- **Ogni lezione 2-10**: 3 argomenti, ognuno spiegazione (una idea, termini definiti prima del codice) -> simulazione da guardare (saltabile, con area di prova ed esempi già scritti) -> scelta -> componi con pezzi pronti -> scrivi da solo; poi mini-progetto e test cieco di 5 domande senza aiuti/Tutor/cuori e senza correzione immediata. Sbagliati tornano mescolati nel ripasso finale finché giusti; lezione completata solo tutto giusto. Totale 22 passi per lezione.
+- **Test di livello**: coincide col test della lezione 10 (test finale di livello). Livello 1 completato solo con tutte le 10 lezioni e quel test al 100% dopo il ripasso finale delle sbagliate; traguardo «al primo colpo» solo con 5/5 al primo tentativo.
+- **Verifica semantica**: esercizi di scrittura controllati eseguendo il codice con l'interprete (env/output/contains), forme equivalenti corrette sempre accettate; input simulato con valori dichiarati nella consegna.
+- **Interprete mini-Python esteso** (niente eval): operazioni e decimali, stringhe/f-string/concatenazione, input simulato, int/float/str, confronti e if/elif/else con indentazione, for/while con limite anti-blocco (1000 iterazioni while), liste/indici/append/len, def/return, dizionari. Errori con riga e spiegazione semplice IT/EN. Sorgente in `interpreter-new.js`, prove in `interpreter-test.js` (112 controlli), copia integrata in `app.js` tra i marcatori BEGIN/END runMiniPython: se si modifica l'interprete, aggiornarli entrambi.
+- **Contenuti bilingui**: lezioni 2-10 in `lessons-2-5.js` e `lessons-6-10.js` come coppie IT/EN; codice Python mai tradotto. Grafica quaderno di laboratorio mantenuta.
+- **Ripasso**: errori rifacibili uno alla volta da qualsiasi lezione; ripasso programmato 1/3/7 giorni per argomento di ogni lezione, conta fatto solo con risposta giusta.
