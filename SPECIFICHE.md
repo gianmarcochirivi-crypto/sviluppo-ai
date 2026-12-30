@@ -30,7 +30,7 @@ Questo file è l'unico comando per chi lavora al progetto (Muse, altre AI, perso
 
 ## Regole di lavoro
 
-1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=33`, in testo copiabile).
+1. Il prodotto funzionante sta in questa repository e si prova da GitHub Pages: https://gianmarcochirivi-crypto.github.io/sviluppo-ai/ (dopo ogni aggiornamento, link anti-cache versionato, es. `?v=34`, in testo copiabile).
 2. Progetto generale sullo sviluppo AI: nessun riferimento ad altre attività o settori lavorativi specifici.
 3. Una lezione alla volta, nessun limite di tempo (mai scrivere durate tipo «5 minuti», in nessuna lezione, anche futura), un concetto solo. Prima di ogni esercizio: una spiegazione semplice e una simulazione guidata da guardare/toccare, entrambe saltabili con «Ho già capito, salta» se è già tutto chiaro (richiesta di Gianmarco del 29 dicembre 2026). Mai teoria lunga.
 4. Ogni esercizio: aiuto disponibile prima della soluzione, correzione immediata che spiega il perché, possibilità di riprovare. Una parte degli esercizi deve essere a risposta aperta (scrivere codice o risposte libere, accettando spazi diversi), non solo a scelta tra opzioni. Ogni spiegazione ha un suo esercizio di prova veloce (non conta nel punteggio) e ogni lezione finisce con un test finale senza aiuti, con punteggio separato (richieste di Gianmarco del 29 dicembre 2026).
@@ -132,3 +132,10 @@ Autorizzazione di Gianmarco: «Se la lezione 1 è perfetta andate avanti con le 
 - **Interprete mini-Python esteso** (niente eval): operazioni e decimali, stringhe/f-string/concatenazione, input simulato, int/float/str, confronti e if/elif/else con indentazione, for/while con limite anti-blocco (1000 iterazioni while), liste/indici/append/len, def/return, dizionari. Errori con riga e spiegazione semplice IT/EN. Sorgente in `interpreter-new.js`, prove in `interpreter-test.js` (112 controlli), copia integrata in `app.js` tra i marcatori BEGIN/END runMiniPython: se si modifica l'interprete, aggiornarli entrambi.
 - **Contenuti bilingui**: lezioni 2-10 in `lessons-2-5.js` e `lessons-6-10.js` come coppie IT/EN; codice Python mai tradotto. Grafica quaderno di laboratorio mantenuta.
 - **Ripasso**: errori rifacibili uno alla volta da qualsiasi lezione; ripasso programmato 1/3/7 giorni per argomento di ogni lezione, conta fatto solo con risposta giusta.
+
+## Residui prova telefono Livello 1 completo (?v=34)
+
+1. **Stato tappe e ripresa allineati**: ripresa vecchia senza campo lezione = Lezione 1; numeri salvati come testo normalizzati; tappe fatte vecchie unite a `stagesDoneByLesson`; il passo salvato vale solo per la sua lezione; le tappe prima del punto salvato vengono registrate come fatte e restano fatte dopo ricarica; entrando in una lezione si riprende lezione+passo salvati, o la prima tappa non fatta dichiarata in home.
+2. **Tasti simbolo tutti visibili**: 14 tasti su due righe da 7 su telefono, nessuno tagliato o fuori schermo, altezza minima 44px.
+3. **Righe lezione in home pulite**: cerchio, titolo e pulsante Apri/Rifai allineati senza sovrapposizioni; linea della strada dietro cerchi, etichette e pulsanti.
+4. **Barra ripasso finale**: riflette l'esercizio corrente sul totale (es. «2 di 2» = barra piena).

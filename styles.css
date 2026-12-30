@@ -403,3 +403,20 @@ footer{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#8c7f6e}
 /* Livello 1 completo: strada lezioni e campi codice multilinea */
 .lesson-start{margin-left:auto;flex:none}
 .code-area{width:100%;min-height:7.5rem;resize:vertical;line-height:1.5;white-space:pre}
+
+/* ============================================================
+   Residui prova telefono Livello 1 completo (?v=34)
+   ============================================================ */
+/* 2. Tasti simbolo: tutta la fila visibile su telefono.
+   14 tasti su due righe da 7, nessuno tagliato o fuori schermo,
+   ognuno alto almeno 44px e toccabile. */
+.symbol-keys{flex-wrap:wrap;gap:6px;max-width:100%}
+.symbol-key{flex:1 1 calc(100%/7 - 6px);min-width:0;min-height:44px;padding:10px 0}
+/* 3. Righe lezione in home: cerchio, titolo e pulsante allineati
+   su una riga pulita; la linea della strada resta dietro. */
+#lessonList .road-item{width:100%;flex-direction:row;text-align:left;gap:12px;padding:11px 12px}
+#lessonList .road-item:nth-child(even){margin-left:0}
+#lessonList .road-item>div{flex:1 1 auto;min-width:0;text-align:left}
+#lessonList .road-item>div b{overflow-wrap:break-word}
+#lessonList .lesson-start{position:relative;z-index:2;flex:0 0 auto;align-self:center;margin-left:auto;padding:10px 14px;white-space:nowrap}
+#lessonList.road::before{z-index:0}

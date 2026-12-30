@@ -87,6 +87,37 @@ function loadState() {
     // Migrazione ripasso programmato: tappe già fatte senza data salvata
     // partono da oggi, così non diventano subito dovute e non si perde niente.
     Object.keys(st.topicSeen).forEach(k => { if (/^\d+$/.test(k)) { st.topicSeen["1-" + k] = st.topicSeen[k]; delete st.topicSeen[k]; } });
+    // Normalizzazione ripresa/tappe: una ripresa vecchia senza campo
+    // «lesson» è della Lezione 1 (non della prossima lezione), i numeri
+    // salvati come testo tornano numeri e le tappe fatte vecchie
+    // (stagesDone) si uniscono a stagesDoneByLesson senza perdersi.
+    // Così home, strada delle tappe e ingresso in lezione coincidono.
+    st.lessonsDone = [...new Set(st.lessonsDone.map(Number).filter(n => n >= 1 && n <= 10))].sort((a, b) => a - b);
+    if (st.completed && !st.lessonsDone.includes(1)) st.lessonsDone.unshift(1);
+    const cleanStages = a => [...new Set((Array.isArray(a) ? a : []).map(Number).filter(i => Number.isInteger(i) && i >= 0))].sort((a, b) => a - b);
+    st.stagesDone = cleanStages(st.stagesDone);
+    const byLesson = {};
+    Object.entries(st.stagesDoneByLesson || {}).forEach(([k, v]) => {
+      const n = Number(k);
+      if (n >= 1 && n <= 10) byLesson[n] = cleanStages(v);
+    });
+    byLesson[1] = cleanStages([...(byLesson[1] || []), ...st.stagesDone]);
+    st.stagesDone = byLesson[1];
+    st.stagesDoneByLesson = byLesson;
+    if (st.resume && typeof st.resume === "object") {
+      const lesson = Number(st.resume.lesson);
+      st.resume = {
+        v: 6,
+        lesson: lesson >= 1 && lesson <= 10 ? lesson : 1,
+        step: Number.isInteger(Number(st.resume.step)) && Number(st.resume.step) >= 0 ? Number(st.resume.step) : 0,
+        answered: st.resume.answered && typeof st.resume.answered === "object" ? st.resume.answered : {},
+        testAnswers: st.resume.testAnswers && typeof st.resume.testAnswers === "object" ? st.resume.testAnswers : {},
+        finalReview: st.resume.finalReview && Array.isArray(st.resume.finalReview.queue) && st.resume.finalReview.queue.length
+          ? { queue: st.resume.finalReview.queue.slice(),
+              pos: Math.min(Math.max(0, Number(st.resume.finalReview.pos) || 0), st.resume.finalReview.queue.length - 1) }
+          : null
+      };
+    } else st.resume = null;
     if (!Object.keys(st.topicSeen).length && (st.stagesDone.length || st.completed)) {
       const seenDay = st.lastDay || todayKey();
       (st.completed ? [0,1,2,3,4,5,6] : st.stagesDone).forEach(i => { st.topicSeen["1-" + i] = seenDay; });
@@ -967,18 +998,60 @@ function show(screen) {
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function resumeLessonN() {
+  if (!state.resume) return null;
+  const n = Number(state.resume.lesson);
+  return n >= 1 && n <= 10 ? n : 1;
+}
+function stageIndexForStepIn(n, stepIndex) {
+  let idx = 0;
+  stagesForLesson(n).forEach((st, j) => { if (stepIndex >= st.start) idx = j; });
+  return idx;
+}
+function stagesDoneFor(n) {
+  const saved = (state.stagesDoneByLesson && state.stagesDoneByLesson[n]) || [];
+  const legacy = n === 1 ? (state.stagesDone || []) : [];
+  return [...new Set([...saved, ...legacy])].sort((a, b) => a - b);
+}
+// Le tappe prima del punto salvato sono fatte e restano fatte anche
+// dopo una ricarica: le registriamo, non le deduciamo solo a schermo.
+function syncStagesFromResume() {
+  const n = resumeLessonN();
+  if (!n) return;
+  const current = stageIndexForStepIn(n, state.resume.step);
+  let changed = false;
+  state.stagesDoneByLesson[n] = stagesDoneFor(n);
+  for (let i = 0; i < current; i++) {
+    if (!state.stagesDoneByLesson[n].includes(i)) { state.stagesDoneByLesson[n].push(i); changed = true; }
+    const key = n + "-" + i;
+    if (!state.topicSeen[key]) { state.topicSeen[key] = todayKey(); changed = true; }
+  }
+  state.stagesDoneByLesson[n].sort((a, b) => a - b);
+  if (n === 1) state.stagesDone = state.stagesDoneByLesson[1].slice();
+  if (changed) saveState();
+}
 function currentStageIndex() {
   const n = homeLessonN(), stages = stagesForLesson(n);
-  if (state.lessonsDone.includes(n) && !state.resume) return stages.length;
-  if (state.resume && typeof state.resume.step === "number") {
-    let idx = 0; stages.forEach((st, j) => { if (state.resume.step >= st.start) idx = j; }); return idx;
-  }
-  return 0;
+  // Il passo salvato conta solo per la sua lezione: mai applicarlo
+  // alle tappe di un'altra lezione (home «Tappa 2» e ingresso da capo).
+  if (resumeLessonN() === n) return stageIndexForStepIn(n, state.resume.step);
+  if (state.lessonsDone.includes(n)) return stages.length;
+  const done = stagesDoneFor(n);
+  const first = stages.findIndex((_, i) => !done.includes(i));
+  return first === -1 ? stages.length : first;
 }
-function stagesDoneFor(n) { return (state.stagesDoneByLesson && state.stagesDoneByLesson[n]) || (n === 1 ? state.stagesDone : []); }
+// Passo da cui entrare in una lezione senza ripresa esatta: inizio
+// della prima tappa non fatta (stesso punto che la home dichiara),
+// oppure 0 per rifarla tutta se è già completata.
+function startStepForLesson(n) {
+  const stages = stagesForLesson(n), done = stagesDoneFor(n);
+  const first = stages.findIndex((_, i) => !done.includes(i));
+  return first === -1 ? 0 : stages[first].start;
+}
 function renderStages() {
   const list = $("stageList");
   if (!list) return;
+  syncStagesFromResume();
   const current = currentStageIndex();
   const hn = homeLessonN();
   list.innerHTML = stagesForLesson(hn).map((stage, i) => {
@@ -993,7 +1066,7 @@ function renderStages() {
 function markStagesBefore(stepIndex) {
   const current = stageIndexForStep(stepIndex);
   let changed = false;
-  state.stagesDoneByLesson[currentLesson] = state.stagesDoneByLesson[currentLesson] || [];
+  state.stagesDoneByLesson[currentLesson] = stagesDoneFor(currentLesson);
   for (let i = 0; i < current; i++) {
     if (!state.stagesDoneByLesson[currentLesson].includes(i)) { state.stagesDoneByLesson[currentLesson].push(i); changed = true; }
     if (currentLesson === 1 && !state.stagesDone.includes(i)) state.stagesDone.push(i);
@@ -1185,7 +1258,7 @@ function lessonDefs() {
 }
 function lessonDef(n) { return lessonDefs().find(d => d.n === n) || lessonDefs()[0]; }
 function nextLessonN() { for (let n = 1; n <= 10; n++) if (!state.lessonsDone.includes(n)) return n; return 10; }
-function homeLessonN() { return state.resume && state.resume.lesson ? state.resume.lesson : nextLessonN(); }
+function homeLessonN() { return resumeLessonN() || nextLessonN(); }
 const _stepsCache = {};
 function curSteps() { return stepsForLesson(currentLesson); }
 function stepsForLesson(n) {
@@ -3561,7 +3634,7 @@ function renderStep() {
     ? "Ho già capito, salta spiegazione e simulazione →"
     : "Ho già capito, salta la simulazione →");
   $("stepBar").style.width = (finalReview
-    ? (finalReview.pos / finalReview.queue.length * 100)
+    ? Math.min(100, (finalReview.pos + 1) / finalReview.queue.length * 100)
     : ((step + 1) / curSteps().length * 100)) + "%";
   $("stepContent").innerHTML = curSteps()[step].render();
   if (curSteps()[step].mount) curSteps()[step].mount();
@@ -3575,23 +3648,30 @@ function renderStep() {
 
 function startLesson(lessonN) {
   touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
-  const resumeLesson = state.resume && state.resume.lesson ? state.resume.lesson : 1;
-  if (state.resume && (lessonN === undefined || lessonN === resumeLesson)) {
+  const resumeLesson = resumeLessonN();
+  const target = lessonN === undefined ? (resumeLesson || homeLessonN()) : Number(lessonN);
+  if (state.resume && target === resumeLesson) {
+    // Stesso punto dichiarato in home: lezione e passo salvati.
     currentLesson = resumeLesson;
-    step = state.resume.step;
+    step = Math.min(Math.max(0, state.resume.step), curSteps().length - 1);
     answered = state.resume.answered || {};
     testAnswers = state.resume.testAnswers || {};
     finalReview = state.resume.finalReview || null;
+    if (finalReview) {
+      const idx = curSteps().findIndex(st => st.exerciseId === finalReview.queue[finalReview.pos]);
+      if (idx >= 0) step = idx;
+    }
   } else {
-    currentLesson = lessonN || homeLessonN();
-    step = 0; answered = {}; testAnswers = {}; finalReview = null;
+    currentLesson = target;
+    step = startStepForLesson(currentLesson);
+    answered = {}; testAnswers = {}; finalReview = null;
   }
   reviewWrongCurrent = false;
   show("lesson");
   renderStep();
 }
 function restartLesson() {
-  const n = state.resume && state.resume.lesson ? state.resume.lesson : currentLesson;
+  const n = resumeLessonN() || currentLesson;
   state.resume = null;
   state.stagesDoneByLesson[n] = [];
   if (n === 1) state.stagesDone = [];
