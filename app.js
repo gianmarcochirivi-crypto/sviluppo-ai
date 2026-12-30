@@ -2384,15 +2384,17 @@ $("nextBtn").addEventListener("click", () => {
   if (!s.ready()) return;
   if (singleExercise) {
     singleExercise = null;
-    if (scheduledReview) {
+    if (scheduledReview && !state.errors[s.exercise]) {
+      // Il ripasso programmato conta come fatto solo se la risposta è giusta:
+      // se è sbagliata resta dovuto e l'esercizio resta in «Da ripassare».
       const key = String(scheduledReview.stage);
       state.scheduledDone[key] = state.scheduledDone[key] || [];
       if (!state.scheduledDone[key].includes(scheduledReview.interval))
         state.scheduledDone[key].push(scheduledReview.interval);
       state.scheduledReviewsDone += 1;
-      scheduledReview = null;
       saveState();
     }
+    scheduledReview = null;
     renderHome();
     show("home");
     return;
