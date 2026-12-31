@@ -179,7 +179,7 @@ var LESSON_DEFS_XL5 = [
             why: ["chunk[\"numero\"] cerca la chiave numero nel dizionario e trova 2.", "chunk[\"numero\"] looks up the numero key in the dictionary and finds 2."]
           },
           {
-            t: ["Il lago è calmo", "Il lago è calmo"],
+            t: ["Il lago è calmo", "The lake is calm"],
             right: false,
             why: ["Quello è il valore della chiave testo, non di numero.", "That is the value of the testo key, not of numero."]
           }
@@ -809,12 +809,12 @@ var LESSON_DEFS_XL5 = [
         code: "approvato = False\nif approvato:\n    print(\"Invio il messaggio\")\nelse:\n    print(\"In attesa di approvazione\")",
         options: [
           {
-            t: ["Invio il messaggio", "Invio il messaggio"],
+            t: ["Invio il messaggio", "I send the message"],
             right: false,
             why: ["approvato vale False, quindi il ramo if non parte: l'azione aspetta.", "approvato is False, so the if branch does not run: the action waits."]
           },
           {
-            t: ["In attesa di approvazione", "In attesa di approvazione"],
+            t: ["In attesa di approvazione", "Waiting for approval"],
             right: true,
             why: ["Senza approvazione l'agente non invia: mostra che sta aspettando una persona.", "Without approval the agent does not send: it shows it is waiting for a person."]
           },

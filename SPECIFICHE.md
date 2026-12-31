@@ -177,3 +177,14 @@ Contenuti in `lessons-level2.js` ... `lessons-level6.js` (campo `level` per lezi
 2. **Conteggio primo colpo unico**: stessa base esercizi+test per ripasso finale e riepilogo; mai risposto/saltato = non giusto al primo colpo e il ripasso finale non lo riscrive; riepilogo dichiara anche gli sbagliati al primo colpo tornati nel ripasso.
 3. **Output tollerante**: confronto output ignora spazi extra, spazio prima della punteggiatura e punteggiatura finale equivalente (`. ! ? … ; : ,`): «Luca ha 9 punti.» è giusto come «Luca ha 9 punti»; valori sbagliati restano rifiutati.
 4. **Telefono**: aree codice/output a capo visibile (`pre-wrap`, niente scroll orizzontale con inizio fuori vista); intestazione lezione con Esci su una riga ed etichetta livello/lezione/tappa/passo a tutta larghezza sotto.
+
+
+## Correzioni bloccanti Freebuff (?v=39)
+
+- Gate livello: la prima lezione del livello successivo resta chiusa (strada, home, pulsante principale e ingresso diretto) finché il test del livello precedente non è superato al 100% (`levelsDone`); la home propone il test di livello in attesa, non la lezione successiva.
+- Ripasso iniziale: lezione 2 = 2 domande sulla precedente; dalla lezione 3 = 2 sulla precedente + 1 a distanza. Domande prese da esercizi diversi da quelli originali (terzo argomento/test), dati diversi dove possibile.
+- Tappe: nomi, numero e passo iniziale derivati dai passi reali di ogni lezione (verificate tutte le 60); home, strada e ripresa coerenti.
+- Forme equivalenti: il controllo `contains` genera varianti equivalenti (confronto girato, soglia ±1 per interi, `**2`/`* se stesso`, indice negativo/positivo/`len-k`, commutativa) e, a env/output giusti, accetta se le costruzioni richieste ci sono; risposte cablate (risultato a mano senza calcolo/costruzione) restano rifiutate.
+- Migrazione ripresa: v36 rimappata per id di passo/esercizio (es. lezione 4 passo 12 = scelta argomento 3 -> nuovo passo 16); v38->v39 sposta ripresa/tappe lezione 2 (+3 passi, +1 tappa) e ripresa lezione 3 dal passo 3 (+1, ripasso a distanza). Progressi mai cancellati. Limite: una ripresa già migrata male in v38 non è distinguibile da una corretta v38.
+- Traguardo «Test di livello al 100% al primo colpo»: solo dal test di livello (30 domande + prova pratica, 31/31 al primo tentativo), mai dal test di fine lezione; se sbloccato senza nessun livello completato viene azzerato in migrazione. Dicitura sempre «30 domande + prova pratica», ultimo passo etichettato prova pratica.
+- Inglese: traguardi/etichette tradotti direttamente, opzioni residue lezioni 26-32 e nuove tradotte (restano in italiano solo gli output di codice dichiarati tali), refuso «testoin» corretto. Tutor guidato esteso oltre le basi: ML, overfitting, neurone, LLM/token, prompt, RAG/embedding, agenti/approvazione, chiavi/pubblicazione.

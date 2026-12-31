@@ -2,7 +2,7 @@
 
 App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facendo**, non solo leggendo: lezioni senza limite di tempo: ha la priorità il livello di apprendimento, non il tempo per apprendere, un concetto alla volta, esercizi interattivi con correzione immediata che spiega il perché.
 
-**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=38
+**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=39
 
 ## Per chi è
 
@@ -31,7 +31,7 @@ App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facend
 
 ## Stato attuale
 
-**Percorso completo: 6 livelli, 60 lezioni (10 per livello, ?v=38).** Python, Machine learning, Deep learning, LLM e prompt, RAG e agenti, Pubblicazione. Ogni lezione (dalla terza) inizia con 2 domande di ripasso della lezione precedente + 1 ripasso a distanza; 10 domande principali per lezione (ripasso, comprensione, applicazione, componi, scrivi, mini-progetto) più esercizi guidati e allenamento. A fine livello: test di livello separato, 30 domande (3 per lezione) + prova pratica, senza aiuti, passaggio 100% con recupero solo delle sbagliate; livello successivo chiuso finché non superato. Ogni lezione: 3 argomenti con spiegazione, simulazione, scelta, componi con pezzi pronti, scrittura libera, mini-progetto e test cieco di 5 domande senza aiuti/Tutor/cuori. Le lezioni successive sono chiuse finché la precedente non è completata al 100%; l'ultima lezione di ogni livello ha il test finale di livello e il livello successivo si apre solo con quel 100% (ripasso finale delle sbagliate incluso). Simulazioni didattiche dichiarate dove i numeri sono preparati o il modello è finto: nessuna API vera, nessuna chiave, nessun costo. Grafica «quaderno di laboratorio». ?v=38: stato tappe home/lezione coerente, conteggio primo colpo unico tra ripasso finale e riepilogo, output con punto finale accettato, codice a capo su telefono e intestazione lezione leggibile.
+**Percorso completo: 6 livelli, 60 lezioni (10 per livello, ?v=39).** Python, Machine learning, Deep learning, LLM e prompt, RAG e agenti, Pubblicazione. Ogni lezione dalla seconda inizia con 2 domande di ripasso della lezione precedente, dalla terza anche 1 ripasso a distanza; 10 domande principali per lezione (ripasso, comprensione, applicazione, componi, scrivi, mini-progetto) più esercizi guidati e allenamento. A fine livello: test di livello separato, 30 domande (3 per lezione) + prova pratica, senza aiuti, passaggio 100% con recupero solo delle sbagliate; livello successivo chiuso finché non superato. Ogni lezione: 3 argomenti con spiegazione, simulazione, scelta, componi con pezzi pronti, scrittura libera, mini-progetto e test cieco di 5 domande senza aiuti/Tutor/cuori. Le lezioni successive sono chiuse finché la precedente non è completata al 100%; l'ultima lezione di ogni livello ha il test finale di livello e il livello successivo si apre solo con quel 100% (ripasso finale delle sbagliate incluso). Simulazioni didattiche dichiarate dove i numeri sono preparati o il modello è finto: nessuna API vera, nessuna chiave, nessun costo. Grafica «quaderno di laboratorio». ?v=39: stato tappe home/lezione coerente, conteggio primo colpo unico tra ripasso finale e riepilogo, output con punto finale accettato, codice a capo su telefono e intestazione lezione leggibile.
 
 ## Struttura
 

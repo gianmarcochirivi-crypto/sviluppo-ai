@@ -84,7 +84,7 @@ function loadState() {
              lessonsDone: Array.isArray(raw.lessonsDone) ? raw.lessonsDone : (raw.completed ? [1] : []),
              stagesDoneByLesson: raw.stagesDoneByLesson && typeof raw.stagesDoneByLesson === "object" ? raw.stagesDoneByLesson : (Array.isArray(raw.stagesDone) && raw.stagesDone.length ? { "1": raw.stagesDone } : {}),
              levelDone: !!raw.levelDone, levelsDone: Array.isArray(raw.levelsDone) ? raw.levelsDone : (raw.levelDone ? [1] : []),
-             resumeByLesson: raw.resumeByLesson && typeof raw.resumeByLesson === "object" ? raw.resumeByLesson : {}, v7: !!raw.v7 };
+             resumeByLesson: raw.resumeByLesson && typeof raw.resumeByLesson === "object" ? raw.resumeByLesson : {}, v7: !!raw.v7, v8: !!raw.v8 };
     // Migrazione ripasso programmato: tappe già fatte senza data salvata
     // partono da oggi, così non diventano subito dovute e non si perde niente.
     Object.keys(st.topicSeen).forEach(k => { if (/^\d+$/.test(k)) { st.topicSeen["1-" + k] = st.topicSeen[k]; delete st.topicSeen[k]; } });
@@ -148,37 +148,88 @@ function loadState() {
     // ripasso lezione precedente all'inizio e domande extra prima del
     // mini-progetto. Rimappa ripresa e tappe fatte sullo stesso contenuto:
     // nessuna lezione fatta si perde o va rifatta per la rinumerazione a schermo.
+    // displayN senza state (siamo dentro loadState): ordine per seq.
+    const _defsForMig = () => {
+      const parts = ["LESSON_DEFS_2_5","LESSON_DEFS_6_10","LESSON_DEFS_L2","LESSON_DEFS_L3","LESSON_DEFS_L4","LESSON_DEFS_L5","LESSON_DEFS_L6",
+        "LESSON_DEFS_XL1","LESSON_DEFS_XL2","LESSON_DEFS_XL3","LESSON_DEFS_XL4","LESSON_DEFS_XL5","LESSON_DEFS_XL6"]
+        .map(name => typeof globalThis[name] !== "undefined" ? globalThis[name] : []);
+      return [{ n: 1, seq: 1 }].concat(...parts).map(d => ({ seq: d.n, ...d })).sort((x, y) => (x.seq - y.seq) || (x.n - y.n));
+    };
+    const _dispMig = n => { const i = _defsForMig().findIndex(d => d.n === n); return i < 0 ? n : i + 1; };
     if (!st.v7) {
-      const mapStep = (lesson, step) => lesson === 1 ? (step >= 28 ? step + 6 : step)
-        : step < 15 ? step + 5 : step === 15 ? 26 : step + 11;
+      // Migrazione v36 -> v39 per ID di passo/esercizio, non offset fisso:
+      // ricostruisco la sequenza vecchia (argomenti scelta/componi/scrivi,
+      // mini, test) e la ritrovo nella sequenza nuova (ripasso iniziale +
+      // argomenti + domande in più + mini + test). Es. lezione 4 passo 12
+      // vecchio = scelta argomento 3 -> nuovo passo 16, non 18.
+      const oldStepId = (lesson, step) => {
+        if (lesson === 1) return step >= 28 ? step + 6 : step;
+        const disp = _dispMig(lesson);
+        const reviewSteps = disp === 2 ? 3 : 4; // intro+2 precedente (+1 distanza dalla 3)
+        const topicSteps = 15, extraSteps = 8;
+        if (step < topicSteps) return reviewSteps + step;
+        if (step === topicSteps) return reviewSteps + topicSteps + extraSteps; // mini-progetto
+        return reviewSteps + topicSteps + extraSteps + 1 + (step - topicSteps - 1); // intro test + domande
+      };
       const mapStages = (lesson, arr) => cleanStages((arr || []).map(i =>
         lesson === 1 ? (i >= 6 ? i + 1 : i) : i < 3 ? i + 1 : i === 3 ? 5 : 6));
       Object.keys(st.stagesDoneByLesson).forEach(k => {
         st.stagesDoneByLesson[k] = mapStages(Number(k), st.stagesDoneByLesson[k]);
       });
       st.stagesDone = st.stagesDoneByLesson[1] || [];
-      const remapResume = r => { if (r && typeof r.step === "number") { r.step = mapStep(r.lesson, r.step); r.v = 7; } };
+      const remapResume = r => { if (r && typeof r.step === "number" && !r.levelTest) { r.step = oldStepId(r.lesson, r.step); r.v = 7; } };
       remapResume(st.resume);
       Object.values(st.resumeByLesson || {}).forEach(remapResume);
-      const seen = {};
-      Object.entries(st.topicSeen || {}).forEach(([k, v]) => {
-        const m = String(k).match(/^(\d+)-(\d+)$/);
-        if (!m) { seen[k] = v; return; }
-        const lesson = Number(m[1]), i = Number(m[2]);
-        const ni = lesson === 1 ? (i >= 6 ? i + 1 : i) : i < 3 ? i + 1 : i === 3 ? 5 : 6;
-        seen[lesson + "-" + ni] = v;
-      });
-      st.topicSeen = seen;
-      const sched = {};
-      Object.entries(st.scheduledDone || {}).forEach(([k, v]) => {
-        const m = String(k).match(/^(\d+)-(\d+)$/);
-        if (!m) { sched[k] = v; return; }
-        const lesson = Number(m[1]), i = Number(m[2]);
-        const ni = lesson === 1 ? (i >= 6 ? i + 1 : i) : i < 3 ? i + 1 : i === 3 ? 5 : 6;
-        sched[lesson + "-" + ni] = v;
-      });
-      st.scheduledDone = sched;
+      const remapStageKeys = obj => {
+        const out = {};
+        Object.entries(obj || {}).forEach(([k, v]) => {
+          const m = String(k).match(/^(\d+)-(\d+)$/);
+          if (!m) { out[k] = v; return; }
+          const lesson = Number(m[1]), i = Number(m[2]);
+          const ni = lesson === 1 ? (i >= 6 ? i + 1 : i) : i < 3 ? i + 1 : i === 3 ? 5 : 6;
+          out[lesson + "-" + ni] = v;
+        });
+        return out;
+      };
+      st.topicSeen = remapStageKeys(st.topicSeen);
+      st.scheduledDone = remapStageKeys(st.scheduledDone);
       st.v7 = true;
+      st.v8 = true;
+    }
+    if (!st.v8) {
+      // Migrazione v38 -> v39: lezione 2 guadagna il ripasso della
+      // precedente (intro + 2 domande: ripresa +3, tappe +1) e la
+      // lezione 3 il ripasso a distanza (1 domanda dopo il ripasso:
+      // ripresa dal passo 3 in poi +1, tappe invariate).
+      const shiftResume = r => {
+        if (!r || typeof r.step !== "number" || r.levelTest) return;
+        const disp = _dispMig(r.lesson);
+        if (disp === 2) r.step += 3;
+        else if (disp === 3 && r.step >= 3) r.step += 1;
+        r.v = 8;
+      };
+      shiftResume(st.resume);
+      Object.values(st.resumeByLesson || {}).forEach(shiftResume);
+      Object.keys(st.stagesDoneByLesson).forEach(k => {
+        if (_dispMig(Number(k)) === 2)
+          st.stagesDoneByLesson[k] = cleanStages(st.stagesDoneByLesson[k].map(i => i + 1));
+      });
+      const shiftKeys = obj => {
+        const out = {};
+        Object.entries(obj || {}).forEach(([k, v]) => {
+          const m = String(k).match(/^(\d+)-(\d+)$/);
+          if (m && _dispMig(Number(m[1])) === 2) out[m[1] + "-" + (Number(m[2]) + 1)] = v;
+          else out[k] = v;
+        });
+        return out;
+      };
+      st.topicSeen = shiftKeys(st.topicSeen);
+      st.scheduledDone = shiftKeys(st.scheduledDone);
+      // Traguardo test di livello: prima si sbloccava anche col test di
+      // fine lezione. Senza nessun livello completato non può essere
+      // stato un test di livello vero: lo azzero.
+      if (!(st.levelsDone || []).length) st.testPerfect = false;
+      st.v8 = true;
     }
     if (!Object.keys(st.topicSeen).length && (st.stagesDone.length || st.completed)) {
       const seenDay = st.lastDay || todayKey();
@@ -186,7 +237,7 @@ function loadState() {
       if (st.completed) st.miniDone = true;
     }
     return st;
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null, lessonsDone: [], stagesDoneByLesson: {}, levelDone: false, levelsDone: [], resumeByLesson: {}, v7: true }; }
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null, lessonsDone: [], stagesDoneByLesson: {}, levelDone: false, levelsDone: [], resumeByLesson: {}, v7: true, v8: true }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // ---------- Lingua / Language (italiano / English) ----------
@@ -1222,21 +1273,22 @@ function renderScheduled() {
 function renderAchievements() {
   const list = $("achievementList");
   if (!list) return;
+  const en = state.lang === "en";
   const items = [
-    ["Prima lezione completata", state.completed],
-    ["Mini-progetto completato", state.miniDone],
-    ["Test di livello al 100% al primo colpo", state.testPerfect],
-    ["Serie di 3 giorni", state.streak >= 3],
+    [en ? "First lesson completed" : "Prima lezione completata", state.completed],
+    [en ? "Mini-project completed" : "Mini-progetto completato", state.miniDone],
+    [en ? "Level test at 100% on the first try" : "Test di livello al 100% al primo colpo", state.testPerfect],
+    [en ? "3-day streak" : "Serie di 3 giorni", state.streak >= 3],
     ["100 XP", state.xp >= 100],
     ["500 XP", state.xp >= 500],
-    ["Primo ripasso programmato fatto", state.scheduledReviewsDone >= 1],
-    ["Cinque lezioni completate", state.lessonsDone.length >= 5],
-    ...LEVEL_DEFS.map(ld => ["Livello " + ld.level + " completato al 100%", (state.levelsDone || []).includes(ld.level)]),
-    ["Tutto il percorso completato", lessonDefs().every(d => state.lessonsDone.includes(d.n))]
+    [en ? "First scheduled review done" : "Primo ripasso programmato fatto", state.scheduledReviewsDone >= 1],
+    [en ? "Five lessons completed" : "Cinque lezioni completate", state.lessonsDone.length >= 5],
+    ...LEVEL_DEFS.map(ld => [(en ? "Level " : "Livello ") + ld.level + (en ? " completed at 100%" : " completato al 100%"), (state.levelsDone || []).includes(ld.level)]),
+    [en ? "Whole path completed" : "Tutto il percorso completato", lessonDefs().every(d => state.lessonsDone.includes(d.n))]
   ];
   list.innerHTML = items.map(([label, done]) =>
     '<li class="' + (done ? "done" : "todo") + '">' + (done ? "🏆" : "○") + " " + label +
-    ' <small>' + (done ? "raggiunto" : "da raggiungere") + "</small></li>").join("");
+    ' <small>' + (done ? (en ? "reached" : "raggiunto") : (en ? "to reach" : "da raggiungere")) + "</small></li>").join("");
 }
 function renderLessonRoad() {
   const list = $("lessonList"); if (!list) return;
@@ -1247,11 +1299,11 @@ function renderLessonRoad() {
     const lv = def.level || 1;
     if (lv !== lastLevel) {
       html += '<li class="level-heading"><b>' + (en ? "Level " : "Livello ") + lv + " · " + levelTitle(lv) + "</b><small>" +
-        ((state.levelsDone || []).includes(lv) ? "fatta ✓" : lessonsOfLevel(lv).some(d => state.lessonsDone.includes(d.n) || d.n === hn) ? "in corso" : "chiusa 🔒") + "</small></li>";
+        ((state.levelsDone || []).includes(lv) ? "fatta ✓" : lessonsOfLevel(lv).some(d => state.lessonsDone.includes(d.n) || (d.n === hn && lessonUnlocked(d))) ? "in corso" : "chiusa 🔒") + "</small></li>";
       lastLevel = lv;
     }
     const done = state.lessonsDone.includes(def.n);
-    const locked = !lessonUnlocked(def) && def.n !== hn;
+    const locked = !lessonUnlocked(def);
     const status = done ? "fatta ✓" : locked ? "chiusa 🔒" : def.n === hn ? "in corso" : "da fare";
     html += '<li class="stage-item road-item' + (done ? " done" : locked ? " locked" : def.n === hn ? " current" : "") + '">' +
       '<span class="stage-dot road-circle" aria-hidden="true">' + (done ? "✓" : locked ? "🔒" : displayN(def.n)) + "</span><div><b>" +
@@ -1457,9 +1509,27 @@ function lessonsOfLevel(level) { return lessonDefs().filter(d => (d.level || 1) 
 function isLevelFinal(n) { const lv = lessonsOfLevel(levelOf(n)); return lv.length && lv[lv.length - 1].n === n; }
 function levelTitle(level) { const d = LEVEL_DEFS.find(x => x.level === level); return d ? L(d.title) : ""; }
 function lessonDef(n) { return lessonDefs().find(d => d.n === n) || lessonDefs()[0]; }
-function nextLessonN() { const defs = lessonDefs(); for (const d of defs) if (!state.lessonsDone.includes(d.n)) return d.n; return defs[defs.length - 1].n; }
+function nextLessonN() {
+  const defs = lessonDefs();
+  // Prima lezione non fatta MA sbloccata: se manca il test di livello,
+  // la prima lezione del livello successivo non è la «prossima».
+  for (const d of defs) if (!state.lessonsDone.includes(d.n) && lessonUnlocked(d)) return d.n;
+  const pending = pendingLevelTest();
+  if (pending) { const lv = lessonsOfLevel(pending); return lv[lv.length - 1].n; }
+  return defs[defs.length - 1].n;
+}
 function allDone() { return lessonDefs().every(d => state.lessonsDone.includes(d.n)); }
-function homeLessonN() { return resumeLessonN() || nextLessonN(); }
+function homeLessonN() {
+  const r = resumeLessonN();
+  // Una ripresa su una lezione chiusa dal gate (es. livello successivo
+  // senza test di livello superato) non la rende la lezione di home.
+  if (r && !(state.resume && state.resume.levelTest) && lessonUnlocked(lessonDef(r))) return r;
+  if (r && state.resume && state.resume.levelTest) {
+    const lv = lessonsOfLevel(state.resume.levelTest);
+    if (lv.length) return lv[lv.length - 1].n;
+  }
+  return nextLessonN();
+}
 const _stepsCache = {};
 function curSteps() {
   if (levelTestMode) {
@@ -1489,7 +1559,7 @@ function stagesForLesson(n) {
   if (levelTestMode) return [{ name: L(["Test di livello", "Level test"]), start: 0 }];
   if (n === 1) return LESSON_STAGES_V37;
   const def = lessonDef(n), names = [];
-  if (displayN(n) > 2 && prevDef(n)) names.push(L(["Ripasso della lezione precedente", "Review of the previous lesson"]));
+  if (displayN(n) > 1 && prevDef(n)) names.push(L(["Ripasso della lezione precedente", "Review of the previous lesson"]));
   def.topics.forEach(t => names.push(L(t.name)));
   names.push(L(["Domande in più", "More questions"]));
   names.push(L(["Mini-progetto", "Mini-project"]));
@@ -2099,6 +2169,75 @@ function normalizeOutputLine(x) {
   return t !== "" && !isNaN(n) ? String(n) : t;
 }
 function normalizeOutputLines(a) { return (a || []).map(normalizeOutputLine); }
+
+// Forme equivalenti vs contains letterale: prima genero varianti
+// equivalenti del codice (confronti girati/soglia +-1 per interi,
+// **2 = * se stesso, indice negativo = positivo/len-k, commutativa)
+// e riprovo la regex; poi, se env/output già giusti, accetto se le
+// costruzioni richieste ci sono davvero (if/for/def/input/...) e il
+// codice non è cablato (risultato scritto a mano senza calcolo).
+function containsSatisfied(raw, check) {
+  const code = normalizeQuotes(raw);
+  const re = new RegExp(check.contains);
+  if (re.test(code)) return true;
+  const variants = new Set();
+  const flip = { ">": "<", "<": ">", ">=": "<=", "<=": ">=", "==": "==", "!=": "!=" };
+  code.replace(/([A-Za-z_]\w*(?:\[[^\]]+\])?)\s*(>=|<=|==|!=|>|<)\s*(-?\d+(?:\.\d+)?)/g, (m, a, op, b) => {
+    variants.add(code.replace(m, b + " " + flip[op] + " " + a));
+    const n = Number(b);
+    if (Number.isInteger(n)) {
+      if (op === ">") variants.add(code.replace(m, a + " >= " + (n + 1)));
+      if (op === "<") variants.add(code.replace(m, a + " <= " + (n - 1)));
+      if (op === ">=") variants.add(code.replace(m, a + " > " + (n - 1)));
+      if (op === "<=") variants.add(code.replace(m, a + " < " + (n + 1)));
+    }
+    return m;
+  });
+  code.replace(/(-?\d+(?:\.\d+)?)\s*(>=|<=|==|!=|>|<)\s*([A-Za-z_]\w*)/g, (m, a, op, b) => {
+    variants.add(code.replace(m, b + " " + flip[op] + " " + a));
+    const n = Number(a);
+    if (Number.isInteger(n)) {
+      if (op === "<") variants.add(code.replace(m, b + " >= " + (n + 1)));
+      if (op === ">") variants.add(code.replace(m, b + " <= " + (n - 1)));
+      if (op === "<=") variants.add(code.replace(m, b + " > " + (n - 1)));
+      if (op === ">=") variants.add(code.replace(m, b + " < " + (n + 1)));
+    }
+    return m;
+  });
+  code.replace(/([A-Za-z_]\w*)\s*\*\*\s*2\b/g, (m, a) => { variants.add(code.replace(m, a + " * " + a)); return m; });
+  code.replace(/([A-Za-z_]\w*)\s*\*\s*\1\b/g, (m, a) => { variants.add(code.replace(m, a + " ** 2")); return m; });
+  code.replace(/([A-Za-z_]\w*)\s*\[\s*-(\d+)\s*\]/g, (m, a, k) => {
+    for (let i = 0; i <= 6; i++) variants.add(code.replace(m, a + "[" + i + "]"));
+    variants.add(code.replace(m, a + "[len(" + a + ") - " + k + "]"));
+    return m;
+  });
+  code.replace(/([A-Za-z_]\w*)\s*\[\s*len\(\s*\1\s*\)\s*-\s*(\d+)\s*\]/g, (m, a, k) => {
+    variants.add(code.replace(m, a + "[-" + k + "]"));
+    for (let i = 0; i <= 6; i++) variants.add(code.replace(m, a + "[" + i + "]"));
+    return m;
+  });
+  // Commutativa semplice a + b / a * b (anche numeri tra parentesi).
+  code.replace(/(\(?\s*[\w.]+\s*\)?)\s*([+*])\s*(\(?\s*[\w.]+\s*\)?)/g, (m, a, op, b) => {
+    variants.add(code.replace(m, b.trim() + " " + op + " " + a.trim())); return m;
+  });
+  for (const v of variants) if (re.test(v)) return true;
+  // Fallback semantico: env/output sono già stati verificati giusti.
+  const bare = code.replace(/f?"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '""');
+  const want = check.contains;
+  const constructs = ["if","else","elif","for","while","def","return","input","int","float","str","len","append","split","join","range","abs","min","max","sum","print","not","and","or"];
+  for (const c of constructs)
+    if (new RegExp("\\b" + c + "\\b").test(want) && !new RegExp("\\b" + c + "\\b").test(bare)) return false;
+  if (/\\\[.*\\\].*=/.test(want) && !/\[[^\]]+\]\s*=(?!=)/.test(bare)) return false; // assegnazione a indice/chiave
+  if (want.includes("\\+") && !/[+\-*/%]/.test(bare)) return false; // calcolo equivalente, anche 9/2 per (3+6)/2
+  if (/\\\*|\*\*/.test(want) && !bare.includes("*")) return false;
+  if (want.includes("/") && !bare.includes("/")) return false;
+  if (/>=|<=|(?<![\\w])>(?![\\w])|</.test(want) && !/(>=|<=|>|<|==|!=)/.test(bare)) return false;
+  // Cablato: solo assegnazioni di letterali e print di letterali/nomi,
+  // senza operatori né costruzioni, quando la consegna chiede un calcolo.
+  const hasCalc = /[+\-*/%]|\*\*|>=|<=|>|<|==|!=|\b(if|for|while|def|return|input|len|append|split|join|range|abs|min|max|sum)\b|\[[^\]]+\]/.test(bare);
+  if (!hasCalc && /[+*/]|>=|<=|>|<|\\b(if|for|while|def)\\b/.test(want)) return false;
+  return true;
+}
 function genericValidator(check, solution) {
   return function (raw) {
     const en = state.lang === "en";
@@ -2127,7 +2266,7 @@ function genericValidator(check, solution) {
       const val = dict && typeof dict === "object" ? dict[key] : undefined;
       if (val === undefined || !normalizeOutputLines(res.output).join("\n").includes(normalizeOutputLine(val))) ok = false;
     }
-    if (check && check.contains && !(new RegExp(check.contains)).test(normalizeQuotes(raw))) ok = false;
+    if (check && check.contains && ok && !containsSatisfied(raw, check)) ok = false;
     if (check && check.minOutput && res.output.length < check.minOutput) ok = false;
     if (ok) return { ok: true, html: en
       ? "<b>Correct!</b> The computer shows: <b>" + escapeHtml(res.output.join(" · ") || "—") + "</b>. Equivalent correct forms are always accepted: what matters is that it works."
@@ -2211,10 +2350,13 @@ function extraQuestions1() {
 function prevQuestions(def) {
   const prev = prevDef(def.n);
   if (!prev) return [];
-  if (prev.n === 1) return extraQuestions1().slice(0, 2);
+  if (prev.n === 1) return [extraQuestions1()[3], extraQuestions1()[4]];
   const qs = [];
-  if (prev.topics && prev.topics[0]) qs.push(normChoice(prev.topics[0].choice));
-  if (prev.topics && prev.topics[1]) qs.push(normWrite(prev.topics[1].write));
+  // Varianti con dati diversi dall'esercizio originale: scelta del
+  // terzo argomento e scrittura del test, non le stesse domande.
+  if (prev.topics && prev.topics[2]) qs.push(normChoice(prev.topics[2].choice));
+  const tw0 = (prev.test || []).find(q => q.type !== "choice");
+  if (tw0) qs.push(normWrite(tw0));
   const tc = (prev.test || []).find(q => q.type === "choice");
   const tw = (prev.test || []).find(q => q.type !== "choice");
   if (tc) qs.push(normChoice(tc));
@@ -2224,10 +2366,10 @@ function prevQuestions(def) {
 }
 function distantQuestion(def) {
   const defs = lessonDefs(), i = defs.findIndex(d => d.n === def.n);
-  if (i < 3) return null;
-  const old = defs[i - 3];
-  if (old.n === 1) return extraQuestions1()[3];
-  if (old.topics && old.topics[2]) return normChoice(old.topics[2].choice);
+  if (i < 2) return null;
+  const old = i === 2 ? defs[0] : defs[i - 3];
+  if (old.n === 1) return extraQuestions1()[5];
+  if (old.topics && old.topics[1]) return normChoice(old.topics[1].choice);
   return null;
 }
 function makeQuestionStep(q, id, stage, heading, label, isTest) {
@@ -2268,12 +2410,14 @@ function buildLevelTestSteps(level) {
   const en = state.lang === "en", qs = levelTestQuestions(level);
   const steps = [{ stage: 0, kind: "test-intro",
     render() { return "<h2>" + (en ? "Level " + level + " test" : "Test di livello " + level) + "</h2>" +
-      "<p>" + (en ? "<b>" + qs.length + " questions</b> on the <b>whole Level " + level + "</b>, mixed from all its lessons. <b>No help, no Tutor, no hearts.</b> You pass only with <b>100%</b>: wrong questions come back shuffled at the end, with the full correction, until they are right. The next level stays locked until you pass."
-        : "<b>" + qs.length + " domande</b> su <b>tutto il Livello " + level + "</b>, mescolate da tutte le sue lezioni. <b>Niente aiuti, niente Tutor, niente cuori.</b> Si passa solo con il <b>100%</b>: le domande sbagliate tornano mescolate alla fine, con la correzione completa, finché sono giuste. Il livello successivo resta chiuso finché non lo superi.") + "</p>" +
+      "<p>" + (en ? "<b>30 questions + a practical test</b> on the <b>whole Level " + level + "</b>, mixed from all its lessons. <b>No help, no Tutor, no hearts.</b> You pass only with <b>100%</b>: wrong questions come back shuffled at the end, with the full correction, until they are right. The next level stays locked until you pass."
+        : "<b>30 domande + prova pratica</b> su <b>tutto il Livello " + level + "</b>, mescolate da tutte le sue lezioni. <b>Niente aiuti, niente Tutor, niente cuori.</b> Si passa solo con il <b>100%</b>: le domande sbagliate tornano mescolate alla fine, con la correzione completa, finché sono giuste. Il livello successivo resta chiuso finché non lo superi.") + "</p>" +
       "<p>" + (en ? "After each answer you will only see «Answer recorded»." : "Dopo ogni risposta vedrai solo «Risposta registrata».") + "</p>"; },
     ready: () => true }];
   qs.forEach((q, i) => steps.push(makeQuestionStep(q, "lt" + level + "-" + (i + 1), 0,
-    (en ? "Level test · Question " : "Test di livello · Domanda ") + (i + 1) + (en ? " of " : " di ") + qs.length,
+    i === qs.length - 1
+      ? (en ? "Level test · Practical test" : "Test di livello · Prova pratica")
+      : (en ? "Level test · Question " : "Test di livello · Domanda ") + (i + 1) + (en ? " of 30" : " di 30"),
     "Test livello " + level + " " + (i + 1), true)));
   return steps;
 }
@@ -2281,7 +2425,7 @@ function buildLevelTestSteps(level) {
 function buildLessonSteps(def) {
   const en = state.lang === "en";
   const steps = [];
-  const prev = displayN(def.n) > 2 ? prevDef(def.n) : null;
+  const prev = displayN(def.n) > 1 ? prevDef(def.n) : null;
   const prevQs = prev ? prevQuestions(def) : [];
   if (prev && prevQs.length) {
     steps.push({ stage: 0, kind: "spiegazione", skipTo: 1 + prevQs.length,
@@ -2357,7 +2501,7 @@ let reviewWrongCurrent = false;
 function saveResume() {
   if (singleExercise) return;
   if (levelTestMode) {
-    const entry = { v: 7, lesson: currentLesson, levelTest: levelTestMode, step, answered, testAnswers,
+    const entry = { v: 8, lesson: currentLesson, levelTest: levelTestMode, step, answered, testAnswers,
       finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
     if (!state.resumeByLesson) state.resumeByLesson = {};
     state.resumeByLesson["LT" + levelTestMode] = entry;
@@ -2365,7 +2509,7 @@ function saveResume() {
     saveState();
     return;
   }
-  const entry = { v: 7, lesson: currentLesson, step, answered, testAnswers,
+  const entry = { v: 8, lesson: currentLesson, step, answered, testAnswers,
     finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
   if (!state.resumeByLesson) state.resumeByLesson = {};
   state.resumeByLesson[currentLesson] = entry;
@@ -4044,7 +4188,8 @@ function startLesson(lessonN) {
   levelTestMode = 0;
   touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
   const resumeLesson = resumeLessonN();
-  const target = lessonN === undefined ? (resumeLesson || homeLessonN()) : Number(lessonN);
+  const target = lessonN === undefined ? homeLessonN() : Number(lessonN);
+  if (!lessonUnlocked(lessonDef(target))) { renderHome(); show("home"); return; }
   const saved = resumeForLesson(target);
   if (saved) {
     // Punto salvato di questa lezione (anche se ne stai rifacendo
@@ -4117,7 +4262,8 @@ function finishLesson() {
   // Il livello si chiude solo col test di livello separato su tutto
   // il livello (tappa speciale in home), non con l'ultima lezione.
   state.miniDone = true;
-  if (testPerfectFirstTry) state.testPerfect = true;
+  // Traguardo «test di livello 100% primo colpo»: NON si sblocca col
+  // test di fine lezione, solo in finishLevelTest (30+prova pratica).
   state.lastTestFirstTryScore = testScore;
   state.lastLessonAfterReview = completedAfterReview;
   curStages().forEach((_, i) => { const k = currentLesson + "-" + i; if (!state.topicSeen[k]) state.topicSeen[k] = todayKey(); });
@@ -4175,7 +4321,7 @@ function finishLevelTest() {
   $("doneLead").textContent = level >= 6
     ? (en ? "You finished the whole path: 6 levels, all at 100%. Now publish your project and keep maintaining it." : "Hai finito tutto il percorso: 6 livelli, tutti al 100%. Ora pubblica il tuo progetto e continua a mantenerlo.")
     : (en ? "The next level is now unlocked on the road. Go at your own pace: understanding matters, not speed." : "Il livello successivo è ora sbloccato sulla strada. Vai con calma: conta capire, non la velocità.");
-  $("doneScore").textContent = (en ? "Level test right first try: " : "Test di livello al primo colpo: ") + testScore +
+  $("doneScore").textContent = (en ? "Level test (30 questions + practical test) right first try: " : "Test di livello (30 domande + prova pratica) al primo colpo: ") + testScore +
     (en ? " of " : " su ") + testIds.length + "." +
     (en ? " Wrong on the first try (the ones that came back in the final review): " + (testIds.length - testScore) + "."
         : " Sbagliate al primo colpo (quelle tornate nel ripasso finale): " + (testIds.length - testScore) + ".") +
@@ -4316,7 +4462,23 @@ const TUTOR_QA = [
   ["Cos'è una funzione?",
    "È un piccolo programma con un nome: lo scrivi una volta con def e lo richiami quando serve. I parametri sono i valori che gli passi; return è il valore che ti restituisce."],
   ["Cos'è un dizionario?",
-   "È un valore che collega chiavi a valori, tra parentesi graffe: dizionario[chiave] ritrova il valore collegato a quella chiave, come un nome ritrova il suo valore in memoria."]
+   "È un valore che collega chiavi a valori, tra parentesi graffe: dizionario[chiave] ritrova il valore collegato a quella chiave, come un nome ritrova il suo valore in memoria."],
+  ["Cos'è il machine learning?",
+   "È un modo di programmare con gli esempi: invece di scrivere tutte le regole a mano, mostri al computer tanti casi con la risposta già nota (etichetta) e lui trova una regola, per esempio una soglia, per prevedere i casi nuovi."],
+  ["Cos'è l'overfitting?",
+   "È quando il modello memorizza gli esempi di addestramento invece di capire la regola: va benissimo sui dati già visti e male sui dati nuovi. Per scoprirlo si valuta sempre su dati mai usati per addestrarlo."],
+  ["Cos'è un neurone artificiale?",
+   "È una piccola formula: moltiplica ogni ingresso per il suo peso, somma tutto, aggiunge il bias e applica l'attivazione (per esempio ReLU, che azzera i negativi). Tanti neuroni a strati fanno una rete neurale."],
+  ["Cos'è un LLM e cosa sono i token?",
+   "Un LLM è un modello che prevede il pezzetto di testo successivo: i token sono quei pezzetti, e il contesto è tutto il testo che il modello vede mentre risponde. Può inventare cose plausibili ma false: verifica sempre."],
+  ["Come scrivo un prompt chiaro?",
+   "Dì che cosa deve fare, per chi, con quali vincoli e in che formato vuoi la risposta. Esempi coerenti nel prompt aiutano il modello a seguire lo stesso formato."],
+  ["Cos'è il RAG e cos'è un embedding?",
+   "Il RAG cerca prima i pezzi utili nei tuoi documenti e poi fa rispondere il modello solo con quel contesto, citando le fonti. Un embedding è il significato di un testo scritto come lista di numeri, così si può misurare la somiglianza."],
+  ["Cos'è un agente e perché serve l'approvazione?",
+   "Un agente ripete un giro: osserva, decide, agisce con gli strumenti, controlla. Le azioni importanti o irreversibili devono fermarsi e chiedere l'approvazione di una persona."],
+  ["Chiavi API e pubblicazione: cosa ricordo?",
+   "La chiave API è segreta: mai nel codice, mai nella repository. Prima di pubblicare: prove reali, costi controllati e spese solo con il tuo ok."]
 ];
 $("tutorQuestions").innerHTML = TUTOR_QA.map((qa, i) =>
   `<button type="button" class="tutor-q" data-tutor="${i}">${qa[0]}</button>`).join("");

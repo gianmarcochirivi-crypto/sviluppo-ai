@@ -410,8 +410,8 @@ var LESSON_DEFS_L4 = [
         q: ["Che cosa mostra questo codice?", "What does this code show?"],
         code: "istruzione = \"Riassumi il testo\"\nprompt = istruzione + \" in 2 frasi\"\nprint(prompt)",
         options: [
-          { t: ["Riassumi il testo in 2 frasi", "Riassumi il testo in 2 frasi"], right: true, why: ["Il segno + unisce istruzione con \" in 2 frasi\", spazio incluso.", "The + sign joins istruzione with \" in 2 frasi\", space included."] },
-          { t: ["Riassumi il testoin 2 frasi", "Riassumi il testoin 2 frasi"], right: false, why: ["Lo spazio c'è: è all'inizio del secondo testo, \" in 2 frasi\".", "The space is there: it is at the start of the second text, \" in 2 frasi\"."] },
+          { t: ["Riassumi il testo in 2 frasi", "Summarise the text in 2 sentences"], right: true, why: ["Il segno + unisce istruzione con \" in 2 frasi\", spazio incluso.", "The + sign joins istruzione with \" in 2 frasi\", space included."] },
+          { t: ["Riassumi il testo in 2 frasi", "Summarise the text in 2 sentences"], right: false, why: ["Lo spazio c'è: è all'inizio del secondo testo, \" in 2 frasi\".", "The space is there: it is at the start of the second text, \" in 2 frasi\"."] },
           { t: ["istruzione in 2 frasi", "istruzione in 2 frasi"], right: false, why: ["Python usa il valore salvato con il nome istruzione, non la parola istruzione.", "Python uses the value saved with the name istruzione, not the word istruzione."] }
         ],
         hint: ["Che cosa vale istruzione? Poi aggiungi il secondo testo.", "What is istruzione worth? Then add the second text."]
@@ -492,7 +492,7 @@ var LESSON_DEFS_L4 = [
         q: ["Che cosa mostra questo codice?", "What does this code show?"],
         code: "formato = \"una sola frase\"\nprint(f\"Rispondi in {formato}.\")",
         options: [
-          { t: ["Rispondi in una sola frase.", "Rispondi in una sola frase."], right: true, why: ["La f-string mette il valore di formato dentro la frase.", "The f-string puts the value of formato into the sentence."] },
+          { t: ["Rispondi in una sola frase.", "Answer in a single sentence."], right: true, why: ["La f-string mette il valore di formato dentro la frase.", "The f-string puts the value of formato into the sentence."] },
           { t: ["Rispondi in {formato}.", "Rispondi in {formato}."], right: false, why: ["Con la f davanti, {formato} viene sostituito dal valore \"una sola frase\".", "With the f in front, {formato} is replaced by the value \"una sola frase\"."] },
           { t: ["una sola frase", "una sola frase"], right: false, why: ["La print mostra tutta la frase, non solo il valore di formato.", "The print shows the whole sentence, not only the value of formato."] }
         ],
@@ -543,9 +543,9 @@ var LESSON_DEFS_L4 = [
       q: ["Che cosa mostra questo codice?", "What does this code show?"],
       code: "formato = \"un elenco di 3 punti\"\nprompt = f\"Rispondi con {formato}.\"\nprint(prompt)",
       options: [
-        { t: ["Rispondi con un elenco di 3 punti.", "Rispondi con un elenco di 3 punti."], right: true, why: ["La f-string mette il valore di formato dentro la frase.", "The f-string puts the value of formato into the sentence."] },
-        { t: ["Rispondi con {formato}.", "Rispondi con {formato}."], right: false, why: ["Con la f davanti alle virgolette, {formato} viene sostituito dal suo valore.", "With the f before the quotes, {formato} is replaced by its value."] },
-        { t: ["un elenco di 3 punti", "un elenco di 3 punti"], right: false, why: ["La print mostra tutto il prompt, non solo il formato.", "The print shows the whole prompt, not only the format."] }
+        { t: ["Rispondi con un elenco di 3 punti.", "Answer with a numbered list of 3 points."], right: true, why: ["La f-string mette il valore di formato dentro la frase.", "The f-string puts the value of formato into the sentence."] },
+        { t: ["Rispondi con {formato}.", "Answer with {formato}."], right: false, why: ["Con la f davanti alle virgolette, {formato} viene sostituito dal suo valore.", "With the f before the quotes, {formato} is replaced by its value."] },
+        { t: ["un elenco di 3 punti", "a numbered list of 3 points"], right: false, why: ["La print mostra tutto il prompt, non solo il formato.", "The print shows the whole prompt, not only the format."] }
       ]
     },
     {
@@ -786,8 +786,8 @@ var LESSON_DEFS_L4 = [
         q: ["Che cosa mostra questo codice?", "What does this code show?"],
         code: "temperatura = 0.9\nif temperatura < 0.5:\n    print(\"Risposte più stabili\")\nelse:\n    print(\"Risposte più varie\")",
         options: [
-          { t: ["Risposte più stabili", "Risposte più stabili"], right: false, why: ["0.9 non è minore di 0.5: è una temperatura alta, quindi parte il ramo else.", "0.9 is not less than 0.5: it is a high temperature, so the else branch runs."] },
-          { t: ["Risposte più varie", "Risposte più varie"], right: true, why: ["La condizione temperatura < 0.5 è falsa, quindi Python esegue l'else.", "The condition temperatura < 0.5 is false, so Python runs the else."] },
+          { t: ["Risposte più stabili", "More stable answers"], right: false, why: ["0.9 non è minore di 0.5: è una temperatura alta, quindi parte il ramo else.", "0.9 is not less than 0.5: it is a high temperature, so the else branch runs."] },
+          { t: ["Risposte più varie", "More varied answers"], right: true, why: ["La condizione temperatura < 0.5 è falsa, quindi Python esegue l'else.", "The condition temperatura < 0.5 is false, so Python runs the else."] },
           { t: ["0.9", "0.9"], right: false, why: ["Nessuna print mostra temperatura: mostrano solo le due frasi.", "No print shows temperatura: they only show the two sentences."] }
         ],
         hint: ["Confronta 0.9 con 0.5: 0.9 è minore o maggiore?", "Compare 0.9 with 0.5: is 0.9 smaller or bigger?"]
@@ -828,7 +828,7 @@ var LESSON_DEFS_L4 = [
         code: "def scegli(temperatura):\n    if temperatura <= 0.3:\n        return \"tetto\"\n    return \"una scelta più varia\"\nprint(scegli(0.9))",
         options: [
           { t: ["tetto", "tetto"], right: false, why: ["«tetto» viene restituito solo se la temperatura è minore o uguale a 0.3. Qui è 0.9.", "“tetto” is returned only if the temperature is less than or equal to 0.3. Here it is 0.9."] },
-          { t: ["una scelta più varia", "una scelta più varia"], right: true, why: ["0.9 è maggiore di 0.3, quindi la funzione arriva all'ultimo return.", "0.9 is greater than 0.3, so the function reaches the last return."] },
+          { t: ["una scelta più varia", "a more varied choice"], right: true, why: ["0.9 è maggiore di 0.3, quindi la funzione arriva all'ultimo return.", "0.9 is greater than 0.3, so the function reaches the last return."] },
           { t: ["0.9", "0.9"], right: false, why: ["La print mostra il valore restituito dalla funzione, non la temperatura.", "The print shows the value returned by the function, not the temperature."] }
         ],
         hint: ["Confronta 0.9 con 0.3: la condizione temperatura <= 0.3 è vera o falsa?", "Compare 0.9 with 0.3: is the condition temperatura <= 0.3 true or false?"]
@@ -919,7 +919,7 @@ var LESSON_DEFS_L4 = [
       q: ["Che cosa mostra questo codice?", "What does this code show?"],
       code: "def scegli(temperatura):\n    if temperatura <= 0.3:\n        return \"tetto\"\n    return \"una scelta più varia\"\nprint(scegli(0.1))",
       options: [
-        { t: ["una scelta più varia", "una scelta più varia"], right: false, why: ["0.1 è minore o uguale a 0.3, quindi la funzione restituisce subito \"tetto\".", "0.1 is less than or equal to 0.3, so the function immediately returns \"tetto\"."] },
+        { t: ["una scelta più varia", "a more varied choice"], right: false, why: ["0.1 è minore o uguale a 0.3, quindi la funzione restituisce subito \"tetto\".", "0.1 is less than or equal to 0.3, so the function immediately returns \"tetto\"."] },
         { t: ["tetto", "tetto"], right: true, why: ["La condizione temperatura <= 0.3 è vera: viene restituito \"tetto\".", "The condition temperatura <= 0.3 is true: \"tetto\" is returned."] },
         { t: ["0.1", "0.1"], right: false, why: ["La print mostra il valore restituito dalla funzione, non la temperatura.", "The print shows the value returned by the function, not the temperature."] }
       ]
@@ -1162,8 +1162,8 @@ var LESSON_DEFS_L4 = [
         q: ["Che cosa mostra questo codice?", "What does this code show?"],
         code: "istruzione = \"Spiega i token\"\nformato = \"una sola frase\"\nprint(f\"{istruzione}\\nFormato: {formato}\")",
         options: [
-          { t: ["Spiega i token\nFormato: una sola frase", "Spiega i token\nFormato: una sola frase"], right: true, why: ["La f-string mette i valori nella frase e \\n manda a capo: due righe.", "The f-string puts the values into the sentence and \\n starts a new line: two lines."] },
-          { t: ["Spiega i token Formato: una sola frase", "Spiega i token Formato: una sola frase"], right: false, why: ["Tra le due parti c'è \\n, che manda a capo: sono due righe, non una.", "Between the two parts there is \\n, which starts a new line: they are two lines, not one."] },
+          { t: ["Spiega i token\nFormato: una sola frase", "Explain tokens\nFormat: a single sentence"], right: true, why: ["La f-string mette i valori nella frase e \\n manda a capo: due righe.", "The f-string puts the values into the sentence and \\n starts a new line: two lines."] },
+          { t: ["Spiega i token Formato: una sola frase", "Explain tokens Format: a single sentence"], right: false, why: ["Tra le due parti c'è \\n, che manda a capo: sono due righe, non una.", "Between the two parts there is \\n, which starts a new line: they are two lines, not one."] },
           { t: ["{istruzione}\nFormato: {formato}", "{istruzione}\nFormato: {formato}"], right: false, why: ["Con la f davanti, le parentesi graffe vengono sostituite dai valori.", "With the f in front, the curly braces are replaced by the values."] }
         ],
         hint: ["Che cosa fa \\n dentro un testo?", "What does \\n do inside a text?"]

@@ -166,7 +166,7 @@ var LESSON_DEFS_L5 = [
       q: ["Che cosa mostra questo codice?", "What does this code show?"],
       code: "documenti = [\"Il mare è blu.\", \"Il monte è alto.\"]\nfor testo in documenti:\n    if \"mare\" in testo.lower():\n        print(testo)",
       options: [
-        { t: ["Il mare è blu.", "Il mare è blu."], right: true, why: ["Solo il primo testo contiene la parola mare, quindi solo quello viene mostrato.", "Only the first text contains the word mare, so only that one is shown."] },
+        { t: ["Il mare è blu.", "The sea is blue."], right: true, why: ["Solo il primo testo contiene la parola mare, quindi solo quello viene mostrato.", "Only the first text contains the word mare, so only that one is shown."] },
         { t: ["Il mare è blu. e Il monte è alto.", "Il mare è blu. and Il monte è alto."], right: false, why: ["Il secondo testo non contiene mare: l'if lo lascia fuori.", "The second text does not contain mare: the if leaves it out."] },
         { t: ["Niente", "Nothing"], right: false, why: ["Il primo testo contiene mare, e lower() rende la ricerca giusta anche con le maiuscole.", "The first text contains mare, and lower() makes the search work even with capital letters."] }
       ]
