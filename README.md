@@ -2,7 +2,7 @@
 
 App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facendo**, non solo leggendo: lezioni senza limite di tempo: ha la priorità il livello di apprendimento, non il tempo per apprendere, un concetto alla volta, esercizi interattivi con correzione immediata che spiega il perché.
 
-**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=34
+**Provala online:** https://gianmarcochirivi-crypto.github.io/sviluppo-ai/?v=35
 
 ## Per chi è
 
@@ -31,14 +31,15 @@ App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari **facend
 
 ## Stato attuale
 
-**Livello 1 completo: 10 lezioni** (1 Variabili, 2 Numeri e calcoli, 3 Testo e f-string, 4 Input e conversioni, 5 if/else, 6 Cicli for/while, 7 Liste, 8 Funzioni, 9 Dizionari, 10 Mini-progetto finale del livello). Ogni lezione: 3 argomenti con spiegazione, simulazione, scelta, componi con pezzi pronti, scrittura libera, mini-progetto e test cieco di 5 domande senza aiuti/Tutor/cuori. Le lezioni successive sono chiuse finché la precedente non è completata al 100%; il test della lezione 10 è il test finale di livello e il Livello 1 è completato solo con il suo 100% (ripasso finale delle sbagliate incluso). Grafica «quaderno di laboratorio».
+**Percorso completo: 6 livelli, 45 lezioni.** Livello 1 Basi di Python e matematica (1-10), Livello 2 Machine learning (11-18), Livello 3 Deep learning (19-25), Livello 4 LLM e prompt (26-32), Livello 5 RAG e agenti (33-39), Livello 6 Pubblicazione di un progetto (40-45). Ogni lezione: 3 argomenti con spiegazione, simulazione, scelta, componi con pezzi pronti, scrittura libera, mini-progetto e test cieco di 5 domande senza aiuti/Tutor/cuori. Le lezioni successive sono chiuse finché la precedente non è completata al 100%; l'ultima lezione di ogni livello ha il test finale di livello e il livello successivo si apre solo con quel 100% (ripasso finale delle sbagliate incluso). Simulazioni didattiche dichiarate dove i numeri sono preparati o il modello è finto: nessuna API vera, nessuna chiave, nessun costo. Grafica «quaderno di laboratorio».
 
 ## Struttura
 
 - `index.html` — schermate: home con percorso e progressi, lezione, fine lezione, tutor.
 - `styles.css` — design semplice e chiaro, pensato per il telefono.
 - `app.js` — motore multi-lezione, Lezione 1, interprete mini-Python sicuro (niente eval), esercizi, correzione, ripasso errori e programmato 1/3/7 giorni, progressi.
-- `lessons-2-5.js`, `lessons-6-10.js` — contenuti bilingui IT/EN delle lezioni 2-10 (dati: argomenti, esercizi, mini-progetti, test).
+- `lessons-2-5.js`, `lessons-6-10.js` — contenuti bilingui IT/EN delle lezioni 2-10.
+- `lessons-level2.js` ... `lessons-level6.js` — contenuti bilingui IT/EN dei livelli 2-6 (lezioni 11-45).
 - `interpreter-new.js`, `interpreter-test.js` — sorgente e prove dell'interprete (112 controlli con `node interpreter-test.js`).
 - `SPECIFICHE.md` — specifica completa e regole di lavoro per chi sviluppa (persone o AI).
 

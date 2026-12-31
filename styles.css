@@ -420,3 +420,9 @@ footer{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#8c7f6e}
 #lessonList .road-item>div b{overflow-wrap:break-word}
 #lessonList .lesson-start{position:relative;z-index:2;flex:0 0 auto;align-self:center;margin-left:auto;padding:10px 14px;white-space:nowrap}
 #lessonList.road::before{z-index:0}
+
+/* Livelli 2-6: intestazioni di livello sulla strada delle lezioni */
+.level-heading{list-style:none;margin:22px 0 6px;padding:10px 14px;border:1.5px dashed rgba(49,92,102,.5);border-radius:5px 16px 7px 14px;background:#fffaf0;transform:rotate(-.3deg)}
+.level-heading b{display:block;font-family:"Courier New",monospace;letter-spacing:1px;text-transform:uppercase;color:#315c66;font-size:15px}
+.level-heading small{color:#74695b}
+.path-item.done .path-dot{background:#315c66;color:#fff8e9}

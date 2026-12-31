@@ -1,5 +1,5 @@
 // Sviluppo AI — app di studio personale.
-// Livello 1 completo: 10 lezioni (contenuti 2-10 in lessons-2-5.js e lessons-6-10.js).
+// Percorso completo: 6 livelli, 45 lezioni (L1: lessons-2-5/6-10, L2-L6: lessons-level2..6).
 const STATE_KEY = "sviluppo-ai-app-v1";
 let state = loadState();
 let step = 0;
@@ -83,7 +83,7 @@ function loadState() {
              lastLessonAfterReview: typeof raw.lastLessonAfterReview === "boolean" ? raw.lastLessonAfterReview : null,
              lessonsDone: Array.isArray(raw.lessonsDone) ? raw.lessonsDone : (raw.completed ? [1] : []),
              stagesDoneByLesson: raw.stagesDoneByLesson && typeof raw.stagesDoneByLesson === "object" ? raw.stagesDoneByLesson : (Array.isArray(raw.stagesDone) && raw.stagesDone.length ? { "1": raw.stagesDone } : {}),
-             levelDone: !!raw.levelDone };
+             levelDone: !!raw.levelDone, levelsDone: Array.isArray(raw.levelsDone) ? raw.levelsDone : (raw.levelDone ? [1] : []) };
     // Migrazione ripasso programmato: tappe già fatte senza data salvata
     // partono da oggi, così non diventano subito dovute e non si perde niente.
     Object.keys(st.topicSeen).forEach(k => { if (/^\d+$/.test(k)) { st.topicSeen["1-" + k] = st.topicSeen[k]; delete st.topicSeen[k]; } });
@@ -92,14 +92,17 @@ function loadState() {
     // salvati come testo tornano numeri e le tappe fatte vecchie
     // (stagesDone) si uniscono a stagesDoneByLesson senza perdersi.
     // Così home, strada delle tappe e ingresso in lezione coincidono.
-    st.lessonsDone = [...new Set(st.lessonsDone.map(Number).filter(n => n >= 1 && n <= 10))].sort((a, b) => a - b);
+    st.lessonsDone = [...new Set(st.lessonsDone.map(Number).filter(n => n >= 1 && n <= 45))].sort((a, b) => a - b);
+    st.levelsDone = [...new Set((st.levelsDone||[]).map(Number).filter(n => n >= 1 && n <= 6))].sort((a,b)=>a-b);
+    if (st.levelDone && !st.levelsDone.includes(1)) st.levelsDone.unshift(1);
+    st.levelDone = st.levelsDone.includes(1);
     if (st.completed && !st.lessonsDone.includes(1)) st.lessonsDone.unshift(1);
     const cleanStages = a => [...new Set((Array.isArray(a) ? a : []).map(Number).filter(i => Number.isInteger(i) && i >= 0))].sort((a, b) => a - b);
     st.stagesDone = cleanStages(st.stagesDone);
     const byLesson = {};
     Object.entries(st.stagesDoneByLesson || {}).forEach(([k, v]) => {
       const n = Number(k);
-      if (n >= 1 && n <= 10) byLesson[n] = cleanStages(v);
+      if (n >= 1 && n <= 45) byLesson[n] = cleanStages(v);
     });
     byLesson[1] = cleanStages([...(byLesson[1] || []), ...st.stagesDone]);
     st.stagesDone = byLesson[1];
@@ -108,7 +111,7 @@ function loadState() {
       const lesson = Number(st.resume.lesson);
       st.resume = {
         v: 6,
-        lesson: lesson >= 1 && lesson <= 10 ? lesson : 1,
+        lesson: lesson >= 1 && lesson <= 45 ? lesson : 1,
         step: Number.isInteger(Number(st.resume.step)) && Number(st.resume.step) >= 0 ? Number(st.resume.step) : 0,
         answered: st.resume.answered && typeof st.resume.answered === "object" ? st.resume.answered : {},
         testAnswers: st.resume.testAnswers && typeof st.resume.testAnswers === "object" ? st.resume.testAnswers : {},
@@ -124,7 +127,7 @@ function loadState() {
       if (st.completed) st.miniDone = true;
     }
     return st;
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null, lessonsDone: [], stagesDoneByLesson: {}, levelDone: false }; }
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null, lessonsDone: [], stagesDoneByLesson: {}, levelDone: false, levelsDone: [] }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // ---------- Lingua / Language (italiano / English) ----------
@@ -1001,7 +1004,7 @@ function show(screen) {
 function resumeLessonN() {
   if (!state.resume) return null;
   const n = Number(state.resume.lesson);
-  return n >= 1 && n <= 10 ? n : 1;
+  return n >= 1 && n <= 45 ? n : 1;
 }
 function stageIndexForStepIn(n, stepIndex) {
   let idx = 0;
@@ -1129,7 +1132,8 @@ function renderAchievements() {
     ["500 XP", state.xp >= 500],
     ["Primo ripasso programmato fatto", state.scheduledReviewsDone >= 1],
     ["Cinque lezioni completate", state.lessonsDone.length >= 5],
-    ["Livello 1 completato al 100%", !!state.levelDone]
+    ...LEVEL_DEFS.map(ld => ["Livello " + ld.level + " completato al 100%", (state.levelsDone || []).includes(ld.level)]),
+    ["Tutto il percorso completato", lessonDefs().every(d => state.lessonsDone.includes(d.n))]
   ];
   list.innerHTML = items.map(([label, done]) =>
     '<li class="' + (done ? "done" : "todo") + '">' + (done ? "🏆" : "○") + " " + label +
@@ -1138,17 +1142,36 @@ function renderAchievements() {
 function renderLessonRoad() {
   const list = $("lessonList"); if (!list) return;
   const hn = homeLessonN();
+  let lastLevel = 0;
   list.innerHTML = lessonDefs().map(def => {
+    const lv = def.level || 1;
+    const heading = lv !== lastLevel ? '<li class="level-heading"><b>' + (state.lang === "en" ? "Level " : "Livello ") + lv + " · " + levelTitle(lv) + "</b><small>" +
+      ((state.levelsDone || []).includes(lv) ? "fatta ✓" : lessonsOfLevel(lv).some(d => state.lessonsDone.includes(d.n) || d.n === hn) ? "in corso" : "chiusa 🔒") + "</small></li>" : "";
+    lastLevel = lv;
     const done = state.lessonsDone.includes(def.n);
     const locked = def.n > 1 && !state.lessonsDone.includes(def.n - 1) && def.n !== hn;
     const status = done ? "fatta ✓" : locked ? "chiusa 🔒" : def.n === hn ? "in corso" : "da fare";
-    return '<li class="stage-item road-item' + (done ? " done" : locked ? " locked" : def.n === hn ? " current" : "") + '">' +
+    return heading + '<li class="stage-item road-item' + (done ? " done" : locked ? " locked" : def.n === hn ? " current" : "") + '">' +
       '<span class="stage-dot road-circle" aria-hidden="true">' + (done ? "✓" : locked ? "🔒" : def.n) + "</span><div><b>" +
       (state.lang === "en" ? "Lesson " : "Lezione ") + def.n + ": " + L(def.title) + "</b><small>" + status + "</small></div>" +
       (locked ? "" : '<button type="button" class="btn ghost lesson-start" data-lesson="' + def.n + '">' + (done ? "Rifai" : "Apri") + "</button>") + "</li>";
   }).join("");
   list.querySelectorAll("[data-lesson]").forEach(btn =>
     btn.addEventListener("click", () => startLesson(Number(btn.dataset.lesson))));
+}
+function renderPath() {
+  const list = $("pathList"); if (!list) return;
+  const hn = homeLessonN(), curLv = levelOf(hn), en = state.lang === "en";
+  list.innerHTML = LEVEL_DEFS.map(ld => {
+    const done = (state.levelsDone || []).includes(ld.level);
+    const current = !done && ld.level === curLv;
+    const count = lessonsOfLevel(ld.level).length;
+    const small = done ? (en ? "Completed at 100%" : "Completato al 100%")
+      : current ? count + (en ? " lessons, final level test at 100%" : " lezioni, test finale di livello al 100%")
+      : (en ? "Locked: first 100% on the previous level test" : "Chiuso: prima il 100% del test del livello precedente");
+    return '<li class="path-item ' + (done ? "done" : current ? "current" : "locked") + '"><span class="path-dot">' +
+      (done ? "✓" : ld.level) + "</span><div><b>" + L(ld.title) + "</b><small>" + small + "</small></div></li>";
+  }).join("");
 }
 function renderHome() {
   $("xpCount").textContent = state.xp;
@@ -1161,31 +1184,41 @@ function renderHome() {
   const inProgress = !!state.resume;
   const hn = homeLessonN(), hdef = lessonDef(hn);
   const doneCount = state.lessonsDone.length;
+  const totalLessons = lessonDefs().length;
+  const lv = hdef.level || 1;
+  const lvLessons = lessonsOfLevel(lv);
+  const lvDone = lvLessons.filter(d => state.lessonsDone.includes(d.n)).length;
+  const en = state.lang === "en";
   $("mascotBubble").textContent = inProgress
-    ? "Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta."
-    : state.levelDone
-    ? "Livello 1 completato al 100%! Conta il livello di apprendimento, non il tempo 🔥"
+    ? (en ? "Lesson in progress: pick up where you left off, calmly. Understanding matters, not speed." : "Lezione in corso: riprendi da dove eri, con calma. Conta capire bene, non fare in fretta.")
+    : allDone()
+    ? (en ? "Whole path completed at 100%! What matters is the level of learning, not time 🔥" : "Tutto il percorso completato al 100%! Conta il livello di apprendimento, non il tempo 🔥")
     : doneCount
-    ? "Ottimo: " + doneCount + " lezioni fatte su 10. Conta capire bene, non fare in fretta."
-    : "Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.";
-  $("progressPercent").textContent = "Livello 1 · " + doneCount + " lezioni su 10";
-  $("progressBar").style.width = (doneCount * 10) + "%";
-  $("progressText").textContent = state.levelDone
-    ? "Livello 1 completato al 100%, test finale di livello incluso. I livelli successivi restano chiusi finché non saranno costruiti: si passa solo con il 100% del test di livello, e tu ce l'hai."
+    ? (en ? "Great: " + doneCount + " lessons done of " + totalLessons + ". Understanding matters, not speed." : "Ottimo: " + doneCount + " lezioni fatte su " + totalLessons + ". Conta capire bene, non fare in fretta.")
+    : (en ? "Hi! Understanding well matters, not rushing: take all the time you need." : "Ciao! Conta capire bene, non fare in fretta: prenditi tutto il tempo che ti serve.");
+  $("progressPercent").textContent = (en ? "Level " : "Livello ") + lv + " · " + lvDone + (en ? " lessons of " : " lezioni su ") + lvLessons.length;
+  $("progressBar").style.width = (lvLessons.length ? lvDone / lvLessons.length * 100 : 0) + "%";
+  $("progressText").textContent = allDone()
+    ? (en ? "All 6 levels completed at 100%, final tests included. You can redo any lesson from the road." : "Tutti i 6 livelli completati al 100%, test finali inclusi. Puoi rifare qualsiasi lezione dalla strada.")
     : inProgress
-    ? "Lezione " + hn + " in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso."
-    : "Prossima lezione: " + hn + " · " + L(hdef.title) + ". Le lezioni successive sono chiuse finché non finisci quella prima. Nessun limite di tempo.";
-  $("unitEyebrow").textContent = "LIVELLO 1 · LEZIONE " + hn;
+    ? (en ? "Lesson " + hn + " in progress: your place is saved. It is complete only when everything is right, final review included." : "Lezione " + hn + " in corso: il punto è salvato, riprendi da dove eri. È completata solo con tutto giusto, ripasso finale incluso.")
+    : (en ? "Next lesson: " + hn + " · " + L(hdef.title) + " (Level " + lv + "). Later lessons stay locked until you finish this one. No time limit." : "Prossima lezione: " + hn + " · " + L(hdef.title) + " (Livello " + lv + "). Le lezioni successive sono chiuse finché non finisci quella prima. Nessun limite di tempo.");
+  $("unitEyebrow").textContent = (en ? "LEVEL " : "LIVELLO ") + lv + " · " + levelTitle(lv).toUpperCase() + (en ? " · LESSON " : " · LEZIONE ") + hn;
   $("unitObjective").textContent = L(hdef.objective);
-  if (hn !== 1 && hdef.guide && hdef.guide.length)
+  if (hdef.guide && hdef.guide.length)
     $("guideList").innerHTML = hdef.guide.map(g => "<li>" + L(g) + "</li>").join("");
-  $("stageHeading").textContent = "La strada della Lezione " + hn;
+  $("stageHeading").textContent = (en ? "The road of Lesson " : "La strada della Lezione ") + hn;
+  const lh = $("lessonsHeading");
+  if (lh) lh.textContent = en ? "The lessons of the 6 levels" : "Le lezioni dei 6 livelli";
+  const lt = document.querySelector(".level-tag");
+  if (lt) lt.textContent = (en ? "Level " : "Livello ") + lv + " · " + levelTitle(lv);
+  renderPath();
   renderLessonRoad();
-  $("startLesson").textContent = state.resume ? "Riprendi la lezione " + hn
-    : state.levelDone ? "Rifai la lezione 10" : "Inizia la lezione " + hn;
-  $("startLesson").dataset.lesson = state.levelDone && !state.resume ? 10 : hn;
+  $("startLesson").textContent = state.resume ? (en ? "Resume lesson " : "Riprendi la lezione ") + hn
+    : allDone() ? (en ? "Redo the last lesson" : "Rifai l'ultima lezione") : (en ? "Start lesson " : "Inizia la lezione ") + hn;
+  $("startLesson").dataset.lesson = hn;
   $("restartLesson").hidden = !state.resume;
-  $("lessonCaption").innerHTML = "Lezione " + hn + ": <b>" + L(hdef.title) + "</b>";
+  $("lessonCaption").innerHTML = (en ? "Lesson " : "Lezione ") + hn + ": <b>" + L(hdef.title) + "</b>";
   renderStages();
   renderScheduled();
   renderAchievements();
@@ -1250,14 +1283,27 @@ function stageIndexForStep(i) {
 // ---------- Motore multi-lezione Livello 1 ----------
 let currentLesson = 1;
 function L(pair) { if (!Array.isArray(pair)) return pair || ""; return state.lang === "en" ? (pair[1] || pair[0]) : pair[0]; }
+const LEVEL_DEFS = [
+  { level: 1, title: ["Basi di Python e matematica", "Python and maths basics"] },
+  { level: 2, title: ["Machine learning", "Machine learning"] },
+  { level: 3, title: ["Deep learning", "Deep learning"] },
+  { level: 4, title: ["LLM e prompt", "LLMs and prompts"] },
+  { level: 5, title: ["RAG e agenti", "RAG and agents"] },
+  { level: 6, title: ["Pubblicazione di un progetto", "Publishing a project"] }
+];
 function lessonDefs() {
-  const a = typeof LESSON_DEFS_2_5 !== "undefined" ? LESSON_DEFS_2_5 : [];
-  const b = typeof LESSON_DEFS_6_10 !== "undefined" ? LESSON_DEFS_6_10 : [];
-  return [{ n: 1, title: ["Le variabili", "Variables"], objective: ["Salvare nome ed età in memoria e mostrarli con un piccolo programma.", "Save a name and an age in memory and show them with a small program."], guide: [] }]
-    .concat(a, b).sort((x, y) => x.n - y.n);
+  const parts = ["LESSON_DEFS_2_5","LESSON_DEFS_6_10","LESSON_DEFS_L2","LESSON_DEFS_L3","LESSON_DEFS_L4","LESSON_DEFS_L5","LESSON_DEFS_L6"]
+    .map(name => typeof globalThis[name] !== "undefined" ? globalThis[name] : []);
+  return [{ n: 1, level: 1, title: ["Le variabili", "Variables"], objective: ["Salvare nome ed età in memoria e mostrarli con un piccolo programma.", "Save a name and an age in memory and show them with a small program."], guide: [] }]
+    .concat(...parts).map(d => ({ level: 1, ...d })).sort((x, y) => x.n - y.n);
 }
+function levelOf(n) { return lessonDef(n).level || 1; }
+function lessonsOfLevel(level) { return lessonDefs().filter(d => (d.level || 1) === level); }
+function isLevelFinal(n) { const lv = lessonsOfLevel(levelOf(n)); return lv.length && lv[lv.length - 1].n === n; }
+function levelTitle(level) { const d = LEVEL_DEFS.find(x => x.level === level); return d ? L(d.title) : ""; }
 function lessonDef(n) { return lessonDefs().find(d => d.n === n) || lessonDefs()[0]; }
-function nextLessonN() { for (let n = 1; n <= 10; n++) if (!state.lessonsDone.includes(n)) return n; return 10; }
+function nextLessonN() { const defs = lessonDefs(); for (const d of defs) if (!state.lessonsDone.includes(d.n)) return d.n; return defs[defs.length - 1].n; }
+function allDone() { return lessonDefs().every(d => state.lessonsDone.includes(d.n)); }
 function homeLessonN() { return resumeLessonN() || nextLessonN(); }
 const _stepsCache = {};
 function curSteps() { return stepsForLesson(currentLesson); }
@@ -1271,7 +1317,7 @@ function stagesForLesson(n) {
   const def = lessonDef(n), stages = [];
   def.topics.forEach((t, i) => stages.push({ name: L(t.name), start: i * 5 }));
   stages.push({ name: L(["Mini-progetto", "Mini-project"]), start: def.topics.length * 5 });
-  stages.push({ name: n === 10 ? L(["Test finale di livello", "Final level test"]) : L(["Test di fine lezione", "End-of-lesson test"]), start: def.topics.length * 5 + 1 });
+  stages.push({ name: isLevelFinal(n) ? L(["Test finale di livello", "Final level test"]) : L(["Test di fine lezione", "End-of-lesson test"]), start: def.topics.length * 5 + 1 });
   return stages;
 }
 function curStages() { return stagesForLesson(currentLesson); }
@@ -1953,7 +1999,7 @@ function buildLessonSteps(def) {
     ready: () => stepDone });
   const testStage = miniStage + 1;
   steps.push({ stage: testStage, kind: "test-intro",
-    render() { return "<h2>" + (def.n === 10 ? (en ? "Final level test" : "Test finale di livello") : (en ? "End-of-lesson test" : "Test di fine lezione")) + "</h2>" +
+    render() { return "<h2>" + (isLevelFinal(def.n) ? (en ? "Final level test" : "Test finale di livello") : (en ? "End-of-lesson test" : "Test di fine lezione")) + "</h2>" +
       "<p>" + (en ? "<b>5 questions</b> on everything in this lesson. It is a real check, like a small exam: <b>no help, no Tutor, no hearts</b>. You pass only with <b>100%</b>: wrong questions come back shuffled at the end, until they are right." :
       "<b>5 domande</b> su tutto quello che hai visto in questa lezione. È la verifica vera, come un piccolo esame: <b>niente aiuti, niente Tutor, niente cuori</b>. Si passa solo con il <b>100%</b>: le domande sbagliate tornano mescolate alla fine, finché sono giuste.") + "</p>" +
       "<p>" + (en ? "After each answer you will only see «Answer recorded»: the correction arrives at the end." : "Dopo ogni risposta vedrai solo «Risposta registrata»: la correzione arriva alla fine.") + "</p>"; },
@@ -3617,7 +3663,7 @@ function renderStep() {
     : curSteps()[step].kind === "simulazione" ? "Simulazione"
     : curSteps()[step].compose ? "Componi la riga"
     : curSteps()[step].miniProject ? "Mini-progetto"
-    : inTest ? (currentLesson === 10 ? "Test finale di livello" : "Test di fine lezione") : "Esercizio";
+    : inTest ? (isLevelFinal(currentLesson) ? "Test finale di livello" : "Test di fine lezione") : "Esercizio";
   const stageIdx = curSteps()[step].stage !== undefined ? curSteps()[step].stage : stageIndexForStep(step);
   const stageName = (curStages()[stageIdx] || {}).name || "";
   $("stepLabel").textContent = finalReview
@@ -3695,7 +3741,12 @@ function finishLesson() {
   if (!state.lessonsDone.includes(currentLesson)) state.lessonsDone.push(currentLesson);
   state.lessonsDone.sort((a, b) => a - b);
   if (currentLesson === 1) state.completed = true;
-  if (currentLesson === 10) state.levelDone = true;
+  if (isLevelFinal(currentLesson)) {
+    const lvDone = levelOf(currentLesson);
+    if (!state.levelsDone.includes(lvDone)) state.levelsDone.push(lvDone);
+    state.levelsDone.sort((a, b) => a - b);
+    state.levelDone = state.levelsDone.includes(1);
+  }
   state.miniDone = true;
   if (testPerfectFirstTry) state.testPerfect = true;
   state.lastTestFirstTryScore = testScore;
@@ -3708,16 +3759,19 @@ function finishLesson() {
   finalReview = null;
   saveState();
   const def = lessonDef(currentLesson), en = state.lang === "en";
-  $("doneEyebrow").textContent = currentLesson === 10
-    ? (en ? "LEVEL 1 COMPLETED" : "LIVELLO 1 COMPLETATO")
+  const finLv = levelOf(currentLesson);
+  $("doneEyebrow").textContent = isLevelFinal(currentLesson)
+    ? (en ? "LEVEL " + finLv + " COMPLETED" : "LIVELLO " + finLv + " COMPLETATO")
     : (en ? "LESSON " + currentLesson + " COMPLETED" : "LEZIONE " + currentLesson + " COMPLETATA");
-  $("doneTitle").textContent = currentLesson === 10
-    ? (en ? "Level 1 done at 100%. 🎉" : "Livello 1 finito al 100%. 🎉")
+  $("doneTitle").textContent = isLevelFinal(currentLesson)
+    ? (en ? "Level " + finLv + " done at 100%. 🎉" : "Livello " + finLv + " finito al 100%. 🎉")
     : L(def.title) + (en ? ": done. 🎉" : ": fatta. 🎉");
   $("doneRecap").innerHTML = (def.guide && def.guide.length ? def.guide : []).map(g => "<li>" + L(g) + "</li>").join("") ||
     "<li>" + L(def.objective) + "</li>";
-  $("doneLead").textContent = currentLesson === 10
-    ? (en ? "You finished all 10 lessons and the final level test at 100%. The next level opens only from here." : "Hai finito tutte le 10 lezioni e il test finale di livello al 100%. Il livello successivo si apre solo da qui.")
+  $("doneLead").textContent = isLevelFinal(currentLesson)
+    ? (finLv >= 6
+        ? (en ? "You finished the whole path: 6 levels, all at 100%. Now publish your project and keep maintaining it." : "Hai finito tutto il percorso: 6 livelli, tutti al 100%. Ora pubblica il tuo progetto e continua a mantenerlo.")
+        : (en ? "You finished Level " + finLv + " and its final test at 100%. The next level is now unlocked on the road." : "Hai finito il Livello " + finLv + " e il suo test finale al 100%. Il livello successivo è ora sbloccato sulla strada."))
     : (en ? "Next lesson is unlocked on the road. Go at your own pace: understanding matters, not speed." : "La prossima lezione è sbloccata sulla strada. Vai con calma: conta capire, non la velocità.");
   $("doneScore").textContent = (en ? "Exercises right first try: " : "Esercizi giusti al primo colpo: ") + firstTry + (en ? " of " : " su ") + total +
     (en ? ". Test right first try: " : ". Test al primo colpo: ") + testScore + (en ? " of 5." : " su 5.") +
@@ -3755,7 +3809,7 @@ $("nextBtn").addEventListener("click", () => {
     if (scheduledReview && !state.errors[s.exercise]) {
       // Il ripasso programmato conta come fatto solo se la risposta è giusta:
       // se è sbagliata resta dovuto e l'esercizio resta in «Da ripassare».
-      const key = String(scheduledReview.stage);
+      const key = scheduledReview.key || (scheduledReview.lesson + "-" + scheduledReview.stage);
       state.scheduledDone[key] = state.scheduledDone[key] || [];
       if (!state.scheduledDone[key].includes(scheduledReview.interval))
         state.scheduledDone[key].push(scheduledReview.interval);

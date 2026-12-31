@@ -139,3 +139,18 @@ Autorizzazione di Gianmarco: «Se la lezione 1 è perfetta andate avanti con le 
 2. **Tasti simbolo tutti visibili**: 14 tasti su due righe da 7 su telefono, nessuno tagliato o fuori schermo, altezza minima 44px.
 3. **Righe lezione in home pulite**: cerchio, titolo e pulsante Apri/Rifai allineati senza sovrapposizioni; linea della strada dietro cerchi, etichette e pulsanti.
 4. **Barra ripasso finale**: riflette l'esercizio corrente sul totale (es. «2 di 2» = barra piena).
+
+## Tutti i livelli sviluppati (31 dicembre 2026, ?v=35)
+
+Autorizzazione di Gianmarco: «Sviluppa tutte le lezioni». Percorso completo: **6 livelli, 45 lezioni**.
+
+- Livello 1 Basi di Python e matematica: lezioni 1-10 (esistenti).
+- Livello 2 Machine learning: lezioni 11-18 (dati, etichette/previsione, media e percentuali da zero, addestramento con soglia, errore/valutazione, classificazione/regressione, overfitting intuitivo, mini-progetto ML).
+- Livello 3 Deep learning: lezioni 19-25 (neurone, pesi, rete a strati, vettori come liste di numeri, addestramento/gradiente intuitivo, immagini e testo come numeri, mini-progetto rete in Python).
+- Livello 4 LLM e prompt: lezioni 26-32 (LLM e probabilità intuitiva, token/contesto, prompt chiaro, few-shot, temperatura intuitiva, limiti/allucinazioni, mini-progetto con finto modello simulato).
+- Livello 5 RAG e agenti: lezioni 33-39 (documenti/ricerca, embedding intuitivo, RAG passo passo, citazioni/verifica, strumenti, agente con regole e approvazioni umane, mini-progetto ricerca nei documenti).
+- Livello 6 Pubblicazione di un progetto: lezioni 40-45 (scegliere/descrivere il progetto, README, GitHub da zero, test e prove reali, costi/privacy/sicurezza con chiavi mai nel codice, pubblicare e mantenere + mini-progetto finale del percorso).
+
+Regole per tutti i livelli: stessa struttura del Livello 1 (3 argomenti per lezione: spiegazione una idea per schermata senza codice/parole tecniche prima di averli spiegati, simulazione saltabile, scelta, componi con pezzi pronti, scrivi da solo; mini-progetto; test cieco 5 domande senza aiuti/Tutor/cuori e senza correzione immediata; sbagliati tornano mescolati nel ripasso finale; lezione completata solo tutto giusto). L'ultima lezione di ogni livello ha il test finale di livello: il livello successivo si apre solo con quel 100% (sblocco sequenziale lezione per lezione sulla strada a cerchi, con intestazioni di livello). Obiettivo pratico e guida per lezione, salvataggio/ripresa dopo ogni passo, ripasso errori e programmato 1/3/7 giorni, serie con salvataggio/XP/obiettivo giornaliero/traguardi per livello, suoni spegnibili, niente energia/gemme/classifiche/limiti di tempo. Forme equivalenti corrette accettate con verifica semantica; esempi già scritti dopo i concetti spiegati; IT/EN completo, codice mai tradotto; grafica quaderno.
+Simulazioni oneste: dove i numeri sono preparati o il modello è finto, la lezione dichiara «simulazione didattica»; nessun addestramento reale, nessuna API vera, nessuna chiave nel codice, nessun costo/attivazione/account richiesto.
+Contenuti in `lessons-level2.js` ... `lessons-level6.js` (campo `level` per lezione, numerazione continua 11-45). Progressi Livello 1 migrati senza cancellazione: `levelsDone` (da `levelDone`), ripresa e tappe per lezione fino alla 45.
