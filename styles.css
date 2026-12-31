@@ -439,3 +439,28 @@ footer{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#8c7f6e}
    si allarga a tutta riga; a 360px stanno tutti dentro la scheda. */
 .symbol-keys{justify-content:flex-start;box-sizing:border-box}
 .symbol-key{flex:0 1 calc((100% - 36px)/7);max-width:calc((100% - 36px)/7)}
+
+/* ============================================================
+   Residui prova telefono (?v=38)
+   ============================================================ */
+/* Codice su telefono: righe lunghe a capo visibili, nessuno
+   scroll orizzontale con inizio fuori vista. */
+pre.code,.output,.compose-answer,.order-item,.option{
+  max-width:100%;box-sizing:border-box;overflow-x:visible;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+}
+.code-input,.playground-code,.code-area{
+  max-width:100%;box-sizing:border-box;overflow-x:hidden;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+}
+code{overflow-wrap:anywhere;word-break:break-word}
+/* Intestazione lezione leggibile: Esci su una riga, etichetta
+   «Livello · Lezione · Tappa · Passo» a tutta larghezza sotto,
+   mai schiacciata in colonna stretta accanto a Esci. */
+.lesson-top{flex-wrap:wrap;align-items:flex-start;row-gap:6px}
+#exitLesson{flex:0 0 auto}
+#stepLabel{flex:1 1 100%;min-width:0;text-align:left;line-height:1.45;overflow-wrap:break-word}
+@media(min-width:700px){
+  .lesson-top{flex-wrap:nowrap;align-items:center}
+  #stepLabel{flex:1 1 auto;text-align:right}
+}
