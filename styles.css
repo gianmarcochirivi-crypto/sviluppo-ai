@@ -41,8 +41,8 @@ h3{margin:0 0 8px}
 .btn.big{width:100%;margin:8px 0}
 .btn:disabled{opacity:.45;cursor:default}
 .text-btn{background:none;border:none;font:inherit;font-weight:700;color:var(--accent-dark);cursor:pointer;padding:6px 2px}
-.review-box{background:var(--warn);border:1px solid #ecd9ae;border-radius:14px;padding:16px 18px;margin-top:26px}
-.review-box ul{margin:6px 0 0;padding-left:18px}
+.review-panel{background:var(--warn);border:1px solid #ecd9ae;border-radius:14px;padding:16px 18px;margin-top:26px}
+.review-panel ul{margin:6px 0 0;padding-left:18px}
 .lesson-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 #stepContent{margin-top:22px}
 #stepContent h2{margin-top:0;font-size:24px}
@@ -52,9 +52,9 @@ pre.code{background:var(--dark);color:#e8f3df;border-radius:14px;padding:18px;fo
 pre.code .blank{background:#3d4841;color:var(--accent);padding:1px 14px;border-radius:6px;border:1.5px dashed #7d9b63}
 .output{background:#101613;color:var(--accent);border-radius:12px;padding:14px 18px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:16px;min-height:52px}
 .output small{display:block;color:#8fa08f;font-family:system-ui,sans-serif;font-size:11px;letter-spacing:1px;margin-bottom:4px}
-.box-visual{display:grid;justify-items:center;gap:12px;margin:22px 0}
-.var-box{width:min(280px,90%);border:3px solid var(--dark);border-radius:16px;background:var(--paper);text-align:center;padding:18px;transition:transform .18s}
-.var-box.pop{transform:scale(1.05)}
+.memory-visual{display:grid;justify-items:center;gap:12px;margin:22px 0}
+.memory-card{width:min(280px,90%);border:3px solid var(--dark);border-radius:16px;background:var(--paper);text-align:center;padding:18px;transition:transform .18s}
+.memory-card.pop{transform:scale(1.05)}
 .var-name{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--accent-dark);font-size:15px}
 .var-value{font-size:52px;font-weight:800;line-height:1.15}
 .var-label{color:var(--muted);font-size:13px}
@@ -90,9 +90,377 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:0 18px 96px
 
 .stepper-label{color:var(--muted);font-size:13px;font-weight:700}
 #etaRange{width:min(300px,92%);height:44px;accent-color:var(--accent-dark);cursor:pointer}
-.var-box{cursor:pointer;touch-action:manipulation}
+.memory-card{cursor:pointer;touch-action:manipulation}
 
 .skip-row{display:flex;justify-content:flex-end;margin-top:18px;min-height:34px}
 .skip-row .text-btn{border:1px dashed var(--line);border-radius:20px;padding:8px 14px;background:var(--paper)}
 .demo-stage{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0;text-align:center}
-.demo-stage .var-box{margin:0 auto}
+.demo-stage .memory-card{margin:0 auto}
+
+.code-input{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;padding:16px;border:2px solid var(--dark);border-radius:14px;background:var(--paper);color:var(--ink)}
+.code-input:focus{outline:3px solid var(--accent);outline-offset:1px}
+.review-panel ul{list-style:none;padding:0}
+.review-item{width:100%;text-align:left;background:var(--paper);border:1px solid #ecd9ae;border-radius:12px;padding:13px 15px;font:inherit;cursor:pointer;margin:6px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.review-item span{color:var(--accent-dark);font-weight:700;font-size:13.5px;white-space:nowrap}
+.feedback{position:sticky;bottom:84px;z-index:6;box-shadow:0 10px 28px rgba(23,33,30,.18)}
+
+.practice{background:var(--soft);border:1px dashed #b9cba8;border-radius:16px;padding:18px;margin-top:24px}
+.practice h3{font-size:16px}
+
+/* Ispirazione Duolingo: XP, serie, mascotte, cuori, coriandoli, feedback a fascia */
+.stats-row{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 14px}
+.stat-chip{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:14px}
+.mascot-row{display:flex;gap:13px;align-items:center;margin:6px 0 4px}
+.mascot{font-size:52px;line-height:1;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.mascot-bubble{background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px 15px;margin:0;position:relative;font-size:15px}
+.mascot-bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:var(--paper);border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateY(-50%) rotate(45deg)}
+.path-item:nth-child(even){margin-left:34px}
+.path-item:nth-child(odd){margin-right:34px}
+.path-item.current .path-dot{box-shadow:0 4px 0 #8fce4e}
+.btn.primary{box-shadow:0 4px 0 #000}
+.btn.primary:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+.option{box-shadow:0 3px 0 var(--line)}
+.option:active{transform:translateY(2px);box-shadow:none}
+.feedback.ok{background:#d7ffb8;border-color:#58cc02}
+.feedback.ko{background:#ffdfe0;border-color:#ff4b4b}
+.hearts{font-size:17px;letter-spacing:2px}
+#confetti{position:relative;height:0;overflow:visible;pointer-events:none}
+#confetti span{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;opacity:0;animation:fall 2.4s ease-in forwards}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(340px) rotate(560deg)}}
+
+.level-rule{background:var(--soft);border:1px solid #cfe3b8;border-radius:14px;padding:13px 16px;font-size:15px}
+.sound-btn{background:var(--paper);border:1px solid var(--line);border-radius:20px;font-size:17px;padding:5px 12px;cursor:pointer}
+.symbol-keys{display:flex;gap:9px;margin:10px 0 4px}
+.symbol-key{flex:1;font-size:20px;font-family:ui-monospace,monospace;padding:11px 0;border:1px solid var(--line);border-radius:12px;background:var(--paper);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.symbol-key:active{transform:translateY(2px);box-shadow:none}
+
+.lang-screen{text-align:center;padding-top:34px}
+.lang-choice{display:block;width:100%;margin:14px 0;font-size:20px;padding:18px}
+
+.playground{background:var(--paper);border:2px solid var(--accent);border-radius:16px;padding:18px;margin-top:24px}
+.playground h3{font-size:17px;margin-top:0}
+.playground-code{width:100%;box-sizing:border-box;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;line-height:1.5;padding:14px;border:2px solid var(--dark);border-radius:14px;background:#10201a;color:#d8ffd0;resize:vertical}
+.playground-code:focus{outline:3px solid var(--accent);outline-offset:1px}
+.playground-out{white-space:pre-line;text-align:left}
+.playground-out.has-error{border-color:#ff4b4b;background:#ffdfe0}
+.playground-result{display:block;margin-top:6px;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-line;word-break:break-word}
+
+.example-buttons{display:flex;flex-wrap:wrap;gap:9px;margin:10px 0 4px}
+.example-btn{flex:1 1 42%;font-size:16px;font-weight:600;padding:13px 10px;border:2px solid var(--accent);border-radius:14px;background:var(--soft);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--accent)}
+.example-btn:active{transform:translateY(2px);box-shadow:none}
+.example-hint{min-height:1.2em}
+
+.stage-list{list-style:none;padding:0;margin:14px 0 26px;display:grid;gap:9px}
+.stage-item{display:flex;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.stage-item small{display:block;color:var(--muted)}
+.stage-item.current{border-color:#8fce4e;box-shadow:0 3px 0 #cfe3b8}
+.stage-item.done{opacity:.82}
+.stage-dot{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);font-weight:700}
+.stage-item.done .stage-dot{background:#d7ffb8}
+
+/* Strada a cerchi, unità, guida, traguardi, componi la riga */
+.unit-card{background:var(--paper);border:2px solid var(--accent);border-radius:16px;padding:18px;margin:22px 0}
+.unit-card h2{margin-top:0}
+.guide-panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+.guide-panel ul{padding-left:19px;margin:8px 0}
+.guide-panel li{margin:7px 0}
+.road{position:relative}
+.road::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:4px;border-radius:4px;background:repeating-linear-gradient(var(--line) 0 8px,transparent 8px 16px);transform:translateX(-50%)}
+.road-item{position:relative;width:min(82%,430px);background:transparent;border:none;box-shadow:none!important}
+.road-item:nth-child(odd){margin-right:auto}
+.road-item:nth-child(even){margin-left:auto;flex-direction:row-reverse;text-align:right}
+.road-circle{flex:0 0 58px;width:58px;height:58px;font-size:20px;background:var(--paper);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);z-index:1}
+.road-item.current .road-circle{background:var(--accent);border-color:var(--ok-line);box-shadow:0 5px 0 var(--ok-line)}
+.road-item.done .road-circle{background:#d7ffb8;border-color:var(--ok-line)}
+.road-item.locked{opacity:.55}
+.road-item.locked .road-circle{background:var(--soft)}
+.achievements-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin:22px 0}
+.achievement-list{list-style:none;padding:0;margin:10px 0;display:grid;gap:9px}
+.achievement-list li{border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.achievement-list li.done{background:var(--ok);border-color:var(--ok-line);font-weight:700}
+.achievement-list small{color:var(--muted);font-weight:400}
+.compose-answer{min-height:64px;display:flex;flex-wrap:wrap;gap:9px;align-items:center;background:var(--dark);border-radius:14px;padding:14px;margin:18px 0}
+.compose-answer .muted{color:#aeb9ae}
+.compose-pieces{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.compose-chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:18px;font-weight:700;padding:13px 17px;border:2px solid var(--dark);border-radius:13px;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--dark)}
+.compose-chip:active{transform:translateY(2px);box-shadow:none}
+.compose-chip:disabled{opacity:.35;cursor:default}
+.compose-chip.chosen{background:var(--accent);border-color:var(--accent)}
+.option.selected{border-color:var(--accent-dark);background:var(--soft);box-shadow:0 3px 0 var(--accent-dark)}
+.lesson-actions{position:sticky;bottom:12px;z-index:7;background:rgba(246,247,244,.96);padding:10px 0;margin-bottom:12px}
+.lesson-actions .primary{font-size:18px;padding:17px 20px}
+.feedback{bottom:92px}
+
+/* Correzioni schermo da telefono (?v=29): niente elementi galleggianti
+   sopra i contenuti, pannello sopra Continua, Esci su una riga. */
+html,body{overflow-x:hidden}
+.topbar{flex-wrap:wrap;gap:8px}
+.brand{min-width:0}
+.tutor-fab{position:static;flex:none;padding:7px 13px;font-size:14.5px;box-shadow:0 3px 0 #000}
+@media(max-width:620px){.level-tag{display:none}}
+.lesson-top{gap:12px}
+#exitLesson{flex:none;white-space:nowrap}
+#stepLabel{min-width:0;text-align:right}
+#screen-lesson{padding-bottom:28px}
+.feedback{position:static;bottom:auto;scroll-margin-top:76px}
+.feedback.neutral{background:var(--soft);border:1px solid var(--line)}
+.lesson-actions{position:static;bottom:auto;margin-top:18px;margin-bottom:0;padding:0;background:none}
+.option.correct{background:var(--ok);border-color:var(--ok-line);box-shadow:0 3px 0 var(--ok-line);opacity:1;font-weight:700}
+.option.wrong{background:var(--ko);border-color:#ff4b4b;box-shadow:0 3px 0 #ff4b4b;opacity:1}
+
+/* Residui prova telefono (?v=29): nel test cieco la scelta è neutra. */
+.options.blind-test .option.selected,
+.option.blind-selected{background:#eef1f4;border-color:#7a8794;box-shadow:0 3px 0 #7a8794;opacity:1;font-weight:700}
+
+/* ============================================================
+   Grafica scelta da Gianmarco il 30/12/2026:
+   «quaderno di laboratorio» fatta da ChatGPT
+   (riferimento: chatgpt-quaderno.html).
+   Carta crema con righe, margine rosso, serif + Courier,
+   inchiostro petrolio, accento rosso mattone, cerchi
+   irregolari ruotati, timbri, schede con nastro.
+   Sezione in fondo: vince sulla grafica precedente.
+   ============================================================ */
+:root{
+  --bg:#f6eedb;--paper:#fffaf0;--ink:#2f2a24;--muted:#665c4f;--line:rgba(49,92,102,.35);
+  --accent:#315c66;--accent-dark:#263f45;--dark:#263f45;--soft:#f3ead7;
+  --ok:#e6efdc;--ok-line:#4c7a4f;--ko:#f7e3dc;--ko-line:#b85c48;--warn:#f6ecd2;
+  --brick:#9a4f3c;--brick2:#b85c48;--petrol:#315c66;--petrol-dark:#203f45;
+  --serif:Georgia,"Times New Roman",serif;
+  --mono:"Courier New",ui-monospace,Menlo,Consolas,monospace;
+}
+body{
+  background:
+    linear-gradient(90deg,transparent 0 30px,rgba(197,92,79,.42) 30px 32px,transparent 32px),
+    linear-gradient(rgba(75,130,145,.13) 1px,transparent 1px),
+    #f6eedb;
+  background-size:100% 100%,100% 32px,100% 100%;
+  color:var(--ink);font-family:var(--serif);
+}
+main{padding-left:46px;padding-right:20px}
+.topbar{background:rgba(246,238,219,.96);border-bottom:1.5px solid rgba(49,92,102,.3);padding-left:46px}
+.brand{font-family:var(--serif);font-size:19px;letter-spacing:-.3px}
+.brand-mark{background:var(--paper);color:var(--petrol);border:2px solid var(--petrol);border-radius:50% 46% 52% 48%;font-family:var(--mono);font-weight:bold;transform:rotate(-3deg);padding:6px 8px}
+.level-tag{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--brick);border:1.5px dashed #a66a55;border-radius:4px;background:rgba(255,250,240,.55);transform:rotate(2deg)}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:2px;color:var(--brick);text-transform:uppercase}
+h1{font-family:var(--serif);letter-spacing:-1px}
+h1 em{color:var(--petrol);font-style:italic}
+h2,h3{font-family:var(--serif)}
+.lead{color:#665c4f}
+.muted{color:#74695b}
+.text-btn{color:var(--petrol);font-family:var(--mono)}
+.sound-btn{background:var(--paper);border:1.5px solid var(--line);color:var(--petrol);font-family:var(--mono);font-weight:bold;border-radius:6px 12px 7px 10px}
+.tutor-fab{background:var(--paper);color:var(--petrol);border:2px solid var(--petrol);border-radius:6px 14px 8px 12px;font-family:var(--mono);box-shadow:0 3px 0 var(--petrol-dark)}
+.level-rule{background:var(--paper);border:1.5px dashed #a66a55;border-radius:5px 16px 7px 13px;transform:rotate(-.3deg)}
+.stat-chip{background:var(--paper);border:1.5px solid var(--line);border-radius:5px 14px 7px 12px;font-family:var(--mono);font-size:13px}
+.mascot-bubble{background:var(--paper);border:1.5px solid var(--line);border-radius:5px 18px 7px 14px}
+.mascot-bubble::before{background:var(--paper);border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line)}
+.progress-card,.unit-card,.achievements-card,.recap{
+  position:relative;background:var(--paper);color:var(--ink);
+  border:1.5px solid rgba(49,92,102,.42);border-radius:5px 18px 7px 14px;
+  box-shadow:4px 6px 0 rgba(117,96,70,.13),0 14px 30px rgba(92,74,51,.12);
+}
+.progress-card::before,.unit-card::before{
+  content:"";position:absolute;top:-11px;left:50%;width:92px;height:22px;
+  transform:translateX(-50%) rotate(-2deg);background:rgba(228,202,145,.72);
+  border-left:1px dashed rgba(120,95,55,.25);border-right:1px dashed rgba(120,95,55,.25);
+}
+.progress-card .muted{color:#74695b}
+.progress-head{font-family:var(--mono);font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:var(--brick)}
+.progress-head b{color:var(--petrol);letter-spacing:0;text-transform:none}
+.progress-track{background:#e7dcc2;border:1px solid rgba(49,92,102,.25);height:10px}
+.progress-card .progress-track{background:#e7dcc2}
+.progress-fill{background:var(--petrol)}
+.guide-panel{background:var(--soft);border:1.5px dashed rgba(49,92,102,.45);border-radius:5px 16px 7px 13px}
+.guide-panel h3{font-family:var(--mono);font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--brick)}
+/* Strada a cerchi: cerchi irregolari ruotati, come nel riferimento */
+.road::before{background:none;border-left:3px dashed rgba(49,92,102,.48);width:0}
+.road-circle{width:64px;height:64px;flex-basis:64px;border-radius:50% 47% 52% 49%;font-family:var(--mono);font-size:22px;font-weight:bold;background:#efe4cd;border:3px dashed #a79a87;color:#8c7f6e;box-shadow:0 0 0 6px #f6eedb;transform:rotate(2deg)}
+.road-item.done .road-circle{background:var(--petrol);border:3px solid var(--petrol);color:#fff8e9;box-shadow:0 0 0 6px #f6eedb,4px 6px 0 rgba(49,92,102,.2);transform:rotate(-3deg)}
+.road-item.current .road-circle{background:var(--paper);border:3px solid var(--brick2);color:var(--brick);box-shadow:0 0 0 6px #f6eedb,4px 6px 0 rgba(184,92,72,.25);transform:rotate(-2deg)}
+.road-item.locked{opacity:.75}
+.stage-item b,.path-item b{font-family:var(--serif);font-size:18px}
+.stage-item small,.path-item small{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase}
+.stage-item.done small{color:var(--petrol)}
+.path-item{background:transparent;border:none}
+.path-dot{width:52px;height:52px;border-radius:50% 47% 52% 49%;font-family:var(--mono);background:#efe4cd;border:3px dashed #a79a87;color:#8c7f6e;transform:rotate(2deg)}
+.path-item.current .path-dot{background:var(--paper);border:3px solid var(--brick2);color:var(--brick);box-shadow:4px 5px 0 rgba(184,92,72,.22);transform:rotate(-2deg)}
+.path-item.locked{opacity:.7}
+/* Pulsanti: VERIFICA petrolio con ombra dura */
+.btn{font-family:var(--mono);letter-spacing:1.6px;text-transform:uppercase;border-radius:6px 16px 8px 14px}
+.btn.primary{background:var(--petrol);color:#fff8e9;border:2px solid var(--accent-dark);box-shadow:0 6px 0 var(--petrol-dark)}
+.btn.primary:active{transform:translateY(5px);box-shadow:0 1px 0 var(--petrol-dark)}
+.btn.primary:disabled{background:#a79a87;border-color:#8c7f6e;box-shadow:0 6px 0 #776c5d;opacity:.65}
+.btn.ghost{background:var(--paper);border:1.5px dashed #a66a55;color:var(--brick);box-shadow:0 4px 0 rgba(166,106,85,.4)}
+.btn.ghost:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(166,106,85,.4)}
+.skip-row .text-btn{border:1.5px dashed #a66a55;border-radius:5px 14px 7px 12px;background:var(--paper);color:var(--brick)}
+/* Codice e output: fondo crema, bordo sinistro petrolio */
+code{background:#f3ead7;color:#263f45;font-family:var(--mono);font-weight:bold;border-radius:3px}
+pre.code{background:#f3ead7;color:#263f45;border-left:4px solid var(--petrol);border-radius:5px 16px 7px 13px;font-family:var(--mono);font-weight:bold;box-shadow:4px 6px 0 rgba(117,96,70,.13)}
+pre.code .blank{background:var(--paper);color:var(--brick);border:1.5px dashed var(--brick2)}
+.output{background:#f3ead7;color:#263f45;border-left:4px solid var(--petrol);border-radius:5px 16px 7px 13px;font-family:var(--mono);font-weight:bold}
+.output small{color:var(--brick);font-family:var(--mono);letter-spacing:1.8px;text-transform:uppercase}
+.code-input,.playground-code{background:var(--paper);color:#263f45;border:2px solid var(--petrol);border-left:5px solid var(--petrol);border-radius:5px 16px 7px 13px;font-family:var(--mono);font-weight:bold}
+.code-input:focus,.playground-code:focus{outline:3px solid rgba(184,92,72,.45)}
+.playground,.practice,.demo-stage{background:var(--paper);border:1.5px solid rgba(49,92,102,.42);border-radius:5px 18px 7px 14px;box-shadow:4px 6px 0 rgba(117,96,70,.13)}
+.practice{border-style:dashed}
+.playground h3,.practice h3{font-family:var(--mono);font-size:12px;letter-spacing:1.8px;text-transform:uppercase;color:var(--brick)}
+.playground-out.has-error{background:var(--ko);border-color:var(--brick2)}
+.memory-card{border:2.5px solid var(--petrol);border-radius:50% 46% 52% 48%/18px;background:var(--paper);transform:rotate(-1deg)}
+.memory-card.pop{transform:rotate(-1deg) scale(1.05)}
+.var-name{font-family:var(--mono);color:var(--brick);letter-spacing:1.4px;text-transform:uppercase}
+.var-value{font-family:var(--mono);color:var(--petrol)}
+.var-label{font-family:var(--mono);font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
+.stepper button{border:2.5px solid var(--petrol);background:var(--paper);color:var(--petrol);border-radius:50% 47% 52% 49%;font-family:var(--mono);box-shadow:0 4px 0 var(--petrol-dark)}
+.stepper button:active{background:var(--soft);transform:translateY(3px);box-shadow:0 1px 0 var(--petrol-dark)}
+#etaRange{accent-color:var(--petrol)}
+/* Esercizi: schede quaderno, scelta segnata a penna */
+.option{background:var(--paper);border:1.5px solid var(--line);border-radius:5px 16px 7px 13px;box-shadow:0 3px 0 rgba(117,96,70,.25);font-family:var(--serif)}
+.option:active{border-color:var(--petrol)}
+.option.selected{border-color:var(--petrol);background:var(--soft);box-shadow:0 3px 0 var(--petrol-dark)}
+.option.correct{background:var(--ok);border-color:var(--ok-line);box-shadow:0 3px 0 var(--ok-line)}
+.option.wrong{background:var(--ko);border-color:var(--brick2);box-shadow:0 3px 0 var(--brick2)}
+.options.blind-test .option.selected,.option.blind-selected{background:#efe9da;border-color:#8c7f6e;box-shadow:0 3px 0 #8c7f6e}
+.order-item{background:var(--paper);border:1.5px solid var(--line);border-radius:5px 16px 7px 13px;font-family:var(--mono);font-weight:bold}
+.order-item .num{background:var(--petrol);color:#fff8e9;border-radius:50% 47% 52% 49%;font-family:var(--mono)}
+.order-item button{background:var(--soft);border:1.5px solid var(--line);color:var(--petrol);border-radius:5px 10px 6px 9px}
+.compose-answer{background:#f3ead7;border-left:4px solid var(--petrol);border-radius:5px 16px 7px 13px}
+.compose-answer .muted{color:#74695b;font-family:var(--mono)}
+.compose-chip{font-family:var(--mono);border:2px solid var(--petrol);border-radius:5px 14px 7px 12px;background:var(--paper);color:#263f45;box-shadow:0 3px 0 var(--petrol-dark)}
+.compose-chip.chosen{background:var(--petrol);border-color:var(--petrol);color:#fff8e9}
+.symbol-key{font-family:var(--mono);font-weight:bold;background:var(--paper);border:1.5px solid var(--line);color:var(--petrol);border-radius:5px 12px 7px 10px;box-shadow:0 3px 0 rgba(117,96,70,.3)}
+.example-btn{border:1.5px dashed #a66a55;background:var(--paper);color:var(--brick);border-radius:5px 14px 7px 12px;box-shadow:0 3px 0 rgba(166,106,85,.4);font-family:var(--serif)}
+/* Pannelli correzione: timbro sul quaderno */
+.feedback{border-radius:5px 18px 7px 14px;border-width:1.5px;transform:rotate(-.3deg)}
+.feedback.ok{background:var(--ok);border-color:var(--ok-line);box-shadow:4px 5px 0 rgba(76,122,79,.2)}
+.feedback.ko{background:var(--ko);border-color:var(--brick2);box-shadow:4px 5px 0 rgba(184,92,72,.2)}
+.feedback.hint{background:var(--warn);border:1.5px dashed #a66a55}
+.feedback.neutral{background:var(--soft);border:1.5px dashed rgba(49,92,102,.45)}
+/* Ripasso, traguardi, tutor */
+.review-panel{background:var(--warn);border:1.5px dashed #a66a55;border-radius:5px 18px 7px 14px}
+.review-panel h3{font-family:var(--mono);font-size:13px;letter-spacing:1.8px;text-transform:uppercase;color:var(--brick)}
+.review-item{background:var(--paper);border:1.5px solid rgba(166,106,85,.5);border-radius:5px 14px 7px 12px;font-family:var(--serif)}
+.review-item span{color:var(--brick);font-family:var(--mono)}
+.achievement-list li{background:var(--paper);border:1.5px dashed rgba(49,92,102,.4);border-radius:5px 14px 7px 12px}
+.achievement-list li.done{background:var(--ok);border:2px solid var(--ok-line);transform:rotate(-.4deg)}
+.tutor-panel{background:var(--paper);border:1.5px solid rgba(49,92,102,.42);border-radius:5px 18px 7px 14px;box-shadow:0 16px 44px rgba(92,74,51,.3)}
+.tutor-head{font-family:var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--brick);font-size:14px}
+.tutor-q{background:var(--soft);border:1.5px dashed rgba(49,92,102,.45);border-radius:5px 14px 7px 12px;font-family:var(--serif)}
+.tutor-answer{background:var(--ok);border:1.5px solid var(--ok-line);border-radius:5px 14px 7px 12px}
+footer{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#8c7f6e}
+@media(max-width:480px){
+  body{background:linear-gradient(90deg,transparent 0 18px,rgba(197,92,79,.42) 18px 20px,transparent 20px),linear-gradient(rgba(75,130,145,.13) 1px,transparent 1px),#f6eedb;background-size:100% 100%,100% 32px,100% 100%}
+  main{padding-left:32px;padding-right:16px}
+  .topbar{padding-left:32px}
+}
+
+/* ============================================================
+   Residui prova telefono grafica quaderno (?v=32)
+   ============================================================ */
+/* 1. Linea della strada sempre dietro cerchi ed etichette:
+   l'etichetta ha fondo carta e interrompe la linea, mai barrata. */
+.road::before{z-index:0}
+.road-item{z-index:1}
+.road-item .road-circle{position:relative;z-index:2}
+.road-item>div{
+  position:relative;z-index:2;flex:1 1 auto;min-width:0;
+  background:rgba(246,238,219,.94);padding:4px 8px;border-radius:6px 12px 7px 10px;
+}
+/* 2. Cerchi più irregolari e ruotati, come il riferimento ChatGPT:
+   raggio e rotazione cambiano da tappa a tappa. */
+.road-item:nth-child(odd) .road-circle{border-radius:54% 46% 52% 48%/47% 55% 45% 53%;transform:rotate(-4deg)}
+.road-item:nth-child(even) .road-circle{border-radius:46% 54% 48% 52%/55% 46% 54% 45%;transform:rotate(3deg)}
+.road-item:nth-child(3n) .road-circle{border-radius:52% 48% 45% 55%/50% 44% 56% 50%;transform:rotate(-2deg)}
+.road-item:nth-child(4n) .road-circle{border-radius:45% 55% 53% 47%/54% 50% 50% 46%;transform:rotate(5deg)}
+.path-item:nth-child(odd) .path-dot{border-radius:54% 46% 52% 48%/47% 55% 45% 53%;transform:rotate(-4deg)}
+.path-item:nth-child(even) .path-dot{border-radius:46% 54% 48% 52%/55% 46% 54% 45%;transform:rotate(3deg)}
+/* 3. Etichette simmetriche sinistra/destra: stesso formato
+   «Tappa N: nome» + stato, stessa struttura e leggibilità. */
+.road-item>div b,.road-item>div small{display:block}
+.road-item:nth-child(odd)>div{text-align:left}
+.road-item:nth-child(even)>div{text-align:right}
+.road-item.done,.road-item.locked{opacity:1}
+.road-item.locked>div b{color:#665c4f}
+.road-item.locked>div small{color:#776c5d}
+/* 4. Header su una riga sola: il Tutor non va a capo. */
+.topbar{flex-wrap:nowrap;gap:6px}
+.brand{white-space:nowrap;min-width:0}
+.level-tag{white-space:nowrap}
+.sound-btn,.tutor-fab{flex:none;white-space:nowrap}
+@media(max-width:480px){
+  .topbar{padding-left:28px;padding-right:12px}
+  .brand{font-size:16px;gap:6px}
+  .brand-mark{padding:5px 6px}
+  .sound-btn{padding:6px 8px}
+  .tutor-fab{padding:7px 9px;font-size:13.5px}
+}
+/* 5. Opzioni disabilitate dopo Verifica: testo pieno e leggibile,
+   niente grigio del browser né trasparenza. */
+.option:disabled{opacity:1;color:var(--ink);-webkit-text-fill-color:var(--ink);cursor:default}
+.option:disabled:not(.correct):not(.wrong):not(.selected):not(.blind-selected){background:#f3ead7}
+
+/* Livello 1 completo: strada lezioni e campi codice multilinea */
+.lesson-start{margin-left:auto;flex:none}
+.code-area{width:100%;min-height:7.5rem;resize:vertical;line-height:1.5;white-space:pre}
+
+/* ============================================================
+   Residui prova telefono Livello 1 completo (?v=34)
+   ============================================================ */
+/* 2. Tasti simbolo: tutta la fila visibile su telefono.
+   14 tasti su due righe da 7, nessuno tagliato o fuori schermo,
+   ognuno alto almeno 44px e toccabile. */
+.symbol-keys{flex-wrap:wrap;gap:6px;max-width:100%}
+.symbol-key{flex:1 1 calc(100%/7 - 6px);min-width:0;min-height:44px;padding:10px 0}
+/* 3. Righe lezione in home: cerchio, titolo e pulsante allineati
+   su una riga pulita; la linea della strada resta dietro. */
+#lessonList .road-item{width:100%;flex-direction:row;text-align:left;gap:12px;padding:11px 12px}
+#lessonList .road-item:nth-child(even){margin-left:0}
+#lessonList .road-item>div{flex:1 1 auto;min-width:0;text-align:left}
+#lessonList .road-item>div b{overflow-wrap:break-word}
+#lessonList .lesson-start{position:relative;z-index:2;flex:0 0 auto;align-self:center;margin-left:auto;padding:10px 14px;white-space:nowrap}
+#lessonList.road::before{z-index:0}
+
+/* Livelli 2-6: intestazioni di livello sulla strada delle lezioni */
+.level-heading{list-style:none;margin:22px 0 6px;padding:10px 14px;border:1.5px dashed rgba(49,92,102,.5);border-radius:5px 16px 7px 14px;background:#fffaf0;transform:rotate(-.3deg)}
+.level-heading b{display:block;font-family:"Courier New",monospace;letter-spacing:1px;text-transform:uppercase;color:#315c66;font-size:15px}
+.level-heading small{color:#74695b}
+.path-item.done .path-dot{background:#315c66;color:#fff8e9}
+
+/* ============================================================
+   Bloccanti Claude/Freebuff (?v=36): layout 360px
+   ============================================================ */
+/* «Rifai questo esercizio →» non esce dalla scheda: etichetta e
+   azione vanno a capo dentro la scheda, niente testo tagliato. */
+.review-item{flex-wrap:wrap;min-width:0;max-width:100%;box-sizing:border-box}
+.review-item span{white-space:normal;overflow-wrap:break-word;min-width:0}
+#reviewList li,#scheduledList li{min-width:0;max-width:100%}
+/* Tasti simbolo: stessa larghezza per tutti (7 per riga), nessuno
+   si allarga a tutta riga; a 360px stanno tutti dentro la scheda. */
+.symbol-keys{justify-content:flex-start;box-sizing:border-box}
+.symbol-key{flex:0 1 calc((100% - 36px)/7);max-width:calc((100% - 36px)/7)}
+
+/* ============================================================
+   Residui prova telefono (?v=38)
+   ============================================================ */
+/* Codice su telefono: righe lunghe a capo visibili, nessuno
+   scroll orizzontale con inizio fuori vista. */
+pre.code,.output,.compose-answer,.order-item,.option{
+  max-width:100%;box-sizing:border-box;overflow-x:visible;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+}
+.code-input,.playground-code,.code-area{
+  max-width:100%;box-sizing:border-box;overflow-x:hidden;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;
+}
+code{overflow-wrap:anywhere;word-break:break-word}
+/* Intestazione lezione leggibile: Esci su una riga, etichetta
+   «Livello · Lezione · Tappa · Passo» a tutta larghezza sotto,
+   mai schiacciata in colonna stretta accanto a Esci. */
+.lesson-top{flex-wrap:wrap;align-items:flex-start;row-gap:6px}
+#exitLesson{flex:0 0 auto}
+#stepLabel{flex:1 1 100%;min-width:0;text-align:left;line-height:1.45;overflow-wrap:break-word}
+@media(min-width:700px){
+  .lesson-top{flex-wrap:nowrap;align-items:center}
+  #stepLabel{flex:1 1 auto;text-align:right}
+}

@@ -3,43 +3,101 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni di 5 minuti, esercizi interattivi, correzione immediata.">
+<meta name="description" content="App di studio sullo sviluppo AI, dalle basi al livello avanzato. Impari facendo: lezioni senza limite di tempo, esercizi interattivi, correzione immediata.">
 <title>Sviluppo AI — Impara facendo</title>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
 <header class="topbar">
-  <span class="brand"><span class="brand-mark">AI</span> Sviluppo AI</span>
+  <span class="brand"><span class="brand-mark">{ }</span> Sviluppo AI</span>
   <span class="level-tag">Livello 1 · Basi</span>
+  <button id="langToggle" class="sound-btn" type="button" aria-label="Cambia lingua / Change language">EN</button>
+  <button id="soundToggle" class="sound-btn" type="button" aria-label="Audio attivo: tocca per togliere l'audio">🔊</button>
+  <button id="tutorFab" class="tutor-fab" hidden type="button" aria-label="Apri il tutor">🎓 Tutor</button>
 </header>
 
 <main>
+  <!-- Selezione lingua: prima schermata, finché la lingua non è scelta -->
+  <section id="screen-lang" class="screen lang-screen" hidden>
+    <p class="eyebrow">🌍 LINGUA / LANGUAGE</p>
+    <h1>Scegli la lingua<br><em>Choose your language</em></h1>
+    <p class="lead">Tutta l'app sarà nella lingua che scegli. Potrai cambiarla quando vuoi dal tasto in alto.<br> The whole app will be in the language you choose. You can change it any time with the button at the top.</p>
+    <button id="chooseIt" class="btn primary big lang-choice" type="button">🇮🇹 Italiano</button>
+    <button id="chooseEn" class="btn primary big lang-choice" type="button">🇬🇧 English</button>
+  </section>
+
   <!-- Schermata iniziale -->
-  <section id="screen-home" class="screen">
+  <section id="screen-home" class="screen" hidden>
     <p class="eyebrow">APP DI STUDIO · SOLO PER TE</p>
     <h1>Impara a sviluppare AI, <em>facendo</em>.</h1>
-    <p class="lead">Lezioni di 5 minuti, un concetto alla volta. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.</p>
+    <p class="lead">Ha la priorità il livello di apprendimento, non il tempo per apprendere: un concetto alla volta, con calma, finché è capito davvero. Tocchi, provi, sbagli, capisci il perché. Si parte da zero: nessuna esperienza richiesta.</p>
+    <p class="level-rule">🔒 <b>Regola dei livelli:</b> si passa al livello successivo solo con il <b>100% del test di livello</b>. Finché non lo superi tutto, i livelli successivi restano chiusi.</p>
 
+    <div class="stats-row">
+      <span class="stat-chip" title="Punti esperienza">⭐ <b id="xpCount">0</b> XP</span>
+      <span class="stat-chip" title="Giorni di studio di fila">🔥 <b id="streakCount">0</b> <span id="streakLabel">giorni</span></span>
+      <span class="stat-chip" title="Obiettivo di oggi">🎯 <b id="dailyCount">0/50</b> XP oggi</span>
+      <span class="stat-chip" title="Salvataggio della serie">🛡️ <b id="freezeCount">1</b> salvataggio serie</span>
+    </div>
+    <div class="mascot-row"><span class="mascot" aria-hidden="true">🤖</span><p class="mascot-bubble" id="mascotBubble">Ciao! Una lezione breve al giorno e diventi bravo senza accorgertene.</p></div>
     <div class="progress-card">
-      <div class="progress-head"><span>Il tuo progresso</span><b id="progressPercent">0%</b></div>
+      <div class="progress-head"><span>Il tuo progresso</span><b id="progressPercent">Inizio</b></div>
       <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
       <p id="progressText" class="muted">Nessuna lezione completata, per ora.</p>
     </div>
 
+    <div class="unit-card">
+      <p class="eyebrow" id="unitEyebrow">LIVELLO 1 · LEZIONE 1</p>
+      <h2>Obiettivo dell'unità</h2>
+      <p><b id="unitObjective">Salvare nome ed età in memoria e mostrarli con un piccolo programma.</b></p>
+      <button id="guideToggle" class="btn ghost" type="button">📖 Guida da rileggere</button>
+      <div id="guidePanel" class="guide-panel" hidden>
+        <h3>Guida breve</h3>
+        <ul id="guideList">
+          <li>Un <b>programma</b> è una lista di istruzioni eseguite in ordine, una riga alla volta.</li>
+          <li><b>Python</b> è la lingua con cui scrivi le istruzioni. Il <b>codice</b> sono le istruzioni scritte, riga per riga.</li>
+          <li>Un <b>valore</b> è un dato da ricordare. Il valore viene messo in memoria, e così il computer lo salva. Il <b>nome</b> serve per ritrovarlo.</li>
+          <li>Il segno <b>=</b> collega un nome a un valore: nome a sinistra, valore a destra. Solo dopo questa spiegazione, ecco un esempio: <code>eta = 30</code>.</li>
+          <li><b>Print</b> vuol dire mostra sullo schermo. Senza virgolette cerca il nome in memoria; con le virgolette mostra la parola così com'è. Esempio già spiegato: <code>print(eta)</code>.</li>
+          <li>Il nome deve essere identico, lettera per lettera. Per ogni nome c'è un solo valore alla volta: il nuovo sostituisce il vecchio.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2 id="lessonsHeading">Le lezioni dei 6 livelli</h2>
+    <p class="muted">Una lezione alla volta: la successiva si apre solo quando finisci quella prima al 100%, test incluso. Senza limiti di tempo.</p>
+    <ol id="lessonList" class="stage-list road"></ol>
+    <h2 id="stageHeading">La strada della Lezione 1</h2>
+    <p class="muted">Una tappa per argomento, senza limiti di tempo. Le tappe successive sono chiuse finché non finisci quella prima. Il punto si salva dopo ogni passo: puoi fermarti e riprendere.</p>
+    <ol id="stageList" class="stage-list road"></ol>
+
+    <div id="scheduledPanel" class="review-panel scheduled-panel" hidden>
+      <h3>🔁 Ripasso di oggi</h3>
+      <p class="muted">Argomenti già visti da ripassare dopo 1, 3 e 7 giorni, mescolati. Tocca un argomento e rifai un esercizio.</p>
+      <ul id="scheduledList"></ul>
+    </div>
+
+    <div class="achievements-card">
+      <h2>🏆 Traguardi</h2>
+      <ul id="achievementList" class="achievement-list"></ul>
+      <p class="muted">Serie di giorni: se salti un giorno, il salvataggio 🛡️ protegge la serie una volta. Poi si ricarica dopo 7 giorni.</p>
+    </div>
+
     <h2>Il percorso</h2>
-    <ol class="path">
-      <li class="path-item current"><span class="path-dot">1</span><div><b>Basi di Python e matematica</b><small>Prima lezione pronta da provare</small></div></li>
-      <li class="path-item locked"><span class="path-dot">2</span><div><b>Machine learning</b><small>Arriva dopo il tuo ok sulla prima lezione</small></div></li>
-      <li class="path-item locked"><span class="path-dot">3</span><div><b>Deep learning</b><small>Reti neurali, passo passo</small></div></li>
-      <li class="path-item locked"><span class="path-dot">4</span><div><b>LLM e prompt</b><small>Modelli linguistici e come usarli bene</small></div></li>
-      <li class="path-item locked"><span class="path-dot">5</span><div><b>RAG e agenti</b><small>AI che usa documenti e strumenti</small></div></li>
-      <li class="path-item locked"><span class="path-dot">6</span><div><b>Pubblicazione di un progetto</b><small>Il tuo sistema AI completo, online</small></div></li>
+    <ol class="path" id="pathList">
+      <li class="path-item current"><span class="path-dot">1</span><div><b>Basi di Python e matematica</b><small>10 lezioni, test finale di livello al 100%</small></div></li>
+      <li class="path-item locked"><span class="path-dot">2</span><div><b>Machine learning</b><small>Chiuso: si apre solo con il 100% del test del Livello 1</small></div></li>
+      <li class="path-item locked"><span class="path-dot">3</span><div><b>Deep learning</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
+      <li class="path-item locked"><span class="path-dot">4</span><div><b>LLM e prompt</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
+      <li class="path-item locked"><span class="path-dot">5</span><div><b>RAG e agenti</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
+      <li class="path-item locked"><span class="path-dot">6</span><div><b>Pubblicazione di un progetto</b><small>Chiuso: prima il 100% del test del livello precedente</small></div></li>
     </ol>
 
-    <button id="startLesson" class="btn primary big" type="button">Inizia la lezione 1 · 5 minuti</button>
-    <p class="muted center">Lezione 1: <b>Le variabili — scatole con un nome</b></p>
+    <button id="startLesson" class="btn primary big" type="button">Inizia la lezione 1</button>
+    <button id="restartLesson" class="btn ghost big" type="button" hidden>Ricomincia da capo</button>
+    <p class="muted center" id="lessonCaption">Lezione 1: <b>Le variabili</b></p>
 
-    <div id="reviewBox" class="review-box" hidden>
+    <div id="reviewPanel" class="review-panel" hidden>
       <h3>Da ripassare</h3>
       <p class="muted">Qui finiscono in automatico gli esercizi che sbagli, così li rivedi finché non li fai giusti.</p>
       <ul id="reviewList"></ul>
@@ -50,40 +108,40 @@
   <section id="screen-lesson" class="screen" hidden>
     <div class="lesson-top">
       <button id="exitLesson" class="text-btn" type="button">← Esci</button>
-      <span id="stepLabel" class="muted">Passo 1 di 6</span>
+      <span id="stepLabel" class="muted">Passo 1</span>
     </div>
     <div class="progress-track"><div id="stepBar" class="progress-fill"></div></div>
     <div id="stepContent"></div>
     <div class="skip-row"><button id="skipBtn" class="text-btn" type="button" hidden>Ho già capito, salta →</button></div>
+    <p id="feedback" class="feedback" hidden></p>
     <div class="lesson-actions">
       <button id="hintBtn" class="btn ghost" type="button" hidden>💡 Aiuto</button>
       <button id="nextBtn" class="btn primary" type="button">Continua</button>
     </div>
-    <p id="feedback" class="feedback" hidden></p>
   </section>
 
   <!-- Fine lezione -->
   <section id="screen-done" class="screen" hidden>
-    <p class="eyebrow">LEZIONE 1 COMPLETATA</p>
-    <h1>Hai usato la tua prima variabile. 🎉</h1>
+    <div id="confetti" aria-hidden="true"></div>
+    <p class="eyebrow" id="doneEyebrow">LEZIONE 1 COMPLETATA</p>
+    <h1 id="doneTitle">Hai usato la tua prima variabile. 🎉</h1>
     <div class="recap">
       <h3>Cosa hai imparato</h3>
-      <ul>
-        <li>Una <b>variabile</b> è una scatola con un nome: dentro ci metti un valore.</li>
-        <li>Con <code>=</code> metti un valore nella scatola: <code>eta = 30</code>.</li>
-        <li>Con <code>print()</code> mostri cosa c'è dentro.</li>
-        <li>Se cambi il valore nella scatola, il programma usa il nuovo valore.</li>
+      <ul id="doneRecap">
+        <li>Una <b>variabile</b> è un nome collegato a un valore, che il computer ricorda nella sua memoria.</li>
+        <li>Con <code>=</code> colleghi un nome a un valore: a sinistra il nome, a destra il valore. <code>eta = 30</code>.</li>
+        <li>Con <code>print()</code> cerchi quel nome nella memoria e mostri il suo valore: print non salva niente, guarda soltanto.</li>
+        <li>Se cambi il valore collegato al nome, il programma usa il nuovo valore: nella memoria il nuovo valore sostituisce il vecchio e il nome resta lo stesso.</li>
       </ul>
       <p id="doneScore" class="muted"></p>
     </div>
-    <p class="lead">Questa è solo la prima lezione di prova. Provala con calma: se ti piace il metodo, dimmi <b>«ok»</b> in chat e costruisco il resto del Livello 1. Se qualcosa non è chiaro o non ti convince, dimmi cosa cambiare.</p>
+    <p class="lead" id="doneLead">Questa è solo la prima lezione di prova. Provala con calma: se ti piace il metodo, dimmi <b>«ok»</b> in chat e costruisco il resto del Livello 1. Se qualcosa non è chiaro o non ti convince, dimmi cosa cambiare.</p>
     <button id="backHome" class="btn primary big" type="button">Torna alla home</button>
     <button id="redoLesson" class="btn ghost big" type="button">Rifai la lezione</button>
   </section>
 </main>
 
-<!-- Tutor -->
-<button id="tutorFab" class="tutor-fab" type="button" aria-label="Apri il tutor">🎓 Tutor</button>
+<!-- Tutor: pulsante nell'intestazione in alto, mai galleggiante sui contenuti -->
 <div id="tutorPanel" class="tutor-panel" hidden>
   <div class="tutor-head"><b>Il tuo tutor</b><button id="tutorClose" class="text-btn" type="button">✕</button></div>
   <p class="muted">In questa prima lezione il tutor è guidato: tocchi una domanda e ti rispondo subito, gratis. Un tutor AI vero che risponde a qualsiasi domanda si può aggiungere dopo: prima valutiamo insieme costi e vantaggi, come hai scelto tu.</p>
@@ -92,6 +150,19 @@
 </div>
 
 <footer>Progressi salvati su questo telefono · Nessun costo</footer>
-<script src="app.js?v=6"></script>
+<script src="lessons-2-5.js?v=39"></script>
+<script src="lessons-6-10.js?v=39"></script>
+<script src="lessons-level2.js?v=39"></script>
+<script src="lessons-level3.js?v=39"></script>
+<script src="lessons-level4.js?v=39"></script>
+<script src="lessons-level5.js?v=39"></script>
+<script src="lessons-level6.js?v=39"></script>
+<script src="lessons-extra-level1.js?v=39"></script>
+<script src="lessons-extra-level2.js?v=39"></script>
+<script src="lessons-extra-level3.js?v=39"></script>
+<script src="lessons-extra-level4.js?v=39"></script>
+<script src="lessons-extra-level5.js?v=39"></script>
+<script src="lessons-extra-level6.js?v=39"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
