@@ -16,7 +16,7 @@ var LESSON_DEFS_6_10 = [
       name: ["Ripetere un numero deciso di volte: for e range", "Repeating a chosen number of times: for and range"],
       explain: [
         ["Un ciclo è un gruppo di istruzioni che il computer ripete. Serve per non riscrivere la stessa riga tante volte.", "A loop is a group of instructions that the computer repeats. It saves you from rewriting the same line many times."],
-        ["La parola for significa «per ogni»: ripete le righe rientrate una volta per ogni valore ricevuto. La parola range produce una serie di numeri: range(3) produce 0, 1, 2. Parte da 0 e si ferma prima del numero scritto.", "The word for means \"for each\": it repeats the indented lines once for each value received. The word range produces a series of numbers: range(3) produces 0, 1, 2. It starts at 0 and stops before the written number."],
+        ["La parola for significa «per ogni»: ripete le righe rientrate una volta per ogni valore ricevuto. La parola in significa «dentro» e collega la variabile alla serie dei valori: for i in range(3) si legge «per ogni i dentro la serie prodotta da range(3)». La parola range produce una serie di numeri: range(3) produce 0, 1, 2. Parte da 0 e si ferma prima del numero scritto.", "The word for means \"for each\": it repeats the indented lines once for each value received. The word in connects the variable to the series of values: for i in range(3) reads as \"for each i in the series produced by range(3)\". The word range produces a series of numbers: range(3) produces 0, 1, 2. It starts at 0 and stops before the written number."],
         ["Le righe con gli spazi all'inizio si dicono rientrate: il rientro dice a Python quali istruzioni stanno dentro il ciclo e vanno ripetute. A ogni giro, la variabile i riceve il valore successivo della serie.", "Lines with spaces at the start are called indented: the indentation tells Python which instructions are inside the loop and must be repeated. On each round, the variable i receives the next value in the series."]
       ],
       code: "for i in range(3):\n    print(i)",
@@ -56,8 +56,8 @@ var LESSON_DEFS_6_10 = [
     {
       name: ["Ripetere finché una condizione è vera: while", "Repeating while a condition is true: while"],
       explain: [
-        ["La parola while significa «mentre». Un ciclo while ripete le righe rientrate finché la sua condizione resta vera. La condizione è una domanda con risposta vero o falso, come n <= 3, e viene controllata prima di ogni giro.", "The word while means \"while\". A while loop repeats the indented lines as long as its condition stays true. The condition is a true-or-false question, such as n <= 3, and it is checked before every round."],
-        ["Perché il ciclo si fermi, dentro deve cambiare qualcosa: di solito la variabile della condizione aumenta a ogni giro. Se non cambia mai, la condizione resta sempre vera e il ciclo non si ferma mai: si chiama ciclo infinito.", "For the loop to stop, something must change inside it: usually the condition variable grows on every round. If it never changes, the condition stays true forever and the loop never stops: that is called an infinite loop."]
+        ["La parola while significa «mentre». Un ciclo while ripete le righe rientrate finché la sua condizione resta vera. La condizione è una domanda con risposta vero o falso e viene controllata prima di ogni giro. Due segni nuovi: <= significa «minore o uguale» (n <= 3 è vero se n è minore di 3 oppure uguale a 3) e >= significa «maggiore o uguale» (n >= 3 è vero se n è maggiore di 3 oppure uguale a 3).", "The word while means \"while\". A while loop repeats the indented lines as long as its condition stays true. The condition is a true-or-false question and it is checked before every round. Two new signs: <= means \"less than or equal to\" (n <= 3 is true if n is less than 3 or equal to 3) and >= means \"greater than or equal to\" (n >= 3 is true if n is greater than 3 or equal to 3)."],
+        ["Per far aumentare una variabile esiste anche una forma breve: n += 1 significa la stessa cosa di n = n + 1, cioè prendi il valore di n, aggiungi 1 e salva il risultato con lo stesso nome. Perché il ciclo si fermi, dentro deve cambiare qualcosa: di solito la variabile della condizione aumenta a ogni giro. Se non cambia mai, la condizione resta sempre vera e il ciclo non si ferma mai: si chiama ciclo infinito.", "To make a variable grow there is also a short form: n += 1 means the same as n = n + 1, that is, take the value of n, add 1 and save the result under the same name. For the loop to stop, something must change inside it: usually the condition variable grows on every round. If it never changes, the condition stays true forever and the loop never stops: that is called an infinite loop."]
       ],
       code: "n = 1\nwhile n <= 3:\n    print(n)\n    n = n + 1",
       sim: ["n vale 1: 1 <= 3 è vero, mostra 1, n diventa 2. n vale 2: vero, mostra 2, n diventa 3. n vale 3: vero, mostra 3, n diventa 4. n vale 4: 4 <= 3 è falso, il ciclo si ferma.", "n is 1: 1 <= 3 is true, shows 1, n becomes 2. n is 2: true, shows 2, n becomes 3. n is 3: true, shows 3, n becomes 4. n is 4: 4 <= 3 is false, the loop stops."],
@@ -507,7 +507,7 @@ var LESSON_DEFS_6_10 = [
     hint: ["Dentro: return (a + b) / 2. Le parentesi fanno calcolare prima la somma. Fuori: print(media(6, 8)).", "Inside: return (a + b) / 2. The brackets make the sum happen first. Outside: print(media(6, 8))."],
     solution: "def media(a, b):\n    return (a + b) / 2\n\nprint(media(6, 8))",
     examples: ["def media(a, b):\n    totale = a + b\n    return totale / 2\n\nrisultato = media(6, 8)\nprint(risultato)", "def media(primo, secondo):\n    return (primo + secondo) * 0.5\n\nprint(media(6, 8))"],
-    check: { output: ["7.0"], contains: "(?=[\\s\\S]*\\bdef\\s+media\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\))(?=[\\s\\S]*\\breturn\\b)" }
+    check: { output: ["7.0"], contains: "(?=[\\s\\S]*\\bdef\\s+media\\s*\\(\\s*\\w+\\s*,\\s*\\w+\\s*\\))(?=[\\s\\S]*\\breturn\\b[^\\n]*((?<![/])\\s*/\\s*2|\\*\\s*0\\.5))" }
   },
   test: [
     {
@@ -602,7 +602,7 @@ var LESSON_DEFS_6_10 = [
         hint: ["animale = {\"nome\": \"...\", \"eta\": ...} poi print(\"Nome:\") e print(animale[\"nome\"]). I valori li scegli tu.", "animale = {\"nome\": \"...\", \"eta\": ...} then print(\"Nome:\") and print(animale[\"nome\"]). You choose the values."],
         solution: "animale = {\"nome\": \"Fido\", \"eta\": 4}\nprint(\"Nome:\")\nprint(animale[\"nome\"])",
         examples: ["animale = {\"nome\": \"Micio\", \"eta\": 2}\nprint(\"Nome:\")\nprint(animale[\"nome\"])", "animale = {'nome': 'Luna', 'eta': 7}\nprint(\"Nome:\")\nprint(animale['nome'])"],
-        check: { outputContains: ["Nome:"], contains: "(?=[\\s\\S]*animale\\s*=\\s*\\{)(?=[\\s\\S]*animale\\s*\\[\\s*[\"']nome[\"']\\s*\\])" }
+        check: { outputContains: ["Nome:"], dictKeys: { animale: ["nome", "eta"] }, outputDictValue: ["animale", "nome"], contains: "(?=[\\s\\S]*animale\\s*=\\s*\\{)(?=[\\s\\S]*animale\\s*\\[\\s*[\"']nome[\"']\\s*\\])" }
       }
     },
     {

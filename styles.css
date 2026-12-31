@@ -426,3 +426,16 @@ footer{font-family:var(--mono);font-size:11px;letter-spacing:1px;color:#8c7f6e}
 .level-heading b{display:block;font-family:"Courier New",monospace;letter-spacing:1px;text-transform:uppercase;color:#315c66;font-size:15px}
 .level-heading small{color:#74695b}
 .path-item.done .path-dot{background:#315c66;color:#fff8e9}
+
+/* ============================================================
+   Bloccanti Claude/Freebuff (?v=36): layout 360px
+   ============================================================ */
+/* «Rifai questo esercizio →» non esce dalla scheda: etichetta e
+   azione vanno a capo dentro la scheda, niente testo tagliato. */
+.review-item{flex-wrap:wrap;min-width:0;max-width:100%;box-sizing:border-box}
+.review-item span{white-space:normal;overflow-wrap:break-word;min-width:0}
+#reviewList li,#scheduledList li{min-width:0;max-width:100%}
+/* Tasti simbolo: stessa larghezza per tutti (7 per riga), nessuno
+   si allarga a tutta riga; a 360px stanno tutti dentro la scheda. */
+.symbol-keys{justify-content:flex-start;box-sizing:border-box}
+.symbol-key{flex:0 1 calc((100% - 36px)/7);max-width:calc((100% - 36px)/7)}

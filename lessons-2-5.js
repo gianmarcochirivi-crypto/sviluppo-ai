@@ -57,7 +57,7 @@ var LESSON_DEFS_2_5 = [
       name: ["Divisione e numeri decimali", "Division and decimal numbers"],
       explain: [
         ["Per dividere si usa il segno /. Per esempio, 10 / 2 significa 10 diviso 2.", "To divide you use the / sign. For example, 10 / 2 means 10 divided by 2."],
-        ["Il risultato di una divisione può essere un numero decimale, cioè un numero con una parte dopo la virgola. In Python la virgola dei decimali si scrive con il punto: tre e mezzo si scrive 3.5.", "The result of a division can be a decimal number, that is, a number with a part after the decimal point. In Python decimals are written with a dot: three and a half is written 3.5."],
+        ["Un numero intero è un numero senza parte decimale, come 3 o 10. Il risultato di una divisione può invece essere un numero decimale, cioè un numero con una parte dopo la virgola. In Python la virgola dei decimali si scrive con il punto: tre e mezzo si scrive 3.5.", "A whole number is a number with no decimal part, like 3 or 10. The result of a division can instead be a decimal number, that is, a number with a part after the decimal point. In Python decimals are written with a dot: three and a half is written 3.5."],
         ["Con il segno / il risultato è sempre un numero decimale, anche quando la divisione è esatta: 6 / 2 dà 3.0, non 3.", "With the / sign the result is always a decimal number, even when the division is exact: 6 / 2 gives 3.0, not 3."]
       ],
       code: "meta = 7 / 2\nprint(meta)\nintero = 6 / 2\nprint(intero)",
@@ -195,7 +195,7 @@ var LESSON_DEFS_2_5 = [
   guide: [
     ["Il segno + tra due testi li unisce: si chiama concatenazione.", "The + sign between two texts joins them: this is called concatenation."],
     ["Python non aggiunge spazi da solo: lo spazio va scritto nel testo.", "Python does not add spaces by itself: the space must be written in the text."],
-    ["Una f-string è un testo con la lettera f subito prima delle virgolette. Dentro, le parentesi graffe { } mettono un valore nella frase.", "An f-string is a text with the letter f right before the quotes. Inside it, curly braces { } put a value into the sentence."],
+    ["Una f-string è un testo con la lettera f subito prima delle virgolette: la f viene dall'inglese formatted, cioè «con i valori dentro». Dentro, le parentesi graffe { } mettono un valore nella frase.", "An f-string is a text with the letter f right before the quotes: the f comes from formatted, that is, with the values inside. Inside it, curly braces { } put a value into the sentence."],
     ["Il segno + non può unire un testo e un numero: per quello si usa una f-string.", "The + sign cannot join a text and a number: for that you use an f-string."]
   ],
   topics: [
@@ -244,7 +244,7 @@ var LESSON_DEFS_2_5 = [
     {
       name: ["f-string: valori dentro una frase", "f-strings: values inside a sentence"],
       explain: [
-        ["Spesso vuoi mostrare una frase con dentro un valore salvato nella memoria. Per questo esiste la f-string: è un testo con la lettera f subito prima delle virgolette, senza spazio in mezzo.", "Often you want to show a sentence with a value saved in memory inside it. For this there is the f-string: it is a text with the letter f right before the quotes, with no space in between."],
+        ["Spesso vuoi mostrare una frase con dentro un valore salvato nella memoria. Per questo esiste la f-string: è un testo con la lettera f subito prima delle virgolette, senza spazio in mezzo. La f viene dall'inglese formatted, cioè «con i valori dentro»: ti dice che dentro quel testo ci sono valori da mettere nella frase.", "Often you want to show a sentence with a value saved in memory inside it. For this there is the f-string: it is a text with the letter f right before the quotes, with no space in between. The f comes from formatted, that is, with the values inside: it tells you that inside that text there are values to put into the sentence."],
         ["Dentro una f-string, le parentesi graffe { } dicono: qui metti un valore. Tra le graffe scrivi un nome, e Python lo sostituisce con il valore di quel nome nella memoria.", "Inside an f-string, curly braces { } say: put a value here. Between the braces you write a name, and Python replaces it with the value of that name in memory."],
         ["Fuori dalle graffe il testo resta così com'è, spazi compresi. Puoi mettere più di un valore nella stessa frase.", "Outside the braces the text stays as it is, spaces included. You can put more than one value in the same sentence."]
       ],
@@ -384,7 +384,7 @@ var LESSON_DEFS_2_5 = [
     ["input() mostra una domanda e riceve la risposta di chi usa il programma.", "input() shows a question and receives the answer from the person using the program."],
     ["Negli esercizi dell'app la risposta è simulata: il testo dell'esercizio dice che cosa risponde l'app, come se lo avessi scritto tu.", "In the app's exercises the answer is simulated: the exercise text says what the app answers, as if you had typed it."],
     ["La risposta di input() è sempre un testo, anche se sono cifre: \"30\" è un testo, 30 è un numero.", "The answer from input() is always text, even if it is digits: \"30\" is text, 30 is a number."],
-    ["int() trasforma un testo in numero intero, float() in numero decimale, str() trasforma un numero in testo.", "int() turns text into a whole number, float() into a decimal number, str() turns a number into text."]
+    ["Un numero intero è un numero senza parte decimale, come 30. int() trasforma un testo in numero intero, float() in numero decimale, str() trasforma un numero in testo.", "A whole number is a number with no decimal part, like 30. int() turns text into a whole number, float() into a decimal number, str() turns a number into text."]
   ],
   topics: [
     {
@@ -612,7 +612,7 @@ var LESSON_DEFS_2_5 = [
         hint: ["Due righe: eta = 25, poi print(eta > 18).", "Two lines: eta = 25, then print(eta > 18)."],
         solution: "eta = 25\nprint(eta > 18)",
         examples: ["punti = 10\nprint(punti == 10)", "eta = 15\nprint(eta < 18)"],
-        check: { env: { eta: 25 }, output: ["True"], contains: "eta\\s*>\\s*18|18\\s*<\\s*eta" }
+        check: { env: { eta: 25 }, output: ["True"], contains: "eta\\s*>\\s*18|18\\s*<\\s*eta|eta\\s*>=\\s*19|19\\s*<=\\s*eta" }
       }
     },
     {
@@ -653,7 +653,7 @@ var LESSON_DEFS_2_5 = [
         hint: ["Tre righe: eta = 20, poi if eta > 17:, poi la riga print indentata con 4 spazi.", "Three lines: eta = 20, then if eta > 17:, then the print line indented with 4 spaces."],
         solution: "eta = 20\nif eta > 17:\n    print(\"Puoi entrare\")",
         examples: ["punti = 12\nif punti > 10:\n    print(\"Bravo\")", "eta = 15\nif eta < 18:\n    print(\"Sei giovane\")"],
-        check: { env: { eta: 20 }, output: ["Puoi entrare"], contains: "if\\s+eta\\s*>\\s*17\\s*:[\\s\\S]*\\n[ ]+print" }
+        check: { env: { eta: 20 }, output: ["Puoi entrare"], contains: "if\\s+(eta\\s*>\\s*17|17\\s*<\\s*eta|eta\\s*>=\\s*18|18\\s*<=\\s*eta)\\s*:[\\s\\S]*\\n[ \\t]+print" }
       }
     },
     {
@@ -694,7 +694,7 @@ var LESSON_DEFS_2_5 = [
         hint: ["Cinque righe: eta = 15, if eta > 17:, print indentata, else:, print indentata.", "Five lines: eta = 15, if eta > 17:, indented print, else:, indented print."],
         solution: "eta = 15\nif eta > 17:\n    print(\"Puoi entrare\")\nelse:\n    print(\"Non puoi entrare\")",
         examples: ["punti = 12\nif punti > 10:\n    print(\"Bravo\")\nelse:\n    print(\"Riprova\")", "eta = 20\nif eta > 17:\n    print(\"Puoi entrare\")\nelse:\n    print(\"Non puoi entrare\")"],
-        check: { env: { eta: 15 }, output: ["Non puoi entrare"], contains: "(?=[\\s\\S]*if\\s+eta\\s*>\\s*17\\s*:)(?=[\\s\\S]*else\\s*:)" }
+        check: { env: { eta: 15 }, output: ["Non puoi entrare"], contains: "(?=[\\s\\S]*if\\s+(eta\\s*>\\s*17|17\\s*<\\s*eta|eta\\s*>=\\s*18|18\\s*<=\\s*eta)\\s*:)(?=[\\s\\S]*else\\s*:)" }
       }
     }
   ],
@@ -703,7 +703,7 @@ var LESSON_DEFS_2_5 = [
     hint: ["Cinque righe: punti = 9, if punti > 10:, print indentata, else:, print indentata.", "Five lines: punti = 9, if punti > 10:, indented print, else:, indented print."],
     solution: "punti = 9\nif punti > 10:\n    print(\"Ottimo\")\nelse:\n    print(\"Continua a provare\")",
     examples: ["eta = 20\nif eta > 17:\n    print(\"Puoi entrare\")\nelse:\n    print(\"Non puoi entrare\")", "punti = 12\nif punti > 10:\n    print(\"Bravo\")\nelse:\n    print(\"Riprova\")"],
-    check: { env: { punti: 9 }, output: ["Continua a provare"], contains: "(?=[\\s\\S]*if\\s+punti\\s*>\\s*10\\s*:)(?=[\\s\\S]*else\\s*:)" }
+    check: { env: { punti: 9 }, output: ["Continua a provare"], contains: "(?=[\\s\\S]*if\\s+(punti\\s*>\\s*10|10\\s*<\\s*punti|punti\\s*>=\\s*11|11\\s*<=\\s*punti)\\s*:)(?=[\\s\\S]*else\\s*:)" }
   },
   test: [
     {
@@ -720,7 +720,7 @@ var LESSON_DEFS_2_5 = [
       type: "write",
       q: ["Scrivi il codice che salva eta = 30 e, se eta > 17, mostra: Puoi entrare.", "Write the code that saves eta = 30 and, if eta > 17, shows: Puoi entrare."],
       solution: "eta = 30\nif eta > 17:\n    print(\"Puoi entrare\")",
-      check: { env: { eta: 30 }, output: ["Puoi entrare"], contains: "if\\s+eta\\s*>\\s*17\\s*:[\\s\\S]*\\n[ ]+print" }
+      check: { env: { eta: 30 }, output: ["Puoi entrare"], contains: "if\\s+(eta\\s*>\\s*17|17\\s*<\\s*eta|eta\\s*>=\\s*18|18\\s*<=\\s*eta)\\s*:[\\s\\S]*\\n[ \\t]+print" }
     },
     {
       type: "choice",
@@ -736,7 +736,7 @@ var LESSON_DEFS_2_5 = [
       type: "write",
       q: ["Scrivi il codice che salva punti = 14 e: se punti > 10 mostra Bravo, altrimenti mostra Riprova.", "Write the code that saves punti = 14 and: if punti > 10 shows Bravo, otherwise shows Riprova."],
       solution: "punti = 14\nif punti > 10:\n    print(\"Bravo\")\nelse:\n    print(\"Riprova\")",
-      check: { env: { punti: 14 }, output: ["Bravo"], contains: "(?=[\\s\\S]*if\\s+punti\\s*>\\s*10\\s*:)(?=[\\s\\S]*else\\s*:)" }
+      check: { env: { punti: 14 }, output: ["Bravo"], contains: "(?=[\\s\\S]*if\\s+(punti\\s*>\\s*10|10\\s*<\\s*punti|punti\\s*>=\\s*11|11\\s*<=\\s*punti)\\s*:)(?=[\\s\\S]*else\\s*:)" }
     },
     {
       type: "choice",

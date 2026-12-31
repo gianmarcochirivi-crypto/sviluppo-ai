@@ -83,7 +83,8 @@ function loadState() {
              lastLessonAfterReview: typeof raw.lastLessonAfterReview === "boolean" ? raw.lastLessonAfterReview : null,
              lessonsDone: Array.isArray(raw.lessonsDone) ? raw.lessonsDone : (raw.completed ? [1] : []),
              stagesDoneByLesson: raw.stagesDoneByLesson && typeof raw.stagesDoneByLesson === "object" ? raw.stagesDoneByLesson : (Array.isArray(raw.stagesDone) && raw.stagesDone.length ? { "1": raw.stagesDone } : {}),
-             levelDone: !!raw.levelDone, levelsDone: Array.isArray(raw.levelsDone) ? raw.levelsDone : (raw.levelDone ? [1] : []) };
+             levelDone: !!raw.levelDone, levelsDone: Array.isArray(raw.levelsDone) ? raw.levelsDone : (raw.levelDone ? [1] : []),
+             resumeByLesson: raw.resumeByLesson && typeof raw.resumeByLesson === "object" ? raw.resumeByLesson : {} };
     // Migrazione ripasso programmato: tappe già fatte senza data salvata
     // partono da oggi, così non diventano subito dovute e non si perde niente.
     Object.keys(st.topicSeen).forEach(k => { if (/^\d+$/.test(k)) { st.topicSeen["1-" + k] = st.topicSeen[k]; delete st.topicSeen[k]; } });
@@ -121,13 +122,35 @@ function loadState() {
           : null
       };
     } else st.resume = null;
+    // Ripresa per lezione: rifare una lezione già fatta non deve
+    // cancellare il punto salvato della lezione in corso.
+    const cleanResume = (r, lesson) => (r && typeof r === "object") ? {
+      v: 6, lesson,
+      step: Number.isInteger(Number(r.step)) && Number(r.step) >= 0 ? Number(r.step) : 0,
+      answered: r.answered && typeof r.answered === "object" ? r.answered : {},
+      testAnswers: r.testAnswers && typeof r.testAnswers === "object" ? r.testAnswers : {},
+      finalReview: r.finalReview && Array.isArray(r.finalReview.queue) && r.finalReview.queue.length
+        ? { queue: r.finalReview.queue.slice(), pos: Math.min(Math.max(0, Number(r.finalReview.pos) || 0), r.finalReview.queue.length - 1) } : null
+    } : null;
+    const byResume = {};
+    Object.entries(st.resumeByLesson || {}).forEach(([k, v]) => {
+      const n = Number(k), entry = (n >= 1 && n <= 45) ? cleanResume(v, n) : null;
+      if (entry) byResume[n] = entry;
+    });
+    if (st.resume && !byResume[st.resume.lesson]) byResume[st.resume.lesson] = st.resume;
+    st.resumeByLesson = byResume;
+    if (!st.resume && Object.keys(byResume).length) {
+      const keys = Object.keys(byResume).map(Number).sort((a, b) => a - b);
+      const pick = keys.find(n => !st.lessonsDone.includes(n)) || keys[0];
+      st.resume = byResume[pick];
+    }
     if (!Object.keys(st.topicSeen).length && (st.stagesDone.length || st.completed)) {
       const seenDay = st.lastDay || todayKey();
       (st.completed ? [0,1,2,3,4,5,6] : st.stagesDone).forEach(i => { st.topicSeen["1-" + i] = seenDay; });
       if (st.completed) st.miniDone = true;
     }
     return st;
-  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null, lessonsDone: [], stagesDoneByLesson: {}, levelDone: false, levelsDone: [] }; }
+  } catch (e) { return { completed: false, errors: {}, best: 0, xp: 0, streak: 0, lastDay: null, dailyXp: 0, dailyDay: null, soundOn: true, resume: null, stagesDone: [], lang: null, freezeAvailable: 1, freezeUsedDay: null, topicSeen: {}, scheduledDone: {}, scheduledReviewsDone: 0, testPerfect: false, miniDone: false, lastTestFirstTryScore: null, lastLessonAfterReview: null, lessonsDone: [], stagesDoneByLesson: {}, levelDone: false, levelsDone: [], resumeByLesson: {} }; }
 }
 function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
 // ---------- Lingua / Language (italiano / English) ----------
@@ -1005,6 +1028,10 @@ function resumeLessonN() {
   if (!state.resume) return null;
   const n = Number(state.resume.lesson);
   return n >= 1 && n <= 45 ? n : 1;
+}
+function resumeForLesson(n) {
+  if (state.resumeByLesson && state.resumeByLesson[n]) return state.resumeByLesson[n];
+  return resumeLessonN() === n ? state.resume : null;
 }
 function stageIndexForStepIn(n, stepIndex) {
   let idx = 0;
@@ -1925,6 +1952,17 @@ function genericValidator(check, solution) {
       const alt = /^-?\d+\.0$/.test(String(o)) ? String(o).slice(0, -2) : null;
       if (!joined.includes(String(o)) && !(alt && joined.split("\n").includes(alt))) ok = false;
     });
+    if (check && check.dictKeys) Object.entries(check.dictKeys).forEach(([varName, keys]) => {
+      const dict = res.env[varName];
+      if (!dict || typeof dict !== "object" || Array.isArray(dict) ||
+          !keys.every(k => Object.prototype.hasOwnProperty.call(dict, k))) ok = false;
+    });
+    if (check && check.outputDictValue) {
+      const [varName, key] = check.outputDictValue;
+      const dict = res.env[varName];
+      const val = dict && typeof dict === "object" ? dict[key] : undefined;
+      if (val === undefined || !res.output.join("\n").includes(String(val))) ok = false;
+    }
     if (check && check.contains && !(new RegExp(check.contains)).test(normalizeQuotes(raw))) ok = false;
     if (check && check.minOutput && res.output.length < check.minOutput) ok = false;
     if (ok) return { ok: true, html: en
@@ -2030,8 +2068,14 @@ let finalReview = null;        // {queue:[id...], pos:n} durante il ripasso fina
 let reviewWrongCurrent = false;
 function saveResume() {
   if (singleExercise) return;
-  state.resume = { v: 6, lesson: currentLesson, step, answered, testAnswers,
+  const entry = { v: 6, lesson: currentLesson, step, answered, testAnswers,
     finalReview: finalReview ? { queue: finalReview.queue, pos: finalReview.pos } : null };
+  if (!state.resumeByLesson) state.resumeByLesson = {};
+  state.resumeByLesson[currentLesson] = entry;
+  // La ripresa principale (home) resta quella della lezione in corso:
+  // rifare una lezione già fatta non la cancella né la sostituisce.
+  if (!state.lessonsDone.includes(currentLesson) || !state.resume || resumeLessonN() === currentLesson)
+    state.resume = entry;
   saveState();
 }
 function mountSymbolKeys() {
@@ -3472,8 +3516,12 @@ function validateMiniProject(raw) {
   const values = Object.values(res.env);
   const hasText = values.some(v => typeof v === "string" && v.trim());
   const hasNumber = values.some(v => typeof v === "number");
-  const shownText = hasText && values.some(v => typeof v === "string" && res.output.includes(v));
-  const shownNumber = hasNumber && values.some(v => typeof v === "number" && res.output.includes(String(v)));
+  const joined = res.output.join("\n");
+  // Forme equivalenti: il nome può stare dentro una frase mostrata
+  // (print("Ciao " + nome), print(nome, eta), print(f"{nome} {eta}")).
+  const shownText = hasText && values.some(v => typeof v === "string" && joined.includes(v));
+  const shownNumber = hasNumber && values.some(v => typeof v === "number" &&
+    new RegExp("(^|[^0-9.])" + String(v).replace(".", "\\.") + "([^0-9.]|$)").test(joined));
   if (hasText && hasNumber && shownText && shownNumber)
     return { ok: true, html: en
       ? "It works! You saved a name and an age in memory and showed them: <b>" + escapeHtml(res.output.join(" · ")) + "</b>. Different names and values are fine: what matters is that it is correct."
@@ -3657,7 +3705,10 @@ function renderStep() {
   currentVerify = null;
   selectedOption = null;
   clearFeedback();
-  const inTest = curSteps()[step].test || curSteps()[step].kind === "test-intro";
+  // Nel ripasso finale il Tutor resta visibile (non è più il test):
+  // così non sparisce e riappare a seconda della domanda rifatta.
+  const inTest = !finalReview && !singleExercise &&
+    (curSteps()[step].test || curSteps()[step].kind === "test-intro");
   const kindLabel = finalReview ? "Ripasso finale"
     : curSteps()[step].kind === "spiegazione" ? "Spiegazione"
     : curSteps()[step].kind === "simulazione" ? "Simulazione"
@@ -3696,13 +3747,15 @@ function startLesson(lessonN) {
   touched = false; eta = 30; order = shuffledOrder(); singleExercise = null;
   const resumeLesson = resumeLessonN();
   const target = lessonN === undefined ? (resumeLesson || homeLessonN()) : Number(lessonN);
-  if (state.resume && target === resumeLesson) {
-    // Stesso punto dichiarato in home: lezione e passo salvati.
-    currentLesson = resumeLesson;
-    step = Math.min(Math.max(0, state.resume.step), curSteps().length - 1);
-    answered = state.resume.answered || {};
-    testAnswers = state.resume.testAnswers || {};
-    finalReview = state.resume.finalReview || null;
+  const saved = resumeForLesson(target);
+  if (saved) {
+    // Punto salvato di questa lezione (anche se ne stai rifacendo
+    // un'altra già fatta: le riprese sono una per lezione).
+    currentLesson = target;
+    step = Math.min(Math.max(0, saved.step), curSteps().length - 1);
+    answered = saved.answered || {};
+    testAnswers = saved.testAnswers || {};
+    finalReview = saved.finalReview || null;
     if (finalReview) {
       const idx = curSteps().findIndex(st => st.exerciseId === finalReview.queue[finalReview.pos]);
       if (idx >= 0) step = idx;
@@ -3718,7 +3771,8 @@ function startLesson(lessonN) {
 }
 function restartLesson() {
   const n = resumeLessonN() || currentLesson;
-  state.resume = null;
+  if (state.resumeByLesson) delete state.resumeByLesson[n];
+  if (resumeLessonN() === n) state.resume = null;
   state.stagesDoneByLesson[n] = [];
   if (n === 1) state.stagesDone = [];
   saveState();
@@ -3753,7 +3807,11 @@ function finishLesson() {
   state.lastLessonAfterReview = completedAfterReview;
   curStages().forEach((_, i) => { const k = currentLesson + "-" + i; if (!state.topicSeen[k]) state.topicSeen[k] = todayKey(); });
   state.best = Math.max(state.best, firstTry);
-  state.resume = null;
+  if (state.resumeByLesson) delete state.resumeByLesson[currentLesson];
+  if (resumeLessonN() === currentLesson) {
+    const rest = Object.values(state.resumeByLesson || {});
+    state.resume = rest.find(r => !state.lessonsDone.includes(r.lesson)) || rest[0] || null;
+  }
   state.stagesDoneByLesson[currentLesson] = curStages().map((_, i) => i);
   if (currentLesson === 1) state.stagesDone = LESSON_STAGES.map((_, i) => i);
   finalReview = null;
@@ -3805,15 +3863,19 @@ $("nextBtn").addEventListener("click", () => {
   }
   if (!s.ready()) return;
   if (singleExercise) {
+    const reviewId = singleExercise;
     singleExercise = null;
-    if (scheduledReview && !state.errors[s.exercise]) {
-      // Il ripasso programmato conta come fatto solo se la risposta è giusta:
-      // se è sbagliata resta dovuto e l'esercizio resta in «Da ripassare».
+    // s.exercise è solo true/false: l'id vero è exerciseId/singleExercise.
+    // Il ripasso programmato si chiude solo se la risposta è giusta:
+    // se è sbagliata resta in «Ripasso di oggi», resta in «Da ripassare»
+    // e non sblocca il traguardo.
+    if (scheduledReview && answered[reviewId] === true && !state.errors[reviewId]) {
       const key = scheduledReview.key || (scheduledReview.lesson + "-" + scheduledReview.stage);
       state.scheduledDone[key] = state.scheduledDone[key] || [];
-      if (!state.scheduledDone[key].includes(scheduledReview.interval))
+      if (!state.scheduledDone[key].includes(scheduledReview.interval)) {
         state.scheduledDone[key].push(scheduledReview.interval);
-      state.scheduledReviewsDone += 1;
+        state.scheduledReviewsDone += 1;
+      }
       saveState();
     }
     scheduledReview = null;
